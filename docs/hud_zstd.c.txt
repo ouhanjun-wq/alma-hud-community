@@ -1,0 +1,20 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <zstd.h>
+int main(int argc,char **argv){
+ if(argc!=3||strcmp(argv[1],"-dc"))return 2;
+ FILE *f=fopen(argv[2],"rb"); if(!f)return 1;
+ char *a=malloc(131072),*b=malloc(131072);ZSTD_DStream *ds=ZSTD_createDStream();
+ if(!a||!b||!ds)return 1;
+ ZSTD_DCtx_setParameter(ds,ZSTD_d_windowLogMax,27);
+ size_t n,last=1;
+ while((n=fread(a,1,131072,f))){
+ ZSTD_inBuffer in={a,n,0};
+ while(in.pos<n){
+ ZSTD_outBuffer out={b,131072,0};
+ last=ZSTD_decompressStream(ds,&out,&in);
+ if(ZSTD_isError(last)||fwrite(b,1,out.pos,stdout)!=out.pos)return 1;
+ }}
+ return ferror(f)||last!=0;
+}

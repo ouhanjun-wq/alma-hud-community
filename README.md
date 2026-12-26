@@ -1,8 +1,52 @@
 # Alma HUD Community
 
-给 Apple Silicon Mac 的 Alma 社区工作台。打开左侧 **HUD 工作台**，从一个任务群开始，把不同会话里的讨论、文件和进展放在一起看。
+![一个任务，一个群聊。Alma HUD Community 工作台](docs/screens/cover.png)
 
-**F521 Community 1.0.0** · 基于 [Alma v0.4.3045](https://github.com/yetone/alma/tree/35083d67fe34d9ebcef2f5e641c583896340c670) · 非官方源码发行版
+**[下载 Mac 安装包 · GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases)**　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
+
+## 拖放安装 · 1.0.1
+
+适用 **Apple Silicon，macOS 15 或更新版本**。到 Releases 的 Assets 里找 `.dmg` 文件。Source code ZIP 是源码包，不能直接当成应用打开。
+
+1. 下载并核对发布页上的 SHA-256。打开 DMG，把 **Alma HUD Community.app** 拖入 **Applications**。
+2. 推出磁盘映像，从「应用程序」打开 Alma HUD Community。它将为当前用户创建独立的资料目录。
+3. 在左侧 **HUD 工作台 → HUD 会话** 选择「新建群聊」。可以先离线写一条消息，再关联已有的 Alma 模型会话。
+
+**签名提示**　此版本为社区构建，只有本地临时签名，未使用 Apple Developer ID 签名或公证。macOS 可能阻止首次打开。请核对来源并参考 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。无需关闭系统安全保护。
+
+![下载安装与创建任务群的三步说明](docs/screens/guide.png)
+
+安装包内含 Node.js、Python、SQLite、群聊和迷你阅读器、Bun、uv、文件检索与解压工具、Mac 辅助组件。使用工作台和本地群聊无需安装 Homebrew、Xcode、Git、Go、Node.js 或 Python。独立数据存放在 `~/Library/Application Support/Alma HUD Community/profile`。请勿将自己的资料目录公开。
+
+云端模型、手机配对、外部 Agent HUD 引擎和各供应商桌面应用需要自己的服务或授权。未捆绑任何已登录账号。第三方运行时说明见 [DMG 组件清单](docs/macos.md)。
+
+## 工作台截图
+
+以下为打包版工作台的网页视图，采用虚构的「城市影像展」项目演示。会话、流程和用量使用示例数据，军团展示内置模板。数字仅供说明界面。
+
+### 一个任务里的不同意见
+
+![HUD 会话与群聊目录](docs/screens/rooms.png)
+
+### 分工和回看
+
+| 思维流 · 从分工到汇总 | 时间树 · 顺序回看和定位 |
+|---|---|
+| ![思维流](docs/screens/flow.png) | ![时间树](docs/screens/tree.png) |
+
+### 团队与目标
+
+| 军团 · 四支队伍和十六个角色 | 目标工作簿 · 分解目标和保留项 |
+|---|---|
+| ![军团](docs/screens/legion.png) | ![目标](docs/screens/goals.png) |
+
+### 会话计量
+
+![用量统计，演示数字](docs/screens/stats.png)
+
+## 源码版 F521 Community 1.0.0
+
+基于 [Alma v0.4.3045](https://github.com/yetone/alma/tree/35083d67fe34d9ebcef2f5e641c583896340c670) 的非官方社区版本。以下为自行编译的可选步骤。DMG 用户可以跳过开发工具安装。
 
 ## 从一台新 Mac 开始
 
