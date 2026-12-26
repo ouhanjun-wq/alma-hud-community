@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+*.app/
+*.db*
+*.sqlite*
+.env*
+*.pem
+*.p12
+*.key
+*.log
+connection.json
+profile/
+dist/
+.hud-test/

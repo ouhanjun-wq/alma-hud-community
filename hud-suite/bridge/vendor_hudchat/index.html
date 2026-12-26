@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>HUD 会话</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="style.css" rel="stylesheet">
+<script defer src="icons.js"></script><script defer src="marked.js"></script><script defer src="typography.js"></script><script defer src="dashboard.js"></script><script defer src="chat.js"></script>
+<link href="studio.css" rel="stylesheet"><link href="ink.css" rel="stylesheet"><script defer src="studio.js"></script>
+<link href="family.css" rel="stylesheet">
+<link href="groups.css" rel="stylesheet"><script defer src="groups.js"></script>
+</head><body>
+<aside>
+<div id="logo"><img class="appMark" src="icons/HUDMain.png" alt=""><b>HUD 会话</b><button title="刷新本地记录 ⌘R" id="refresh" data-i="RefreshCw"></button></div>
+<label class="search"><i data-i="Search"></i><input id="filter" placeholder="搜索会话、模型或编号" type="search"><kbd>⌘K</kbd></label>
+<div class="selects"><select aria-label="来源" id="vendor"><option value="">全部来源</option><option>Codex</option><option>Antigravity</option><option>Cursor</option></select><select aria-label="查看范围" id="scope"><option value="all">全部日期</option><option value="7">近 7 天</option><option value="archive">已归档</option></select></div>
+<nav id="collection" class="tabs" aria-label="会话筛选"><button class="on" id="allSessions">全部会话</button><button id="teams">AI 协作</button></nav>
+<div id="threads"></div>
+<footer><span id="count">读取会话中…</span><button id="theme" title="切换明暗主题" data-i="Moon"></button></footer>
+</aside>
+<main>
+<header><button id="back" title="返回原会话" hidden data-i="ChevronRight"></button><button title="切换侧栏" id="collapse" data-i="PanelLeft"></button><div id="heading"></div>
+<div class="tabs"><button id="dialog" class="on">对话</button><button id="team" hidden>协作</button><button id="documents">文件</button></div>
+<button title="在当前会话中搜索 ⌘F" id="find" data-i="Search"></button><button title="查看用量统计" aria-label="用量统计" aria-controls="meter" aria-expanded="false" id="usage" data-i="Activity"></button></header>
+<nav id="models" aria-label="参与模型" hidden></nav>
+<div id="meter" aria-label="用量统计" hidden></div>
+<div id="searchbar" hidden><input type="search" placeholder="在对话中查找" id="q"><span id="hits"></span><button data-i="ChevronUp" id="prev" title="上一个"></button><button data-i="ChevronDown" id="next" title="下一个"></button><button data-i="X" id="cancel" title="关闭查找"></button></div>
+<div id="scroll"><div id="body"></div></div>
+<button id="bottom" title="回到最新消息" data-i="ArrowDown" hidden></button>
+</main></body></html>

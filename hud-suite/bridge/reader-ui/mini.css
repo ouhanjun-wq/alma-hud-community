@@ -1,0 +1,85 @@
+:root{--reading:14px}
+html,body.mini{background:transparent}
+body.mini{border:1px solid #fff6;border-radius:22px;overflow:hidden;font-size:13px;box-shadow:inset 0 0 0 1px #132d4509}
+body.mini.dark{border-color:#ffffff29}
+.mini aside{width:172px;background:#f0f4fb9c;border-radius:21px 0 0 21px;overflow:hidden}
+.mini main{background:#ffffffd4;overflow:hidden;border-radius:0 21px 21px 0}
+.mini.dark aside{background:#15192375}.mini.dark main{background:#161920cd}
+.mini.noside main{border-radius:21px}
+.mini #usage,.mini #meter,.mini #heading span,.mini .selects,.mini .search kbd,.mini .name .team-mark,.mini .participants{display:none!important}
+.mini #logo{padding:0 8px 0 13px;font-size:13px;gap:6px;height:42px;flex-shrink:0}
+.mini #logo i{width:22px;height:22px;border-radius:7px}.mini #logo svg{width:14px;height:14px}
+.mini .search{margin:0 9px;padding:4px 8px;border-radius:9px;gap:4px}
+.mini svg,.mini i{width:14px;height:14px}
+.mini .search input{font-size:12px}
+.mini #collection{margin:6px 9px 2px;padding:2px;background:#858fa31e}
+.mini .tabs button{font-size:11px;white-space:nowrap;padding:4px 6px}
+.mini #collection button{padding:3px}
+.mini #threads{padding:0 6px 8px}
+.mini .day{margin:7px 8px 4px;font-size:10.5px}
+.mini .row{gap:6px;padding:7px 6px;margin:1px 0;border-radius:10px;align-items:flex-start}
+.mini .row .avatar{width:22px;height:22px;border-radius:7px;margin-top:2px}
+.mini .row .avatar img{width:16px;height:16px}
+.mini .name{gap:2px}.mini .name b{font-size:12px;font-weight:570}.mini .name time{font-size:10px}
+.mini .sub{font-size:10.5px;margin-top:1px}
+.mini footer{padding:2px 7px;gap:3px;font-size:10.5px}
+.mini header{height:45px;min-height:45px;padding:5px 9px;gap:5px;user-select:none;-webkit-user-select:none;flex-shrink:0;cursor:grab}
+.mini header:active,.mini #logo:active{cursor:grabbing}
+.mini #logo{cursor:grab}.mini button{padding:5px}
+.mini #heading b{font-size:13px;line-height:1.25}
+.mini #heading .sub{font-size:10.5px}
+.mini header .tabs{padding:2px;gap:1px;border-radius:8px}
+.mini #models{padding:5px 10px;gap:4px}.mini #models button{padding:2px 5px;font-size:11px}
+.mini #models .avatar{width:14px;height:14px}
+.mini #searchbar{padding:3px 8px}.mini #q{font-size:12px;padding:3px}
+.mini #body{padding:9px 13px 14px}.mini .date{font-size:10.5px;margin:0 auto 8px}
+.mini .msg{margin:0 0 12px;gap:0}.mini .msg .part{max-width:100%}.mini .msg.user .part{max-width:87%}
+.mini .meta{min-height:17px;font-size:10.5px;gap:5px;margin:0 0 4px}
+.mini .meta b.mod,.mini .meta b{font-size:11.5px;font-weight:650}
+.mini .meta .avatar{height:18px;width:18px;border-radius:6px;margin:0 1px 0 0}.mini .meta .avatar img{height:14px;width:14px}
+.mini .meta button{padding:1px;opacity:.5}.mini .meta button:hover{opacity:1}
+.mini .meta svg{height:12px;width:12px}.mini .meta .host{font-size:10.5px}
+.mini .msg:not(.user) .bubble,.mini .msg.user .bubble{padding:9px 12px}
+.mini .msg:not(.user) .bubble{border-radius:4px 14px 14px 14px;border-left-width:2.5px}
+.mini .msg.user .bubble{border-radius:14px 4px 14px 14px}
+.mini .prose{font-size:var(--reading);line-height:1.6;letter-spacing:.005em}
+.mini .prose p{margin:.5em 0}.mini .prose :is(h1,h2,h3,h4){margin:.9em 0 .32em}.mini .prose h1{font-size:1.3em}.mini .prose h2{font-size:1.19em}
+.mini .prose>:first-child{margin-top:0}.mini .prose>:last-child{margin-bottom:0}
+.mini .prose .code-frame pre{padding:10px 12px;font-size:.9em;max-height:260px}
+.mini .prose li{margin:.25em 0}
+.mini .cut{max-height:calc(var(--reading) * 9.5)}
+.mini .user .cut,.mini .dispatch .cut{max-height:calc(var(--reading) * 4.7)}
+.mini .more,.mini .all-docs{margin:4px 0 0;padding:1px 0;font-size:11px}
+.mini details{font-size:11.5px;margin:5px 0 9px 2px}.mini details summary{font-size:11px;gap:4px}
+.mini details .actor,.mini details .step{font-size:11px}
+.mini details .step{padding-left:8px}
+.mini .file{padding:6px 8px;gap:7px;margin-top:5px;border-radius:11px}
+.mini .file i{width:24px;height:26px}.mini .file b{font-size:12px}.mini .file small{font-size:10px}
+.mini #bottom{bottom:9px;right:10px;width:29px;height:29px}
+.mini #bottom.ping{background:var(--accent);color:var(--bg)}
+.mini.locked>*:not(#restore){display:none!important}
+#restore{font-size:14px;flex:1;color:var(--text);font-weight:600}
+@media(max-width:560px){.mini aside{width:142px}.mini .row .avatar,.mini #find,.mini .meta .host,.mini .name time{display:none}.mini #body{padding:8px 10px}.mini header{gap:2px;padding:5px}.mini header .tabs button{padding:3px 4px}.mini .cut{max-height:calc(var(--reading) * 7.5)}}
+body.mini{align-items:stretch}.mini aside,.mini main{height:100%;min-height:0}
+.mini aside .name time{display:none}
+.mini aside .name b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+.mini.dark aside{background:#161b24b6}
+.mini.dark .name b{color:#f5f7ff}
+.mini.dark aside .sub,.mini.dark aside .day,.mini.dark footer{color:#c0c8da}
+.mini .msg .part{overflow-wrap:anywhere}
+.mini .user .bubble{white-space:pre-wrap}
+.mini header .tabs{max-width:160px}
+.mini .meta .avatar{flex-shrink:0}
+.mini main,.mini aside{-webkit-backdrop-filter:saturate(1.05);backdrop-filter:saturate(1.05)}
+.mini #scroll,.mini #threads{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mini .row.changed .avatar{position:relative}
+.mini .row.changed .avatar::after{content:"";position:absolute;top:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:#3478f6;box-shadow:0 0 0 1px var(--bg)}
+.mini .row.changed .name b{color:var(--accent)}
+.mini #bottom.ping{width:auto;gap:5px;border-radius:15px;background:var(--user);color:white;padding-inline:10px}
+.mini #bottom.ping::after{content:"有更新";font-size:12px}
+.mini details summary{max-width:100%;flex-wrap:nowrap}
+.mini details summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini details summary .actor{flex-shrink:0}
+.mini details[open]{max-height:144px;overflow:auto}
+.mini details[open] summary{position:sticky;top:0;background:var(--bg)}
+@media(max-width:560px){.mini .prose{font-size:calc(var(--reading) - .5px)}.mini .msg{margin-bottom:9px}.mini .msg:not(.user) .bubble,.mini .msg.user .bubble{padding:7px 10px}}
