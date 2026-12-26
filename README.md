@@ -2,9 +2,9 @@
 
 ![三路并行、交叉复核与汇总。Alma HUD Community 工作台](docs/screens/cover.png)
 
-**[直接下载 DMG · 268.11 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v1.0.2/Alma-HUD-Community-1.0.2-macOS-arm64.dmg)**　·　[发布页](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v1.0.2)　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
+**[直接下载 DMG · 268.10 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v1.0.3/Alma-HUD-Community-1.0.3-macOS-arm64.dmg)**　·　[发布页](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v1.0.3)　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
 
-> **首次打开可能被拦截。** 1.0.2 是本地临时签名版本，尚未通过 Apple 公证。请先核对下方校验值和来源。只有确认信任这个应用时，才考虑 Apple 提供的单个应用放行方式。请勿关闭系统安全保护。
+> **首次打开可能被拦截。** 1.0.3 是本地临时签名版本，尚未通过 Apple 公证。请先核对下方校验值和来源。只有确认信任这个应用时，才考虑 Apple 提供的单个应用放行方式。请勿关闭系统安全保护。
 
 ## 从一个群看到多路工作流
 
@@ -13,7 +13,14 @@
 - **计量**　内置 [Agent HUD 0.7.21](https://github.com/jazzenchen/agent-hud-open/tree/v0.7.21) 引擎与 MCP。打开「用量统计」，指向 Token 总数可看精确值。只统计社区版记录的模型用量，手写群消息不会产生 Token。缺少定价时显示提示。
 - **外观**　新建资料默认启用 Claude Warm 浅色和深色、Charter 与书页排版。可在外观设置里切换到 ChatGPT Style Light 或 Dark。升级保留原来的主题选择。配色由社区提供，与模型账号无关。
 
-## 拖放安装 · 1.0.2
+## 1.0.3 工作台使用指南
+
+1. **按项目找群**　在 HUD 会话展开侧栏，点「任务群聊 → 按项目」。点群名下方的项目名可以移动到现有项目，或输入新项目名。也可以切回「按日期」。移动只调整目录，不合并任务或改动原始会话。
+2. **待我确认**　点消息旁的「待确认」加标记，折叠项目也能看到数量。侧栏还汇集受阻和待核对的记录。点条目回到原群，勾选可移除手动标记，不会向模型发消息或授权操作。自定义目录和标记保存在当前工作台的本机浏览器存储，清除站点数据或更换地址后可能需要重新设置。
+3. **双向定位**　点消息旁的「思维流 ↗」。有原始节点时定位到对应节点，本地群或未匹配到节点时展示附近的消息记录。只有明确的引用关系才连线。点节点详情中的 HUD 会话按钮返回原消息。
+4. **大群阅读**　长群先显示最近 32 条。纯本地群向上滚动每批补 96 条。关联会话和旧任务群按需读取完整历史，搜索、文件等操作可能需要等待。首次整理外部记录仍取决于本机文件量。
+
+## 拖放安装 · 1.0.3
 
 <details>
 <summary>核对下载的文件</summary>
@@ -21,10 +28,10 @@
 在终端运行以下命令。请确认结果与下方值逐字一致。
 
 ```sh
-shasum -a 256 "$HOME/Downloads/Alma-HUD-Community-1.0.2-macOS-arm64.dmg"
+shasum -a 256 "$HOME/Downloads/Alma-HUD-Community-1.0.3-macOS-arm64.dmg"
 ```
 
-`cb0647c3ae48a13a36361360df2fcdf28337ff8459d02970071e97d3505b5db5`
+`b86fdc25c2c947cfc0d42b77dce6822a090dd6ba0d53f601cec4b03777da7ca6`
 
 </details>
 

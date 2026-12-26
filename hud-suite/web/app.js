@@ -1018,6 +1018,7 @@
     if(v===state.view && !returning && v==='hudchat' && state.hudchatLoaded){openCurrentGroup();return;}
     if (v !== state.view) { pauseReplay();state.deferredPan=false;stopPan(); }
     navigationEpoch++;
+    if(v!=='flow')messageFocus=null;
     state.view = v;timePower();
     if(v==='legion' && (!returning || !lgLoaded))loadLegion();
     document.body.dataset.view = v;
@@ -1081,7 +1082,70 @@
   }
 
   /* ---------------- 模块 2：动态非模板协同思维流 ---------------- */
+  // Focus a message on the original graph where possible. For unindexed rooms,
+  // offer a bounded, navigable view of actual messages, with only explicit reply edges.
+  let messageFocus=null
+  function messageGraph(){
+    const m=messageFocus
+    if(!m||state.view!=='flow')return null
+    const original=state.activeGraph
+    if(original?.scope===m.id){
+      const hit=original.nodes.find(n=>n.eventId===m.event)||
+        original.nodes.find(n=>m.session&&(n.id===m.session||n.sessionId===m.session))
+      if(hit){
+        m.node=hit.id
+        return {...original,nodes:original.nodes.map(n=>n===hit?{...n,eventId:m.event,taskId:m.id}:n)}
+      }
+    }
+    return m.graph
+  }
+  function messageOpen(m){
+    if(!Array.isArray(m.refs)||!m.refs.length||m.refs.length>12||!m.id?.startsWith('task:'))return
+    const sel=m.refs.find(r=>r.event===m.event)
+    if(!sel)return
+    pushPosition()
+    const keys=new Map(m.refs.map((r,i)=>[r.event,'message-'+i]))
+    const nodes=m.refs.map((r,i)=>{
+      const time=new Date(r.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+      const title=String(r.author).slice(0,48)
+      return {id:keys.get(r.event),taskId:m.id,eventId:r.event,stage:'s1',order:i+1,
+        parentIds:r.reply&&keys.has(r.reply)?[keys.get(r.reply)]:[],time,timeRange:time,tsMs:r.time,
+        durationLabel:'原始记录',modelName:title,shortModel:title,modelKey:title,host:'alma',avatarKey:'alma.png',
+        lightColor:'#a34e31',darkColor:'#e7a68c',status:'done',statusLabel:'已记录',roleTag:'群消息',
+        actionTitle:time+' · '+r.kind,summary:m.title,details:[title+' · '+time],artifact:'群消息',tokens:null,
+        speed:{value:null,unit:'tok/s',basis:'无独立计量',live:false},x:0,y:0}
+    })
+    const edges=nodes.flatMap(n=>n.parentIds.map(from=>({from,to:n.id,kind:'reply'})))
+    messageFocus={id:m.id,event:m.event,session:sel.session,node:keys.get(m.event),graph:{
+      scope:m.id,title:m.title,nodes,edges,vflowPlan:[],totalTokens:0,runningCount:0,
+      stages:[{id:'s1',label:'群消息 · 相邻记录',time:'',shortLabel:'群消息',x:0,w:1050}]}}
+    if(state.data?.tasks?.some(t=>t.id===m.id)&&state.scope!==m.id){
+      state.scopeChosen=true;state.selectedSession='';state.scopeRev=0;state.activeGraph=null;state.scope=m.id
+      transport.send({type:'setScope',scope:m.id})
+    }
+    state.foldDone=false;state.filterModelKey=null;state.statusFilter='all';state.manualCanvas=false;state._didFitCanvas=false
+    setView('flow')
+  }
+  function focusMessageNode(){
+    const m=messageFocus
+    if(!m||m.shown===m.node||state.view!=='flow')return
+    const id=m.shown=m.node
+    state.selectedId=id
+    requestAnimationFrame(()=>{
+      if(messageFocus!==m||m.node!==id||state.view!=='flow')return
+      if(state.flowLayout==='canvas'){
+        focusCanvasStage(null,id)
+        for(const el of document.querySelectorAll('.flow-node'))el.classList.toggle('is-selected',el.dataset.id===id)
+        renderInspector(id)
+      }else{
+        const el=[...document.querySelectorAll('.vnode')].find(el=>el.dataset.id===id)
+        el?.classList.add('is-selected');el?.scrollIntoView({block:'center'})
+      }
+    })
+  }
+
   function currentGraph() {
+    if(messageFocus&&state.view==="flow")return messageGraph();
     return state.activeGraph || state.data?.graph || {
       scope: 'live', title: '全局实时协同思维流', subtitle: '', stages: [], vflowPlan: [], nodes: [], edges: [],
       totalTokens: 0, runningCount: 0, blockedCount: 0, peakSpeed: 0, worldWidth: 960, worldHeight: 540,
@@ -1172,10 +1236,16 @@
        <span class="route-chip"><i></i>${esc(routeText)}</span>
        <span class="map-total num" title="${esc(routeText)}">${fmtCompact(g.totalTokens)} tok${g.peakSpeed>0?`<span> · 峰值 ${g.peakSpeed} tok/s</span>`:''}</span>
       </div>`;
-    if(sub.__markup===markup && sub.querySelector('#mapStatus')?.value===state.statusFilter && sub.querySelector('#mapModel')?.value===(state.filterModelKey||'') && sub.querySelector('#flowScopeSel')?.value===state.scope)return;
+    if(sub.__markup===markup&&messageFocus?.graph===g&&sub.querySelector("#flowScopeSel")?.value==="focused")return;
+    if(messageFocus?.graph!==g && sub.__markup===markup && sub.querySelector('#mapStatus')?.value===state.statusFilter && sub.querySelector('#mapModel')?.value===(state.filterModelKey||'') && sub.querySelector('#flowScopeSel')?.value===state.scope)return;
     sub.__markup=markup;
     sub.innerHTML=markup;
-    sub.querySelector('#flowScopeSel').value=state.scope;
+    if(messageFocus?.graph===g){
+      const sel=sub.querySelector('#flowScopeSel')
+      sel.add(new Option('群消息 · '+g.title,'focused'));sel.value='focused'
+      sub.querySelector('#openDispatchBtn').hidden=true
+      sub.querySelector('.map-total').textContent=g.nodes.length+' 条相邻记录'
+    }else sub.querySelector('#flowScopeSel').value=state.scope;
     const status=sub.querySelector('#mapStatus'), model=sub.querySelector('#mapModel');
     status.value=state.statusFilter;model.value=state.filterModelKey||'';
     if(model.selectedIndex<0){model.value='';state.filterModelKey=null}
@@ -1194,7 +1264,8 @@
       state.scopeRev=0;
       state.scopeChosen = true;
       state.selectedSession = '';
-      state.scope = e.target.value;
+      if(e.target.value==='focused')return
+      messageFocus=null;state.scope = e.target.value;
       mountGoals();
       state.filterModelKey=null;state.statusFilter="all";
       state.activeGraph=null;state._didFitCanvas=false;
@@ -1245,6 +1316,7 @@
       state.cameraHistory=[];state.foldDone=false;state.tx=state.ty=0;state.scale=1;
     }
     renderFlowSubbar(g);renderNow(g);
+    focusMessageNode();
     if(state.flowLayout==='vertical')renderVerticalFlow(g);
     else renderCanvasFlow(g);
     liveNodes=document.querySelectorAll('[data-live-node]');
@@ -3543,6 +3615,7 @@
     const msg = ev.data;
     if (!msg || typeof msg !== 'object') return;
     if (ev.source!==document.getElementById('hudchatFrame')?.contentWindow || state.view!=='hudchat') return;
+    if(msg.type==='hud-message-flow'&&ev.origin===location.origin){messageOpen(msg);return}
     if (msg.type === 'hudchat-active-task'){
       autoOpened=true;
       if (typeof msg.id !== 'string' || !msg.id) return;

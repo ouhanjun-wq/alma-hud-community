@@ -1,4 +1,5 @@
 """Personal, offline task rooms. This process has no model or network clients."""
+from itertools import islice
 from contextlib import closing, contextmanager
 from datetime import datetime
 import hashlib
@@ -105,7 +106,7 @@ def attachment(value):
     return None
 
 
-def conversation(source, session):
+def conversation(source, session, tail=False):
     columns = {r["name"] for r in source.execute("PRAGMA table_info(chat_messages)")}
     if not {"id", "thread_id", "message", "timestamp"} <= columns:
         return
@@ -123,7 +124,7 @@ def conversation(source, session):
         if not isinstance(active, list) or not all(isinstance(k, str) for k in active):
             return
         active = set(active)
-    for r in source.execute(q + " ORDER BY timestamp,id", (session["id"],)):
+    for r in source.execute(q + (" ORDER BY timestamp DESC,id DESC" if tail else " ORDER BY timestamp,id"), (session["id"],)):
         if active is not None and r["id"] not in active:
             continue
         try:
@@ -226,6 +227,16 @@ def handle(request, folder, alma_path=None):
                 db.execute("DELETE FROM room_sessions WHERE room=? AND session=?", (room, sid))
             db.execute("UPDATE rooms SET ts=MAX(ts+1,?) WHERE id=?", (now, room))
             return {"ok": True}
+        if action=="earlier":
+            before=request.get("before")
+            if type(before) is not int or not 0<before<2**63: raise ValueError("cursor")
+            if db.execute("SELECT 1 FROM room_sessions WHERE room=? LIMIT 1",(room,)).fetchone():
+                return {"changed":True}
+            batch=db.execute("SELECT seq,body,ts FROM messages WHERE room=? AND seq<? ORDER BY seq DESC LIMIT 97",
+                             (room,before)).fetchall()
+            return {"before":batch[95]["seq"] if len(batch)>96 else None,
+                    "messages":[dict(row,role="user",who="你",model="你",linked=True,files=[],
+                                event="local-"+str(row["seq"])) for row in reversed(batch[:96])]}
         if action == "append":
             body = clean(request.get("body"), 16000)
             nonce = str(uuid.UUID(request["nonce"]))
@@ -247,9 +258,16 @@ def handle(request, folder, alma_path=None):
                                subjects=[], members=["你"], sources=[], units=[row["id"][5:]],
                                files=0, total=0, replies=0, collab=True, project="本地群聊"))
         links = {}
+        by_room = {}
+        sql = "SELECT room,session FROM room_sessions" + (" WHERE room=?" if action=="detail" else "")
+        for rid,sid in db.execute(sql, (room,) if action=="detail" else ()):
+            by_room.setdefault(rid,[]).append(sid)
+        wanted=list(dict.fromkeys(sid for ids in by_room.values() for sid in ids))
+        catalog={}
+        for start in range(0,len(wanted),400):
+            catalog.update(available(source,wanted[start:start+400]))
         for item in result:
-            ids = [r[0] for r in db.execute("SELECT session FROM room_sessions WHERE room=?", (item["id"],))]
-            sessions = available(source, ids)
+            sessions={k:catalog[k] for k in by_room.get(item["id"],[]) if k in catalog}
             links[item["id"]] = sessions
             item["sources"] = ["alma:" + sid for sid in sessions]
             item["members"] += list(dict.fromkeys(s["model"] for s in sessions.values()))
@@ -260,21 +278,27 @@ def handle(request, folder, alma_path=None):
             return {"tasks": result}
         if not result:
             raise ValueError("找不到这个群聊")
+        tail = request.get("tail") is True
         messages = [dict(row, role="user", who="你", model="你", linked=True, files=[],
                          event="local-" + str(row["seq"])) for row in db.execute(
-            "SELECT seq, body, ts FROM messages WHERE room=? ORDER BY seq", (room,))]
+            "SELECT seq, body, ts FROM messages WHERE room=? ORDER BY seq" + (" DESC LIMIT 33" if tail else ""), (room,))]
+        if tail:messages.reverse()
         task = result[0]
         events = set()
         for session in links[task["id"]].values():
-            for msg in conversation(source, session):
+            stream=conversation(source,session,tail)
+            for msg in (reversed(list(islice(stream,33))) if tail else stream):
                 if msg["event"] not in events:
                     events.add(msg["event"])
                     messages.append(msg)
         messages.sort(key=lambda m: m["ts"])
+        partial=tail and len(messages)>32
+        if partial:messages=messages[-32:]
         task["files"] = len({f for m in messages for f in m["files"]})
         task["replies"] = sum(m["role"] == "peer" for m in messages)
         task["members"] = list(dict.fromkeys(task["members"] + [m["model"] for m in messages]))
-        return {"task": task, "messages": messages, "related": []}
+        return {"task": task, "messages": messages, "related": [], "tailOnly":partial,
+                "before":messages[0]["seq"] if partial and not by_room.get(room) else None}
 
 
 if __name__ == "__main__":

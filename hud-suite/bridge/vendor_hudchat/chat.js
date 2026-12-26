@@ -225,6 +225,7 @@ function bubble(p,m){
  if(m.sharedNote){speakerName.textContent='我的批注 → '+shortName(m.feedbackTo);speakerName.title=m.feedbackTo}
  else if(m.model){speakerName.title=m.model;put(meta,'span','host',source)}
  if(m.event)msg.dataset.event=m.event
+ if(current.group)window.hudWorkspace?.buttons(meta,m)
  if(current.group&&window.roomTools){
    if(m.mid) {
      msg.dataset.ref=m.sharedID||m.mid
@@ -320,6 +321,9 @@ function fillHistory(allNow=false){
  if(job.room!==current||job.data!==data||job.mode!==mode||job.box!==$('#body')){cancelHistory();return}
  const {box,sc,queue}=job
  cancelAnimationFrame(job.raf)
+ if(!allNow&&window.hudWorkspace&&sc.scrollTop>Math.max(420,sc.clientHeight*1.4)){
+   box.removeAttribute('aria-busy');return
+ }
  if(!allNow&&(document.hidden||window.hudHistoryPaused||document.body.matches('.locked,.protected')))return
  const batch=document.createDocumentFragment()
  const top=sc.scrollTop,prev=sc.scrollHeight
@@ -346,6 +350,9 @@ function resumeHistory(){
  cancelAnimationFrame(historyJob.raf)
  historyJob.raf=requestAnimationFrame(()=>fillHistory())
 }
+$('#scroll').addEventListener('scroll',()=>{
+ if(historyJob&&$('#scroll').scrollTop<Math.max(420,$('#scroll').clientHeight*1.4))resumeHistory()
+},{passive:true})
 document.addEventListener('visibilitychange',resumeHistory)
 window.addEventListener('hud-history-resume',resumeHistory)
 function render(keep=false){
@@ -375,11 +382,11 @@ function render(keep=false){
  let visible=mode==='team'?team.filter(m=>!focusModel||speaker(m)===focusModel||current.group&&m.role==='user'&&focusModel!=='你'):data.messages
  if(current?.group&&mode==='team'&&window.roomTools){window.roomTools.bar(box);visible=visible.filter(window.roomTools.visible)}
  const progressive=visible.length>100&&current?.group&&mode!=='files'&&!keep&&!jumpTo&&positions[mode]==null&&
-   window.studio?.freshView?.()&&$('#searchbar').hidden&&!focusModel&&!expanded.size
+   (window.hudRestoreTail||window.studio?.freshView?.())&&$('#searchbar').hidden&&!focusModel&&!expanded.size
  const queue=[]
  let tail=0
  if(progressive){
-   let left=14
+   let left=window.hudRestoreTail?48:18
    for(let i=visible.length-1;i>=0;i--){
      if(!(mode==='dialog'&&visible[i].dispatch&&current.source==='codex')&&!visible[i].progress&&!visible[i].registration&&!--left){tail=i;break}
    }
@@ -450,7 +457,12 @@ function receive(key,d,audit){
  if(current?.id!==key)return
  applyLooks(d);data=d
  let full=[...d.messages,...(d.related||[])]
- full.forEach((m,i)=>m.uiKey=m.event||[m.ts,m.role,m.peer,i].join('/'))
+ const occur=new Map()
+ full.forEach((m,i)=>{
+   if(!current?.group||!window.hudWorkspace||m.event){m.uiKey=m.event||[m.ts,m.role,m.peer,i].join('/');return}
+   const k=[m.origin||m.peer||'',m.ts,m.role].join('/'),ordinal=occur.get(k)||0
+   occur.set(k,ordinal+1);m.uiKey=k+'/'+ordinal
+ })
  team=full.filter(m=>m.linked||m.role==='peer').sort((a,b)=>a.ts-b.ts)
  if(team.length){
    const peers=new Set(current.peers||[])
@@ -486,6 +498,7 @@ function receive(key,d,audit){
  }
 }
 function search(){
+ if(data?.tailOnly&&$('#q').value.trim()){window.hudFullHistory().then(ok=>{if(ok)search()});return}
  if(!data)return
  if($('#q').value.trim())fillHistory(true)
  for(const m of all('mark'))m.replaceWith(document.createTextNode(m.textContent))

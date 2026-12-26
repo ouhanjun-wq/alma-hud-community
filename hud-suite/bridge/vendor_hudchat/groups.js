@@ -52,19 +52,158 @@
    for(const m of g.members)avatar(stack,brand(m,''),m)
    stack.title=g.members.map(readable).join(' · ')
  }
+ // Only opaque references and explicit folder labels persist. Never store message text.
+ const embedded=!!window.__HUDCHAT_SHIM__&&!mini
+ const prefKey='hud.workspace.103'
+ let prefs={folders:{},closed:[],flags:{},dates:false},decisions=false,route=null
+ try{const v=JSON.parse(localStorage.getItem(prefKey));if(v?.folders&&v.flags&&Array.isArray(v.closed))prefs=v}catch{}
+ function savePrefs(){try{localStorage.setItem(prefKey,JSON.stringify(prefs))}catch{count().textContent='存储不可用 · 本次有效'}}
+ const folderName=g=>prefs.folders[g.id]||String(g.workspace||g.project||'').split(/[\\/]/).filter(Boolean).pop()||(g.local?'本地群聊':'未分项目')
+ const flags=g=>prefs.flags[g.id]||[]
+ const waiting=g=>Number(g.blocked||0)+Number(g.unconfirmed||0)+flags(g).length
+ const pts=put(nav,'button','','待我确认')
+ pts.id='hudPending';pts.hidden=!embedded
+ pts.onclick=()=>{if(!view){enter();decisions=true;renderList();return}decisions=!decisions;renderList();$('#threads').scrollTop=0}
+ function assignFolder(g){
+   if(privateView())return
+   menu.replaceChildren();menu.hidden=false
+   const box=put(menu,'form','hud-folder-edit')
+   put(box,'b','','移动到项目')
+   const field=put(box,'input');field.maxLength=60;field.placeholder='输入新项目名或选择已有项目';field.value=folderName(g)
+   const choose=put(box,'select');choose.setAttribute('aria-label','已有项目')
+   put(choose,'option','','选择已有项目').value=''
+   for(const title of new Set(groups.map(folderName)))put(choose,'option','',title).value=title
+   choose.onchange=()=>{if(choose.value)field.value=choose.value}
+   const row=put(box,'div','hud-folder-actions')
+   const end=()=>{menu.hidden=true;menu.replaceChildren()}
+   const reset=put(row,'button','','恢复自动');reset.type='button';reset.onclick=()=>{field.value='';box.requestSubmit()}
+   const cancel=put(row,'button','','取消');cancel.type='button';cancel.onclick=end
+   put(row,'button','note-action','保存项目').type='submit'
+   box.onsubmit=e=>{
+     e.preventDefault();if(privateView()||current?.id!==g.id)return end()
+     const name=field.value.trim().slice(0,60)
+     if(name)prefs.folders[g.id]=name;else delete prefs.folders[g.id]
+     prefs.closed=prefs.closed.filter(x=>x!==folderName(g));prefs.dates=false;decisions=false
+     savePrefs();end();renderList();showMeta(current)
+   }
+   field.focus();field.select()
+ }
+ function routeTo(id,event='',session='',kind=''){
+   if(privateView())return
+   const g=groups.find(x=>x.id===id||x.aliases?.includes(id.slice(5)))
+   route={id:g?.id||id,event,session,kind}
+   if(!g||!view){enter(id);return}
+   if(current?.id!==g.id||!data)open(g);else follow()
+ }
+ function follow(){
+   const r=route
+   if(!r||current?.id!==r.id||privateView()||!data)return
+   const full=data.messages.concat(data.related||[])
+   const m=r.event?full.find(x=>x.uiKey===r.event||x.event===r.event):
+     full.slice().reverse().find(x=>!x.progress&&(r.kind?x.kind===r.kind:r.session&&(x.origin===r.session||x.peer===r.session)))
+   if(!m&&data.tailOnly){window.hudNeedTarget=true;window.hudFullHistory?.();return}
+   route=null;window.hudNeedTarget=false
+   if(!m){if(r.event||r.kind||r.session)count().textContent='原消息已变更 · 已打开所属群';return}
+   onlyDrafts=false;focusModel=''
+   const next=team.includes(m)?'team':'dialog'
+   if(mode!==next||!all('.msg').some(x=>x.message===m)){
+     mode=next;expanded.add(m.uiKey);render(true)
+   }
+   requestAnimationFrame(()=>{
+     if(current?.id!==r.id||privateView())return
+     const node=all('.msg').find(x=>x.message===m)
+     if(node){node.scrollIntoView({block:'center'});node.classList.add('located');setTimeout(()=>node.classList.remove('located'),2500)}
+   })
+ }
+ function openFlow(m){
+   if(!current?.group||privateView()||m?.privateNote)return
+   const available=data.messages.filter(x=>!x.privateNote&&!x.progress&&!x.registration)
+   const ix=m?available.indexOf(m):available.length-1
+   if(ix<0)return false
+   const start=Math.max(0,Math.min(ix-5,available.length-12))
+   const refs=available.slice(start,start+12).map(x=>({event:x.uiKey,session:x.origin||x.peer||'',author:x.model||x.who||'你',time:x.ts,kind:x.kindText||'消息',reply:x.quoted||x.reply||''}))
+   window.parent.postMessage({type:'hud-message-flow',id:current.id,title:current.title,refs,event:available[ix].uiKey},location.origin)
+   return true
+ }
+ if(embedded){
+   window.hudSkipTail=()=>!!route||!!data||!!jumpTo||!!resumeView||positions[preferred]!=null||!!window.studio?.hasReadingPosition?.()
+   window.hudWorkspace={lookup:key=>groups.find(g=>g.id===key),routeTo,openFlow,buttons(meta,m){
+     if(m.privateNote||!m.uiKey||!current?.group)return
+     const id=current.id,key=m.uiKey
+     const mark=put(meta,'button','hud-pin')
+     const refresh=()=>{const on=flags({id}).includes(key);mark.textContent=on?'已标记':'待确认';mark.title=on?'取消待我确认':'标为待我确认';mark.setAttribute('aria-pressed',String(on))}
+     refresh()
+     mark.onclick=()=>{
+       if(privateView()||current?.id!==id)return
+       const old=flags(current)
+       prefs.flags[id]=old.includes(key)?old.filter(x=>x!==key):[...old,key]
+       savePrefs();refresh();renderList()
+     }
+     put(meta,'button','hud-to-flow','思维流 ↗').onclick=()=>openFlow(m)
+   }}
+ }
+ function projectHeader(box,query){
+   const total=groups.reduce((n,g)=>n+waiting(g),0)
+   pts.textContent='待我确认 '+total;pts.classList.toggle('chosen',decisions);pts.setAttribute('aria-pressed',String(decisions))
+   const bar=put(box,'div','hud-directory')
+   for(const [caption,value] of [['按项目',false],['按日期',true]]){
+     const b=put(bar,'button',!decisions&&prefs.dates===value?'chosen':'',caption)
+     b.onclick=()=>{prefs.dates=value;decisions=false;savePrefs();renderList()}
+   }
+   if(decisions){
+     for(const g of groups){
+       if(!waiting(g)||query&&!(g.title+' '+folderName(g)).toLowerCase().includes(query))continue
+       const items=flags(g).map((event,i)=>({event,label:'手动标记 '+(i+1)}))
+       if(g.blocked)items.push({kind:'blocked',label:'受阻 '+g.blocked})
+       if(g.unconfirmed)items.push({kind:'unknown',label:'待核对 '+g.unconfirmed})
+       for(const item of items){
+         const line=put(box,'div','hud-decision')
+         const b=put(line,'button')
+         put(b,'small','',folderName(g)+' · '+item.label);put(b,'b','',g.title)
+         b.onclick=()=>routeTo(g.id,item.event||'','',item.kind)
+         if(item.event){const clear=put(line,'button','','✓');clear.title='移除手动标记';clear.onclick=()=>{
+           prefs.flags[g.id]=flags(g).filter(x=>x!==item.event);savePrefs();renderList()
+           if(current?.id===g.id)for(const n of all('.msg'))if(n.message.uiKey===item.event){const p=n.querySelector('.hud-pin');if(p){p.textContent='待确认';p.title='标为待我确认';p.setAttribute('aria-pressed','false')}}
+         }}
+       }
+     }
+     if(!box.querySelector('.hud-decision'))none(box,'暂无待确认事项')
+     count().textContent=total+' 项 · 标记、受阻与待核对'
+   }
+ }
+ function projectBox(box,folder,bins,query,g){
+   if(!bins.has(folder)){
+     const title=put(box,'button','hud-folder')
+     const label=put(title,'b','',folder),badge=put(title,'span')
+     label.title=folder
+     const body=put(box,'div','hud-rooms')
+     const fold=closed=>{body.hidden=closed;title.setAttribute('aria-expanded',String(!closed))}
+     fold(!query&&prefs.closed.includes(folder))
+     title.onclick=()=>{fold(!body.hidden);prefs.closed=prefs.closed.filter(x=>x!==folder);if(body.hidden)prefs.closed.push(folder);savePrefs()}
+     bins.set(folder,{body,badge,n:0,total:0})
+   }
+   const item=bins.get(folder);item.total+=waiting(g);item.n++
+   item.badge.textContent=item.total?item.total+' 待确认':String(item.n)
+   item.badge.classList.toggle('has-pending',item.total>0)
+   return item.body
+ }
+
  function renderList(){
    let box=$('#threads'),y=box.scrollTop
    box.replaceChildren()
    const query=$('#filter').value.toLowerCase().trim()
+   const bins=new Map(),projects=embedded&&!prefs.dates
+   if(embedded){projectHeader(box,query);if(decisions)return}
+   const index=new Map(rows.map(r=>[r.id,r]))
    let day='',n=0
    for(const g of groups){
-     const src=g.sources.map(resolve).filter(Boolean)
-     if(query&&![g.title,...g.subjects,...g.members,...g.sources,...src.map(x=>x.title+' '+x.source)].join(' ').toLowerCase().includes(query))continue
+     const src=(query||$("#vendor").value)?g.sources.map(id=>index.get(id)).filter(Boolean):[]
+     if(query&&![g.title,folderName(g),...g.subjects,...g.members,...g.sources,...src.map(x=>x.title+' '+x.source)].join(' ').toLowerCase().includes(query))continue
      if($('#vendor').value&&!src.some(x=>x.source===$('#vendor').value.toLowerCase()))continue
      if($('#scope').value==='7'&&Date.now()-g.ts>604800000)continue
      let d=date(g.ts,true)
-     if(day!==d){day=d;put(box,'div','day',d)}
-     const row=put(box,'button','row room'+((current?.id===g.id||origin?.row?.id===g.id)?' on':''))
+     if(!projects&&day!==d){day=d;put(box,'div','day',d)}
+     const row=put(projects?projectBox(box,folderName(g),bins,query,g):box,'button','row room'+((current?.id===g.id||origin?.row?.id===g.id)?' on':''))
      row.dataset.id=g.id;if(g.aliases?.length)row.dataset.aliases=g.aliases.map(id=>'task:'+id).join(' ');row.dataset.tool=g.source;row.classList.toggle('room-unread',unreadRooms.has(g.id))
      row.title=g.title+'\n'+g.members.map(readable).join(' · ')
      let col=put(row,'div','summary')
@@ -77,7 +216,7 @@
      row.onpointerleave=()=>window.hudStopWarm?.()
      row.onfocus=()=>window.hudWarmRoom?.(g)
      row.onblur=()=>window.hudStopWarm?.()
-     row.onclick=()=>{if(current?.id!==g.id||!data)open(g)}
+     row.onclick=()=>{route=null;window.hudNeedTarget=false;if(current?.id!==g.id||!data)open(g)}
      n++
    }
    if(!n)none(box,loading?'正在整理协作…':'没有匹配的任务')
@@ -87,6 +226,10 @@
    $('#heading').replaceChildren()
    put($('#heading'),'b','',g.title).title=g.title
    let sub=put($('#heading'),'div','sub');put(sub,'span','numbers',statusCount(g))
+   if(embedded){
+     const b=put(sub,'button','note-action hud-project',folderName(g))
+     b.title='移动到项目';b.setAttribute('aria-label','移动到项目');b.onclick=()=>assignFolder(g)
+   }
    if(g.seats){
       const c=put(sub,'span','live-glyph')
       c.setAttribute('role','status')
@@ -110,6 +253,15 @@
    if(!back)returnGroup=null
    select(g,next)
    showMeta(g)
+   if(embedded&&$('#body').hasAttribute('inert')&&!privateView()){
+     // Old content must never be presented as belonging to the new room.
+     const panel=document.createElement('div')
+     panel.className='hud-room-opening'
+     put(panel,'b','',g.title)
+     put(panel,'div','',g.members.slice(0,6).map(readable).join(' · '))
+     put(panel,'small','',statusCount(g)+' · 正在读取最近消息…')
+     $('#body').replaceChildren(panel)
+   }
  }
  // The host has already resolved its current thread. Only that exact
  // room may precede the index, and never replace a choice made by the reader.
@@ -183,8 +335,9 @@
    if(!d.tasks){failed();return}
    applyLooks(d);manual=d.manual||{}
    const was=current
+   const priorRows=new Map(groups.map(g=>[g.id,g]))
    for(const fresh of d.tasks){
-      let prior=groups.find(x=>x.id===fresh.id)
+      let prior=priorRows.get(fresh.id)
       if(groups.length&&fresh.id!==was?.id&&(!prior||prior.ts!==fresh.ts||fresh.boardStamp!==prior.boardStamp))unreadRooms.add(fresh.id)
    }
    if(was?.group&&pending()&&!d.changed&&!forced){
@@ -198,6 +351,12 @@
    const initial=window.hudInitialRoom?.()
    if(initial&&!groups.length&&!desired&&!d.changed&&d.tasks.some(g=>g.id===initial))desired=initial
    groups=d.tasks
+   if(!was&&embedded){
+     const candidates=groups.filter(g=>!g.local&&!g.archived)
+     const heavy=candidates.slice().sort((a,b)=>(b.eventTotal||b.count)-(a.eventTotal||a.count))[0]
+     if(heavy)candidates.splice(1,0,heavy)
+     for(const [i,g] of candidates.slice(0,3).entries())setTimeout(()=>{if(view&&!privateView()&&groups.includes(g)&&!$('#body').hasAttribute('inert'))window.hudIdleHead?.(g)},450+900*i)
+   }
    window.hudCheckRooms?.(groups)
    if(was?.group&&data?.context){
      const stored=groups.find(g=>g.id===was.id)
@@ -208,11 +367,12 @@
    if(d.changed)desired=groups.find(r=>r.units.includes(d.changed))?.id||''
    renderList()
    let target=groups.find(g=>g.id===desired)||groups.find(g=>g.units.includes(desired.slice(5))||g.aliases?.includes(desired.slice(5)))||groups.find(g=>g.sources.includes(was?.id))
-   if(!target||!all('.room').some(b=>b.dataset.id===target.id))target=groups.find(r=>r.id===$('.room')?.dataset.id)
+   if(!decisions&&(!target||!all('.room').some(b=>b.dataset.id===target.id)))target=groups.find(r=>r.id===$('.room')?.dataset.id)
    if(!target){
      if(!groups.length){$('#heading').replaceChildren();$('#body').replaceChildren();none($('#body'),'还没有可关联的协作记录')}
      return
    }
+   if(route&&target.id===route.id&&was?.id===route.id&&data)follow()
    if(returnGroup&&!d.changed)return
    if(was?.group&&desired===was.id&&!d.changed&&was.id!==target.id&&groups.some(r=>r.id===was.id))return
    if(d.changed||was?.id!==target.id||!data){open(target);$('.room.on')?.scrollIntoView({block:'nearest'})}
@@ -254,6 +414,7 @@
      }
    }
    ordinaryReceive(key,d,audit)
+   if(d.task&&route?.id===key)follow()
    if(d.task&&current?.id===key){
      showMeta(current);manage.hidden=(mini&&current.local)||current.id==='task:local-demo';renderList()
      if(current.local&&!d.messages.length){

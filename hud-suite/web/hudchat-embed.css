@@ -480,3 +480,31 @@ body.studio.glass:not([data-power="ac"]) header,body.mini:not([data-power="ac"])
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#faf9f5!important;
 }
 body:is(.studio,.mini).dark:not([data-power="ac"]) header{background:#30302d!important}
+
+body .hud-directory,body .hud-folder-actions,body .hud-decision{display:flex;gap:5px;align-items:center}
+body .hud-directory{padding:5px 9px 8px}
+body .hud-directory button,body .hud-folder,body .hud-pin,body .hud-to-flow,body .hud-decision button{font:inherit;font-size:11px;color:var(--mute);padding:4px 7px;border-radius:9px;background:transparent;white-space:nowrap;min-width:0}
+body .hud-directory .chosen,body .hud-folder:hover,body .hud-decision:hover,body .hud-pin:hover,body .hud-to-flow:hover{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+body button.hud-folder{display:flex;gap:6px;align-items:center;width:100%;padding:8px 10px;text-align:left;font-size:12px}
+.hud-folder:before{content:'›';transition:transform .2s;font-size:16px;line-height:12px}
+.hud-folder[aria-expanded=true]:before{transform:rotate(90deg)}
+.hud-folder b,.hud-decision b,.hud-decision small{display:block;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hud-folder span{margin-left:auto;font-size:11px}
+body .hud-folder .has-pending,body .hud-pin[aria-pressed=true],body .hud-to-flow,.hud-decision small{color:var(--accent)}
+body .hud-rooms[hidden],body #hudPending[hidden]{display:none!important}
+body .hud-decision button:first-child{flex:1;text-align:left;font-size:12px;padding:10px}
+.hud-folder-edit{display:grid;gap:12px;padding:16px;min-width:0}
+.hud-folder-edit input,.hud-folder-edit select{width:100%;min-width:0;font:inherit;background:var(--paper);color:inherit;padding:8px;border:1px solid var(--mute);border-radius:8px}
+body .hud-folder-actions{justify-content:flex-end}
+body .hud-project{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .msg .meta:has(.hud-pin){flex-wrap:wrap}
+body .group-nav:has(#hudPending:not([hidden])) button{padding-inline:3px;font-size:11px}
+body .hud-rooms .room{content-visibility:auto;contain-intrinsic-size:auto 74px}
+body .hud-older{display:block;margin:8px auto;padding:6px 14px;color:var(--accent);font-size:12px}
+
+body .hud-room-opening{display:grid;gap:10px;padding:24px 20px;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+body .hud-room-opening small{color:var(--mute)}
+body .group-nav:has(#hudPending:not([hidden])){flex-wrap:wrap;row-gap:4px}
+body .group-nav:has(#hudPending:not([hidden])) button{flex:1 1 auto}
+body .hud-pin:not(:hover):not([aria-pressed=true]),body .hud-to-flow:not(:hover){opacity:.78}
+body .msg .meta .hud-pin,body .msg .meta .hud-to-flow{font-size:11px;padding:3px 5px}

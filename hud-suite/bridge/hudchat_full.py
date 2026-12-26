@@ -966,6 +966,17 @@ orig_read.detail = enhanced_detail
 
 
 def handle(key: str) -> dict:
+    # The read bridge validates compound identifiers. Only read a literal task ID.
+    if re.fullmatch(r"head:task:[0-9a-f]{18}(?::[A-Za-z0-9_-]{1,50})?", key):
+        result = handle(key[5:28])
+        # The embedded reader already received the appearance catalog from task:list.
+        if isinstance(result,dict):
+            result.pop("appearances",None)
+        messages = result.get("messages") if isinstance(result,dict) else None
+        if messages and len(messages)>48:
+            result["messages"]=messages[-32:]
+            result["tailOnly"]=True
+        return result
     a = enhanced_index()
     auto_groups = _build_auto_workspace_groups(a)
     session_to_auto: dict[str, str] = {}

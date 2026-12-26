@@ -77,11 +77,17 @@
   // Intercept original Swift WKScriptMessageHandler bridge BEFORE chat.js executes
   // Keep only a short-lived, same-view read. Never persist discussion bodies.
   const recent=new Map(), pendingLoads=new Set();
-  let warmTimer=0,warmRequest=null,revision=0;
+  let warmTimer=0,warmRequest=null,revision=0,epoch=0,directoryRead=null;
   const fingerprint=g=>JSON.stringify([g.id,g.ts,g.boardStamp,g.eventStamp,g.sources,g.aliases]);
   const privatePane=()=>!paneActive||document.hidden||document.body?.matches('.locked,.protected');
-  function clearRooms(){clearTimeout(warmTimer);recent.clear();warmRequest=null;revision++}
+  function clearRooms(){epoch=Date.now();directoryRead=null;if(page)delete page.snapshot.complete;clearTimeout(warmTimer);recent.clear();warmRequest=null;revision++}
   window.hudStopWarm=()=>clearTimeout(warmTimer);
+  let idleReads=0
+  window.hudIdleHead=g=>{
+    if(idleReads>=2||!g||g.local||privatePane()||g.id===current?.id||recent.has(g.id)||warmRequest||pendingLoads.has(g.id))return
+    idleReads++
+    window.hudWarmRoom(g)
+  }
   window.hudCheckRooms=list=>{
     for(const [k,v] of recent){
       const record=list.find(g=>g.id===k)
@@ -89,33 +95,122 @@
     }
   };
   function rememberRoom(res,at){
-    if(at!==revision||privatePane()||!res?.task?.autoGrouped||res.messages?.some(m=>m.privateNote))return
+    if(at!==revision||privatePane()||!res?.task?.id||res.messages?.some(m=>m.privateNote)||res.context?.local?.length)return
     const k=res.task.id;
-    const text=JSON.stringify(res);
+    const text=JSON.stringify(res.messages?.length>80?{...res,messages:res.messages.slice(-32),tailOnly:true}:res);
     if(text.length>4000000)return;
     recent.delete(k);
     const entry={stamp:fingerprint(res.task),text,until:Date.now()+12000};
     recent.set(k,entry);
-    while(recent.size>2)recent.delete(recent.keys().next().value);
+    while(recent.size>5)recent.delete(recent.keys().next().value);
     setTimeout(()=>{if(recent.get(k)===entry)recent.delete(k)},12050);
   }
+  // Reuse the host's short-lived response only for the same directory revision.
+  const head=k=>{
+    const g=current?.id===k?current:window.hudWorkspace?.lookup(k)
+    const stamp=String(g?.boardStamp||'')+'_'+String(g?.eventStamp||g?.ts||0)
+    const tag=stamp.replace(/[^a-zA-Z0-9_-]/g,'').slice(-30)+'_'+epoch.toString(36)
+    return apiPost({op:g?'load':'syncDetail',key:'head:'+k+':'+tag}).then(r=>r?.task?.id===k?r:apiPost({op:'load',key:k}))}
   window.hudWarmRoom=g=>{
     clearTimeout(warmTimer);
-    if(!g?.autoGrouped||privatePane()||g.id===current?.id||recent.has(g.id)||pendingLoads.has(g.id))return
+    if(!g?.id||g.local||privatePane()||g.id===current?.id||recent.has(g.id)||pendingLoads.has(g.id))return
     warmTimer=setTimeout(()=>{
       if(privatePane()||warmRequest||pendingLoads.has(g.id)||g.id===current?.id||recent.has(g.id))return
       const at=revision,task=g.id;
-      const item=warmRequest={key:task,request:apiPost({op:'load',key:task}).catch(()=>null)};
+      const item=warmRequest={key:task,request:head(task).catch(()=>null)};
       item.request.then(res=>{
         if(warmRequest!==item)return;
         warmRequest=null;
         if(res?.task&&fingerprint(g)===fingerprint(res.task))rememberRoom(res,at)
       });
-    },140);
+    },65);
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearRooms()});
   document.addEventListener('click',e=>{if(e.target.closest?.('#privacy,#refresh'))clearRooms()},true);
   window.addEventListener('pagehide',clearRooms);
+  // Keep the first paint small. Fetch the complete record for tools that need it.
+  let page=null
+  window.hudExtend=(key,snapshot)=>{
+    if(current?.id!==key||data!==snapshot)return
+    const job=page={key,snapshot,request:null}
+    const top=document.createElement('button')
+    top.className='hud-older'
+    top.textContent='载入更早消息 ↑'
+    top.onclick=()=>window.hudEarlier()
+    const sc=document.getElementById('scroll'),y=sc.scrollTop,h=sc.scrollHeight
+    document.querySelector('#body')?.prepend(top)
+    sc.scrollTop=y+sc.scrollHeight-h
+    job.top=top
+    if(window.hudNeedTarget)window.hudFullHistory()
+  }
+  window.hudEarlier=async()=>{
+    const job=page
+    if(!job||job.loading||job.request||privatePane()||data!==job.snapshot||current?.id!==job.key)return
+    if(!job.snapshot.before)return window.hudFullHistory()
+    job.loading=true
+    job.top.textContent='正在读取历史…'
+    try{
+      const chunk=await window.hudLocalRoom({action:'earlier',id:job.key,before:job.snapshot.before})
+      if(page!==job||job.request||privatePane()||data!==job.snapshot||current?.id!==job.key)return
+      if(chunk.changed){job.loading=false;return window.hudFullHistory()}
+      const sc=document.getElementById('scroll'),old=sc.scrollHeight,y=sc.scrollTop
+      const part=document.createDocumentFragment()
+      const added=chunk.messages
+      for(const m of added){m.uiKey=m.event;bubble(part,m)}
+      job.top.after(part)
+      data.messages.unshift(...added);team.unshift(...added)
+      data.before=chunk.before
+      if(!data.before){data.tailOnly=false;job.top.remove();page=null}
+      sc.scrollTop=y+sc.scrollHeight-old
+    }catch{job.top.textContent='点此重试 ↑';return}
+    finally{job.loading=false}
+    job.top.textContent='载入更早消息 ↑'
+  }
+  window.hudFullHistory=()=>{
+    const job=page
+    if(!job||current?.id!==job.key||data!==job.snapshot||privatePane())return Promise.resolve(false)
+    if(job.request)return job.request
+    job.top.textContent='正在读取历史…'
+    const k=job.key
+    job.request=(job.snapshot.complete?Promise.resolve(job.snapshot.complete):
+      k.startsWith('task:local-')?window.hudLocalRoom({action:'detail',id:k}):apiPost({op:'load',key:k}))
+    .then(full=>{
+      if(page!==job||current?.id!==k||data!==job.snapshot||privatePane())return false
+      if(full?.task?.id!==k||!full.messages)throw Error()
+      const sc=document.querySelector('#scroll'),rect=sc.getBoundingClientRect()
+      const first=Array.from(sc.querySelectorAll('.msg')).find(el=>el.getBoundingClientRect().bottom>rect.top)
+      const key=first?.message?.uiKey,old=first?.getBoundingClientRect().top
+      const pinned=sc.scrollHeight-sc.clientHeight-sc.scrollTop<12
+      const oldMode=mode
+      preferred=mode
+      window.hudRestoreTail=true
+      page=null
+      try{window.receive(k,full,false)}finally{window.hudRestoreTail=false}
+      if(mode===oldMode){
+        const node=Array.from(sc.querySelectorAll('.msg')).find(el=>el.message?.uiKey===key)
+        if(pinned)sc.scrollTop=sc.scrollHeight
+        else if(node)sc.scrollTop+=node.getBoundingClientRect().top-old
+      }
+      return true
+    }).catch(()=>false).finally(()=>{job.request=null;job.top.textContent='载入更早消息 ↑'})
+    return job.request
+  }
+  document.addEventListener('scroll',e=>{
+    if(page&&e.target.id==='scroll'&&e.target.scrollTop<100&&page.top.isConnected)window.hudEarlier()
+  },true)
+  document.addEventListener('click',e=>{
+    if(!page||typeof data==='undefined'||page.snapshot!==data)return
+    const el=e.target.closest?.('#documents,#handover,#taskMenu,#models button,#team,.reply-ref,.draft-filter')
+    if(!el)return
+    e.preventDefault();e.stopImmediatePropagation()
+    const target=el.id,txt=el.textContent,selector=el.matches('#models button')?'#models button':el.matches('.reply-ref')?'.reply-ref':'.draft-filter'
+    window.hudFullHistory().then(ok=>{
+      if(!ok)return
+      const b=target?document.getElementById(target):[...document.querySelectorAll(selector)].find(n=>n.textContent===txt)
+      b?.click()
+    })
+  },true)
+
   let preload=null, presentedRoom='';
   window.hudInitialRoom=()=>!userInteracted && preload?.key;
   window.hudLocalRoom = async (request) => {
@@ -124,7 +219,7 @@
     return response;
   };
   async function roomRead(op,key){
-    if (key.startsWith('task:local-')) return window.hudLocalRoom({action:'detail', id:key});
+    if (key.startsWith('task:local-')) return window.hudLocalRoom({action:'detail', id:key, tail:op==='load'&&current?.id===key&&!data&&!window.hudSkipTail?.()});
     if (key === 'task:list') {
       const [legacy, local] = await Promise.allSettled([apiPost({op,key}), window.hudLocalRoom({action:'list'})]);
       const base = legacy.value?.tasks ? legacy.value : {tasks:[]};
@@ -134,10 +229,10 @@
       const extra = base.tasks.length || active.length ? active : rooms;
       return {...base, tasks:[...base.tasks,...extra].sort((a,b)=>b.ts-a.ts)};
     }
-    if(op==='load'&&key.startsWith('task:')&&key!=='task:list'&&!privatePane()){
+    if(op==='load'&&/^task:[a-f0-9]{18}$/.test(key)&&!privatePane()&&!window.hudSkipTail?.()){
       const entry=recent.get(key);
       if(entry&&entry.until>Date.now()&&current?.id===key&&fingerprint(current)===entry.stamp){
-        recent.delete(key);return Promise.resolve(JSON.parse(entry.text))
+        return Promise.resolve(JSON.parse(entry.text))
       }
       if(warmRequest?.key===key){
         const read=warmRequest.request;warmRequest=null;
@@ -148,6 +243,7 @@
       const request=preload.request;preload=null;
       return request.then(res=>res && !res.error?res:apiPost({op,key}));
     }
+    if(op==='load'&&/^task:[a-f0-9]{18}$/.test(key)&&!privatePane()&&!window.hudSkipTail?.())return head(key)
     return apiPost({op,key});
   }
   window.webkit = {
@@ -160,10 +256,18 @@
 
           if(op==='regroup')clearRooms()
           if (op === 'load' || op === 'syncList' || op === 'syncDetail' || op === 'regroup') {
+            if(op==='load'&&key.startsWith('task:')&&key!=='task:list'&&page?.key!==key)page=null;
             if(op==='load' && pendingLoads.has(key))return;
             if(op==='load')pendingLoads.add(key);
+            if(op==='load'&&key==='list'&&!directoryRead&&!privatePane()){
+              const early=directoryRead={request:roomRead('load','task:list').catch(()=>null)}
+              setTimeout(()=>{if(directoryRead===early)directoryRead=null},2600)
+            }
             const issued=revision;
-            roomRead(op,key)
+            const early=op==='load'&&key==='task:list'&&directoryRead;
+            if(early)directoryRead=null;
+            const request=early?early.request.then(d=>d?.tasks?d:roomRead(op,key)):roomRead(op,key)
+            request
               .finally(()=>{if(op==='load')pendingLoads.delete(key)})
               .then((data) => {
                 if (op === 'syncList' && typeof window.liveList === 'function') {
@@ -171,8 +275,17 @@
                 } else if (op === 'syncDetail' && typeof window.liveDetail === 'function') {
                   window.liveDetail(key, data);
                 } else if (typeof window.receive === 'function') {
-                  if(key===data?.task?.id)rememberRoom(data,issued);
+                  if(key===data?.task?.id&&!data?.task?.local)rememberRoom(data,issued);
+                  if(key===data?.task?.id&&op==='load'&&current?.id===key){
+                    page=null;
+                    if(!data.tailOnly&&!window.hudNeedTarget&&data.messages?.length>100&&current?.id===key&&!window.hudRestoreTail&&!window.hudSkipTail?.()){
+                      const complete=data;
+                      data={...complete,messages:complete.messages.slice(-32),tailOnly:true};
+                      Object.defineProperty(data,'complete',{value:complete,configurable:true});
+                    }
+                  }
                   window.receive(key, data, false);
+                  if(data?.tailOnly)window.hudExtend?.(key,data);
                   if(key==='list' && data?.rows)preload?.present?.();
                 }
               })
@@ -501,6 +614,7 @@
       btn.title = '在协同思维流中打开当前会话或任务群';
       btn.addEventListener('click', () => {
         try {
+          if(typeof current!=='undefined'&&current?.local&&window.hudWorkspace?.openFlow())return
           const curId = typeof current !== 'undefined' && current ? current.id : '';
           window.parent?.postMessage({ type: 'hudchat-open-flow', id: curId }, '*');
         } catch {
@@ -585,6 +699,7 @@
       }
       applyPrefs();
     } else if (msg.type === 'hud-signal' || msg.type === 'hud-force-refresh') {
+      epoch=Date.now();directoryRead=null;
       if(msg.type==='hud-force-refresh'||!msg.changedTaskIds?.length)clearRooms();
       else {revision++;warmRequest=null;for(const k of msg.changedTaskIds)recent.delete(k)}
       silentRefreshCurrent({ changedTaskIds: msg.changedTaskIds, force: msg.type === 'hud-force-refresh' });
@@ -632,6 +747,10 @@
       };
       locate();
     } else if (msg.type === 'hud-locate') {
+      if(msg.taskId&&window.hudWorkspace&&ev.origin===location.origin){
+        window.hudWorkspace.routeTo(msg.taskId,msg.eventId,msg.sessionId)
+        return
+      }
       if (msg.taskId && typeof window.taskNoteDone !== 'undefined') {
         const teamsBtn = document.getElementById('teams');
         teamsBtn?.click();

@@ -145,7 +145,7 @@ function remember(){
  if(!data||!current||syncing||routing)return
  const a=point()
  anchors.delete(skey())
- anchors.set(skey(),{key:a.key,y:a.y,scroll:a.scroll,bottom:$('#scroll').scrollHeight-$('#scroll').clientHeight-a.scroll<10})
+ anchors.set(skey(),{key:a.key,y:a.y,scroll:a.scroll,tail:!!data.tailOnly,bottom:$('#scroll').scrollHeight-$('#scroll').clientHeight-a.scroll<10})
  if(anchors.size>80)anchors.delete(anchors.keys().next().value)
 }
 function reposition(keep){
@@ -154,7 +154,7 @@ function reposition(keep){
  if(a.bottom&&mode!=='files')latest()
  else restore(a)
 }
-window.studio={latest,loading,ready,remember,reposition,
+window.studio={hasReadingPosition:()=>[...anchors].some(([k,a])=>k.startsWith(current.id+"|")&&!a.tail&&!a.bottom),latest,loading,ready,remember,reposition,
  freshView:()=>routing&&!syncing&&(!anchors.has(skey())||anchors.get(skey()).bottom)}
 const oldList=list
 list=function(){
