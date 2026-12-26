@@ -2,9 +2,24 @@
 
 ![一个任务，一个群聊。Alma HUD Community 工作台](docs/screens/cover.png)
 
-**[下载 Mac 安装包 · GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases)**　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
+**[直接下载 DMG · 236.76 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v1.0.1/Alma-HUD-Community-1.0.1-macOS-arm64.dmg)**　·　[发布页](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v1.0.1)　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
+
+> **首次打开可能被拦截。** 1.0.1 是本地临时签名版本，尚未通过 Apple 公证。在 Safari 下载回装测试中，macOS 显示了“Apple 无法验证”。请先核对下方校验值和来源。只有确认信任这个应用时，才考虑 Apple 提供的单个应用放行方式。请勿关闭系统安全保护。
 
 ## 拖放安装 · 1.0.1
+
+<details>
+<summary>核对下载的文件</summary>
+
+在终端运行以下命令。请确认结果与下方值逐字一致。
+
+```sh
+shasum -a 256 "$HOME/Downloads/Alma-HUD-Community-1.0.1-macOS-arm64.dmg"
+```
+
+`e421df566ab28c73558d364ef3f509a289a9ef4e917c139ae174ef2ea0615ed2`
+
+</details>
 
 适用 **Apple Silicon，macOS 15 或更新版本**。到 Releases 的 Assets 里找 `.dmg` 文件。Source code ZIP 是源码包，不能直接当成应用打开。
 
