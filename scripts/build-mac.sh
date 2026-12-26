@@ -14,13 +14,14 @@ for dir in "$src" "$hud"; do
 done
 [[ -f "$src/pnpm-lock.yaml" && -f "$hud/build-reader.sh" ]] || fail 'Run prepare.py first.'
 case "$root" in *:*|*$'\n'*) fail 'Choose a path without colons or newlines.' ;; esac
-for name in Alma.app profile plugins bin alma/node_modules; do
+for name in agent-hud Alma.app profile plugins bin alma/node_modules; do
     [[ ! -e "$root/$name" && ! -L "$root/$name" ]] || fail "Refusing to overwrite $name. Prepare a fresh destination."
 done
 lock="$root/.build-mac.lock"
 mkdir "$lock" || fail 'Another build is active or interrupted. Use a fresh prepared directory.'
 stage=$(mktemp -d "$root/.build-mac.XXXXXX")
 trap 'rm -rf "$stage"; rmdir "$lock"' EXIT
+python3 -IB "$project/tools/meter.py" "$stage/agent-hud" ${AGENT_HUD_ARCHIVE:+"$AGENT_HUD_ARCHIVE"}
 app="$stage/Alma.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$stage/bin" "$stage/plugins" "$stage/profile/.config/alma"
 for tool in go xcrun codesign python3; do command -v "$tool" >/dev/null || fail "Missing $tool"; done
@@ -154,7 +155,7 @@ def move(src, dst):
         raise OSError(ctypes.get_errno(), "could not publish without replacement", str(dst))
 published = []
 try:
-    for name in ("profile", "plugins", "bin", "Alma.app"):
+    for name in ("agent-hud", "profile", "plugins", "bin", "Alma.app"):
         move(stage / name, root / name)
         published.append(name)
 except OSError:

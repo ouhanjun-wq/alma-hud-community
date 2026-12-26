@@ -1,12 +1,19 @@
 # Alma HUD Community
 
-![一个任务，一个群聊。Alma HUD Community 工作台](docs/screens/cover.png)
+![三路并行、交叉复核与汇总。Alma HUD Community 工作台](docs/screens/cover.png)
 
-**[直接下载 DMG · 236.76 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v1.0.1/Alma-HUD-Community-1.0.1-macOS-arm64.dmg)**　·　[发布页](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v1.0.1)　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
+**[直接下载 DMG · 268.11 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v1.0.2/Alma-HUD-Community-1.0.2-macOS-arm64.dmg)**　·　[发布页](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v1.0.2)　·　[六个页面截图](#工作台截图)　·　[源码安装](#从一台新-mac-开始)　·　[验收说明](docs/verification.md)
 
-> **首次打开可能被拦截。** 1.0.1 是本地临时签名版本，尚未通过 Apple 公证。在 Safari 下载回装测试中，macOS 显示了“Apple 无法验证”。请先核对下方校验值和来源。只有确认信任这个应用时，才考虑 Apple 提供的单个应用放行方式。请勿关闭系统安全保护。
+> **首次打开可能被拦截。** 1.0.2 是本地临时签名版本，尚未通过 Apple 公证。请先核对下方校验值和来源。只有确认信任这个应用时，才考虑 Apple 提供的单个应用放行方式。请勿关闭系统安全保护。
 
-## 拖放安装 · 1.0.1
+## 从一个群看到多路工作流
+
+在「HUD 会话」建群，把围绕同一任务的会话关联进来。切到「思维流」，查看谁在并行处理、哪些意见进入复核、最后在哪里汇总。首图取自真实工作台，使用虚构项目演示。模型服务与自动派发需要单独配置。
+
+- **计量**　内置 [Agent HUD 0.7.21](https://github.com/jazzenchen/agent-hud-open/tree/v0.7.21) 引擎与 MCP。打开「用量统计」，指向 Token 总数可看精确值。只统计社区版记录的模型用量，手写群消息不会产生 Token。缺少定价时显示提示。
+- **外观**　新建资料默认启用 Claude Warm 浅色和深色、Charter 与书页排版。可在外观设置里切换到 ChatGPT Style Light 或 Dark。升级保留原来的主题选择。配色由社区提供，与模型账号无关。
+
+## 拖放安装 · 1.0.2
 
 <details>
 <summary>核对下载的文件</summary>
@@ -14,10 +21,10 @@
 在终端运行以下命令。请确认结果与下方值逐字一致。
 
 ```sh
-shasum -a 256 "$HOME/Downloads/Alma-HUD-Community-1.0.1-macOS-arm64.dmg"
+shasum -a 256 "$HOME/Downloads/Alma-HUD-Community-1.0.2-macOS-arm64.dmg"
 ```
 
-`e421df566ab28c73558d364ef3f509a289a9ef4e917c139ae174ef2ea0615ed2`
+`cb0647c3ae48a13a36361360df2fcdf28337ff8459d02970071e97d3505b5db5`
 
 </details>
 
@@ -33,7 +40,7 @@ shasum -a 256 "$HOME/Downloads/Alma-HUD-Community-1.0.1-macOS-arm64.dmg"
 
 安装包内含 Node.js、Python、SQLite、群聊和迷你阅读器、Bun、uv、文件检索与解压工具、Mac 辅助组件。使用工作台和本地群聊无需安装 Homebrew、Xcode、Git、Go、Node.js 或 Python。独立数据存放在 `~/Library/Application Support/Alma HUD Community/profile`。请勿将自己的资料目录公开。
 
-云端模型、手机配对、外部 Agent HUD 引擎和各供应商桌面应用需要自己的服务或授权。未捆绑任何已登录账号。第三方运行时说明见 [DMG 组件清单](docs/macos.md)。
+云端模型、手机配对和各供应商桌面应用需要自己的服务或授权。未捆绑任何已登录账号。第三方运行时说明见 [DMG 组件清单](docs/macos.md)。
 
 ## 工作台截图
 
@@ -115,7 +122,7 @@ open "$HOME/Applications/Alma HUD Community/Alma.app"
 | 军团 | 四支队伍、十六个通用角色模板、任务书与人工确认。实际派单需要自己的模型 |
 | 目标工作簿 | 主目标、子目标、保留项、追加指令、权重和版本历史 |
 
-另含原生书页阅读、输入栏用量、协作侧栏、边缘入口、Swift 迷你阅读器以及手机远程桌面相关的宿主改动。远控需要兼容的手机端、配对与本机权限。第三方 Agent HUD、外部桌面接力工具和供应商软件另行安装并按需接入；未配置时相应视图会缺数据或提示不可用。
+另含原生书页阅读、输入栏用量、协作侧栏、边缘入口、Swift 迷你阅读器以及手机远程桌面相关的宿主改动。远控需要兼容的手机端、配对与本机权限。外部桌面接力工具和供应商软件另行安装并按需接入；未配置时相应视图会缺数据或提示不可用。
 
 ## 验收、更新和回退
 

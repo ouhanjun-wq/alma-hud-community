@@ -228,6 +228,7 @@ export interface StatsDashboardPayload {
     avgTokensPerDay: number;
     tokensSpark: number[];
     apiCostUSD: number;
+    unpricedTokens: number;
     avgCostPerDay: number;
     costSpark: number[];
     planMonthlyUSD: number;
@@ -2259,17 +2260,9 @@ export class RealtimeAggregator extends EventEmitter {
     const daysMap: Record<typeof range, number> = { today: 1, '7d': 7, '30d': 30, '90d': 90, '1y': 365 };
     const daysSpan = daysMap[range] || 30;
     const now = new Date();
-    const tzOffsetMs = 8 * 3600_000;
-    const localNow = new Date(now.getTime() + tzOffsetMs);
-    const y = localNow.getUTCFullYear();
-    const m = localNow.getUTCMonth();
-    const d = localNow.getUTCDate();
-    const endMidnight = new Date(Date.UTC(y, m, d + 1, 0, 0, 0) - tzOffsetMs);
-    const startMidnight = new Date(endMidnight.getTime() - daysSpan * 86400_000);
-    const fmtISO = (dt: Date) => {
-      const l = new Date(dt.getTime() + tzOffsetMs);
-      return `${l.getUTCFullYear()}-${String(l.getUTCMonth() + 1).padStart(2, '0')}-${String(l.getUTCDate()).padStart(2, '0')}T00:00:00+08:00`;
-    };
+    const endMidnight = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    const startMidnight = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1-daysSpan);
+    const fmtISO = (dt: Date) => dt.toISOString();
     const bucketMinutes: 60 | 1440 = range === 'today' ? 60 : 1440;
     const tokenKinds: ('input' | 'output' | 'reasoning' | 'cacheRead' | 'cacheWrite')[] = excludeCacheRead
       ? ['input', 'output', 'reasoning', 'cacheWrite']
@@ -2346,10 +2339,10 @@ export class RealtimeAggregator extends EventEmitter {
         }
       }
       const tsMs = Date.parse(b.timestamp || '') || 0;
-      const ldt = new Date(tsMs + tzOffsetMs);
+      const ldt = new Date(tsMs);
       const label = range === 'today'
-        ? `${String(ldt.getUTCHours()).padStart(2, '0')}:00`
-        : `${ldt.getUTCMonth() + 1}/${ldt.getUTCDate()}`;
+        ? `${String(ldt.getHours()).padStart(2, '0')}:00`
+        : `${ldt.getMonth() + 1}/${ldt.getDate()}`;
       return {
         label,
         timestamp: String(b.timestamp || ''),
@@ -2450,9 +2443,9 @@ export class RealtimeAggregator extends EventEmitter {
       ? (activeProv.sessions || Math.round(Number(raw?.sessionCount || 0) * (activeProv.share / 100)))
       : Number(raw?.sessionCount || 0);
 
-    // Estimate monthly subscription ROI from known Codex + Antigravity plans
-    const planMonthlyUSD = 99.65;
-    const planReturnMultiple = apiCostUSD > 0 ? Math.round((apiCostUSD / planMonthlyUSD) * 10) / 10 : null;
+    // No personal subscription price ships with the community build.
+    const planMonthlyUSD = Math.max(0,Number(process.env.ALMA_PLAN_USD) || 0);
+    const planReturnMultiple = planMonthlyUSD && apiCostUSD > 0 ? Math.round((apiCostUSD / planMonthlyUSD) * 10) / 10 : null;
     const cacheHitRate = totalAllFive > 0 ? Math.round((totalCacheRead / totalAllFive) * 1000) / 10 : 0;
 
     // Heatmap: build daily calendar grid from buckets (exact 30d/90d/1y view) + hourly matrix from raw.heatmap
@@ -2606,6 +2599,7 @@ export class RealtimeAggregator extends EventEmitter {
         totalTokens,
         avgTokensPerDay: Math.round(totalTokens / Math.max(1, daysSpan)),
         tokensSpark: sparkTok,
+        unpricedTokens: Number(raw?.totals?.cost?.unpricedTokens || 0),
         apiCostUSD: Math.round(apiCostUSD * 100) / 100,
         avgCostPerDay: Math.round((apiCostUSD / Math.max(1, daysSpan)) * 100) / 100,
         costSpark: sparkCost,

@@ -3089,20 +3089,20 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">Token（${esc(activeName)}）</span>
-          <strong class="kpi-value num">${k ? fmtCompact(k.totalTokens) : '—'}</strong>
+          <strong class="kpi-value num" title="${k ? Number(k.totalTokens).toLocaleString() : 0} Token">${k ? fmtCompact(k.totalTokens) : '—'}</strong>
           <span class="kpi-sub num">${k ? `日均 ≈ ${fmtCompact(k.avgTokensPerDay)}` : ''}</span>
           ${sparklineSvg(k?.tokensSpark, '#0e7a65')}
         </div>
         <div class="kpi-card">
           <span class="kpi-label">按 API 价格折合</span>
-          <strong class="kpi-value num">${k ? fmtMoney(k.apiCostUSD) : '—'}</strong>
-          <span class="kpi-sub num">${k ? `日均 ≈ ${fmtMoney(k.avgCostPerDay)}` : ''}</span>
+          <strong class="kpi-value num">${k && (!k.unpricedTokens || k.apiCostUSD) ? fmtMoney(k.apiCostUSD) : '—'}</strong>
+          <span class="kpi-sub num">${k?.unpricedTokens ? "存在未定价用量" : k ? `日均 ≈ ${fmtMoney(k.avgCostPerDay)}` : ''}</span>
           ${sparklineSvg(k?.costSpark, '#ab5140')}
         </div>
         <div class="kpi-card">
           <span class="kpi-label">订阅回本</span>
           <strong class="kpi-value num">${k?.planReturnMultiple ? `${k.planReturnMultiple}×` : '—'}</strong>
-          <span class="kpi-sub num">${k ? `$${k.planMonthlyUSD} 订阅换来 ${fmtMoney(k.planSavedUSD)}` : ''}</span>
+          <span class="kpi-sub num">${k?.planMonthlyUSD ? `$${k.planMonthlyUSD} 订阅换来 ${fmtMoney(k.planSavedUSD)}` : "未设置订阅价格"}</span>
           ${sparklineSvg(k?.planSpark, '#3057bf')}
         </div>
         <div class="kpi-card">
@@ -3224,7 +3224,7 @@
                 </div>
                 <div style="text-align:right">
                   <strong class="num" style="font-size:18px">${k ? fmtCompact(k.totalTokens) : '—'}</strong>
-                  <div class="card-sub num">≈ ${k ? fmtMoney(k.apiCostUSD) : '—'}</div>
+                  <div class="card-sub num">≈ ${k && (!k.unpricedTokens || k.apiCostUSD) ? fmtMoney(k.apiCostUSD) : '—'}</div>
                 </div>
               </div>
               <svg class="trend-svg" viewBox="0 0 ${TW} ${TH}" preserveAspectRatio="none">
@@ -3254,7 +3254,7 @@
                   </svg>
                   <div class="donut-center">
                     <strong class="num">${k ? fmtCompact(k.totalTokens) : '—'}</strong>
-                    <span>${k ? fmtMoney(k.apiCostUSD) : ''}</span>
+                    <span>${k && (!k.unpricedTokens || k.apiCostUSD) ? fmtMoney(k.apiCostUSD) : ''}</span>
                   </div>
                 </div>
                 <div class="agent-rank-list">

@@ -42,6 +42,7 @@ def main():
         for name,digest in json.loads((ROOT/'source-hashes.json').read_text()).items():
             f=tree/name
             check(f.resolve()==f and f.is_relative_to(tree) and hashlib.sha256(f.read_bytes()).hexdigest()==digest,'Mismatch after patch: '+name)
+        subprocess.run([os.sys.executable,"-IB",str(ROOT/"tools/themes.py"),str(tree/"electron/database-sqlite.ts")],check=True)
         hud=stage/'hud-suite'
         for line in (ROOT/'SHA256SUMS').read_text().splitlines():
             name=line.split('  ',1)[1]

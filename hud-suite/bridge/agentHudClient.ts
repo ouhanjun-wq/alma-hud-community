@@ -1,8 +1,16 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
 
-const MCP_BIN = '/Applications/Agent HUD.app/Contents/Resources/agent-hud-mcp';
-const ENGINE_BIN = '/Applications/Agent HUD.app/Contents/Resources/agent-hud-engine';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const plugins = process.env.ALMA_PLUGINS_DIR || '';
+const dir = path.resolve(plugins,'../agent-hud');
+const home = path.join(process.env.HOME || '', '.meter');
+const MCP_BIN = path.join(dir, 'agent-hud-mcp');
+const ENGINE_BIN = path.join(dir, 'community-meter');
+const project = promisify(execFile);
 
 interface PendingReq {
   resolve: (value: any) => void;
@@ -31,7 +39,8 @@ export class AgentHudClient {
   constructor(private readonly logger: { info: (m: string) => void; warn: (m: string) => void; error: (m: string) => void }) {}
 
   isAvailable(): boolean {
-    return process.env.ALMA_HUD_EXTERNAL === '1' && fs.existsSync(MCP_BIN) && fs.existsSync(ENGINE_BIN);
+    return path.isAbsolute(plugins) && path.isAbsolute(home) &&
+      process.env.ALMA_DATA_DIR === path.join(process.env.HOME || '', 'Library/Application Support/alma') && fs.existsSync(MCP_BIN) && fs.existsSync(ENGINE_BIN);
   }
 
   getHealth() {
@@ -47,7 +56,7 @@ export class AgentHudClient {
   private async ensureReady(): Promise<void> {
     if (this.disposed) throw new Error('AgentHudClient disposed');
     if (!this.isAvailable()) {
-      this.lastError = '外部 Agent HUD 未启用或未安装';
+      this.lastError = '内置计量组件不可用';
       throw new Error(this.lastError);
     }
     if (this.proc && this.proc.exitCode === null && !this.proc.killed && this.initPromise) {
@@ -67,10 +76,12 @@ export class AgentHudClient {
     this.buf = '';
     const proc = spawn(MCP_BIN, [], {
       env: {
-        ...process.env,
+        HOME: home, AGENTHUD_DATA_DIR: path.join(home,'hud-data'),
+        PATH: '/usr/bin:/bin:/usr/sbin:/sbin', TMPDIR: home, LANG:'en_US.UTF-8',
         AGENTHUD_ENGINE: ENGINE_BIN,
         AGENTHUD_MCP_CLIENT: 'alma-hud-suite',
       },
+      cwd: home,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     this.proc = proc;
@@ -199,11 +210,31 @@ export class AgentHudClient {
     return promise;
   }
 
-  getSnapshot() {
+  private syncing?: Promise<void>;
+  private checked = 0;
+  private async syncUsage() {
+    if (!this.isAvailable()) throw new Error('Meter unavailable');
+    if (this.syncing) return this.syncing;
+    if (Date.now() - this.checked < 1000 && this.proc) return;
+    this.syncing = (async () => {
+      const {stdout} = await project(process.env.ALMA_HUD_PYTHON || '/usr/bin/python3',
+        ['-IB',path.join(plugins,'hud-suite/bridge/meter.py')],{timeout:15000});
+      if (!this.proc || Number(stdout)>0) {
+        this.cache.clear();
+        await this.callTool<any>('hud_refresh',{},15000);
+      }
+      this.checked=Date.now();
+    })().finally(()=>{ this.syncing=undefined; });
+    return this.syncing;
+  }
+
+  async getSnapshot() {
+    await this.syncUsage();
     return this.callTool<any>('hud_snapshot', {}, 10000);
   }
 
-  getHud() {
+  async getHud() {
+    await this.syncUsage();
     return this.callTool<any>('get_hud', {}, 10000);
   }
 
@@ -215,6 +246,7 @@ export class AgentHudClient {
     tokenKinds: ('input' | 'output' | 'reasoning' | 'cacheRead' | 'cacheWrite')[] = ['input', 'output', 'reasoning', 'cacheRead', 'cacheWrite'],
     force = false,
   ) {
+    await this.syncUsage();
     const cacheKey = `stats:${from}:${to}:${bucketMinutes}:${tokenKinds.join(',')}`;
     if (!force) {
       const hit = this.cache.get(cacheKey);
@@ -231,11 +263,13 @@ export class AgentHudClient {
     return data;
   }
 
-  listSessions() {
+  async listSessions() {
+    await this.syncUsage();
     return this.callTool<any>('list_sessions', {}, 10000);
   }
 
-  refresh() {
+  async refresh() {
+    await this.syncUsage();
     this.cache.clear();
     return this.callTool<any>('hud_refresh', {}, 12000);
   }

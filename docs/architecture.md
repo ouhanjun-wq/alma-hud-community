@@ -11,7 +11,7 @@
 | 本地群 | bridge/public_rooms.py | 新建群、关联可见 Alma 会话、保存本地留言 |
 | 桌面小窗 | bridge/vendor_hudchat/native、bridge/reader-ui、bridge/reader_data.py | Swift 与 WebKit 的迷你阅读器 |
 | 目标与计量 | web/goals.js、web/workbook.js、bridge/realtimeAggregator.ts | 目标、变化记录、会话与使用概览 |
-| 外部数据 | bridge/agentHudClient.ts、bridge/hudChatClient.ts | 外部 Agent HUD 接口和本机索引读取 |
+| 外部数据 | bridge/agentHudClient.ts、bridge/hudChatClient.ts | 独立 Agent HUD 接口和本机索引读取 |
 
 ## 群聊的边界
 
@@ -27,4 +27,6 @@
 
 ## 附属项目
 
-Agent HUD 的应用、引擎和账号资料不随仓库发布。默认关闭其外部 MCP 调用。如已有兼容的本地服务，需自行核实来源和权限，再在启动环境显式开启 ALMA_HUD_EXTERNAL=1。只有与资料目录匹配的索引才会被读取。桌面接力、特定供应商登录、独立的归档和反馈工具按实际安装情况工作。请勿为了启用这些选项复制别人的主目录、签名或数据库。
+DMG 带有独立的 Agent HUD 引擎与 MCP，源码安装从官方 Release 下载并检查 SHA-256。离线构建请用 AGENT_HUD_ARCHIVE 指定同一份 arm64.app.tar.gz。服务使用社区版 profile/.meter 作为独立主目录，按 SQLite rowid 增量读取新增用量，同一事务更新进度。只传递计量所需的标识、模型、时间与数字，过滤隐身、隔离以及读取时已在回收站的会话。已计入的历史用量不会随原会话删除自动清零。应用退出后可删除整个 .meter 目录，从现有记录重建。请勿单独修改其中某个数据库。
+
+桌面接力、特定供应商登录、独立的归档和反馈工具按实际安装情况工作。请勿为了启用这些选项复制别人的主目录、签名或数据库。

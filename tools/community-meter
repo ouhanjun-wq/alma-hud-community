@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run a private Agent HUD instance over its standalone stdin/stdout transport.
+exec "${0%/*}/agent-hud-engine"
