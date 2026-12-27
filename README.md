@@ -1,18 +1,36 @@
-# Alma × HUD · 看见任务如何完成
+# Alma × HUD · Mac 协作工作台
 
-![Alma × HUD · 晨光。浅色星轨展示任务从发起到多方回稿的关系](studio/images/daylight.jpg)
+![Alma × HUD Community 2.1，浅色星轨与分支回放](studio/images/cover21.jpg)
 
 <div align="center">
 
-**一项任务分给了谁？哪些意见已经回来？最后的决定来自哪一条消息？**
+### [下载 Mac 正式版](https://github.com/ouhanjun-wq/alma-hud-community/releases/latest)
 
-[**下载 3D 回放体验包**](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip)　 ·　 [**打开下载中心**](studio/docs/setup.md)　 ·　 [**Mac 客户端**](README-native.md)　 ·　 [**查看发行记录**](https://github.com/ouhanjun-wq/alma-hud-community/releases)
+[观看 2.1 短片](studio/images/community-21.mp4)　 ·　 [离线试用 3D](studio/downloads/Alma-Orbit.zip)　 ·　 [安装说明](README-native.md)
 
 </div>
 
-Alma × HUD 把多模型协作放在一张工作台上。用星轨追踪一条分支，用全景画布看任务之间的依赖，遇到分歧时再回到时间树和原文。
+**版本说明**　以下介绍展示 2.1 的功能。源码和演示已更新，新客户端等待上传。下载前请核对发行页上的版本号，旧版 DMG 不含全部新功能。
 
-**第一次来，试试 37 个节点的回放。** 下载上面的 ZIP，解压后双击 `Alma-Orbit.html`。打开即用，无需账号、开发工具或模型密钥。里面是一场虚构的设计评审，操作不会发出真实任务。
+同一个任务分给几位助手，谁在做、谁已经回复、哪一段值得留下？在 Alma 里打开 HUD，先沿着连线找到回稿，再把两份意见并排放到草稿旁。
+
+**macOS 15 或更高版本 · Apple 芯片**　拖入「应用程序」即可安装，包内已带 Alma、HUD、运行环境、六套配色和四支空白队伍。无需先装 Homebrew、Node、Python、Go 或单独的 Agent HUD。使用 AI 时需自行连接模型。
+
+> **首次打开请注意**　2.1 使用本地临时签名，未通过 Apple 公证。macOS 可能拦截网上下载的应用。请先核对来源和校验值，参阅[安装说明](README-native.md)。不包含作者的账号、模型密钥或聊天历史。
+
+## 第一次打开，试试这三步
+
+**01　打开四视图。** 在工作台左上角点一下旋钮，按来源看星图，按标题扫网格。记得日期时，直接在斜叠和按日之间切换。
+
+| 斜叠日历 | 抽出群聊 |
+| --- | --- |
+| ![按时间斜叠的会话卡片](docs/screens/calendar21.png) | ![群聊从阅读区抽出](docs/screens/drawer21.png) |
+
+**02　点一次回放。** 在全景画布和星轨中切换原版与 3D。你可以暂停、拖动进度，或者直接接管镜头。新用户尚无记录时，下载 [37 节点离线体验包](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip)，解压后打开 HTML 即可试用。
+
+**03　从回稿里选一段。** 用研读比较段落和议题，保留 A/B 两份草稿，必要时恢复历史版本。阅读和写作仍留在原生会话中。
+
+![书页布局中的正文、公式、代码和表格](docs/screens/folio21.png)
 
 ## 从一张卡片开始
 
@@ -61,22 +79,8 @@ Alma × HUD 把多模型协作放在一张工作台上。用星轨追踪一条�
 | --- | --- |
 | ![军团与分工](studio/images/team.jpg) | ![目标、产物和验收](studio/images/goals.jpg) |
 
-## 选择适合自己的版本
+## 下载与来源
 
-| 想做什么 | 入口 | 使用范围 |
-| --- | --- | --- |
-| 马上玩一下新的镜头 | [3D 回放 ZIP](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip) | Mac、Windows 用现代浏览器打开。独立示例，不访问本机聊天。 |
-| 试完整工作簿 | [通用版](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip) · [Mac 启动包](studio/downloads/Alma-Studio-2-macOS-arm64.zip) · [Windows 启动包](studio/downloads/Alma-Studio-2-Windows-x64.zip) | 离线整理、四视图、对照与笔记。启动包不含完整 AI 服务。 |
-| 在 Mac 上连接自己的模型 | [社区客户端 1.0.3](README-native.md) | Apple Silicon。旧版安装包不含本次 3D 更新，首次打开请阅读签名和安装说明。 |
-| 用自己的数据运行新版工作台 | [当前源码](hud-suite/) · [构建说明](README-native.md) | 3D 已合入主分支源码。需要本地构建，尚未提供验证过的新版完整安装包。 |
-| 自定义已有工作台 | [主题、增强与回退](studio/docs/setup.md) | 先备份。已有的主题安装工具不会自动安装新版 3D 引擎。 |
+[发行记录](https://github.com/ouhanjun-wq/alma-hud-community/releases) · [离线工作簿](studio/downloads/Alma-Studio-2-Portable.zip) · [设计参考](studio/docs/design.md) · [组件署名](docs/attribution.md)
 
-3D 自动运镜遵循动效与供电设置。实机在电池供电或开启减少动态效果时会关闭增强运动。若只想看静态关系，随时可选择原版。
-
-## 数据与版本
-
-- 回放示例不读取真实记录，不调用模型。工作簿的个人文字默认不自动保存，换设备前请先导出。
-- 主分支源码和离线示例先行更新。正式版及支持平台以 [Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases) 为准。
-- [下载文件校验值](studio/downloads/SHA256SUMS) · [重建 3D 示例](studio/flight/) · [原生增量](studio/downloads/Alma-Native-Source.zip) · [许可](LICENSE)
-
-非官方社区项目。公开示例均使用合成数据。
+页面和短片使用示例与测试记录。增强动效随供电和系统设置调整。本项目为非官方社区作品。
