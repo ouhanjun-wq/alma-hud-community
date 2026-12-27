@@ -1,12 +1,12 @@
-# Alma × HUD 2.1 · Mac 协作工作台
+# Alma × HUD 2.1.1 · Mac 协作工作台
 
 ![Alma × HUD Community 2.1，浅色星轨与分支回放](studio/images/cover21.jpg)
 
 <div align="center">
 
-### [下载 Mac 客户端 · Apple Silicon · 298 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg)
+### [下载 Mac 客户端 · Apple Silicon · 298 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg)
 
-[29 秒演示短片](studio/images/community-21.mp4)　 ·　 [安装与回退](README-native.md)　 ·　 [SHA-256](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg.sha256)　 ·　 [发行记录](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.0)
+[29 秒演示短片](studio/images/community-21.mp4)　 ·　 [安装与回退](README-native.md)　 ·　 [SHA-256](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg.sha256)　 ·　 [发行记录](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.1)
 
 </div>
 
@@ -15,6 +15,15 @@
 **macOS 15 或更高版本 · Apple 芯片**　拖入「应用程序」即可安装，包内已带 Alma、HUD、运行环境、六套配色和四支空白队伍。无需先装 Homebrew、Node、Python、Go 或单独的 Agent HUD。使用 AI 时需自行连接模型。
 
 > **首次打开请注意**　2.1 使用本地临时签名，未通过 Apple 公证。macOS 可能拦截网上下载的应用。请先核对来源和校验值，参阅[安装说明](README-native.md)。不包含作者的账号、模型密钥或聊天历史。
+
+### 装好就能用的米纸书页
+
+全新安装自动使用米纸浅色主题、简洁侧栏和舒适间距。界面字号 14，书页正文使用 Charter，常规窗口 17、窄窗 16，代码用 Menlo。中文由 macOS 字体回退显示。HUD 使用亚麻底色，明暗跟随系统，动效自动调节。
+
+从 2.1.0 升级会保留原有设置。在 **HUD 工作台 → 右上角外观设置 → 一键应用作者同款**，正常退出并重新打开客户端即可生效。想换回去，在同一处点「恢复之前外观」后重开。首次应用时保存原外观，重复应用不会覆盖这份备份。
+
+![工作台外观面板中的同款和恢复按钮](studio/images/appearance-211.png)
+
 
 ## 第一次打开，试试这三步
 
@@ -81,7 +90,7 @@
 
 | 需要什么 | 选择 |
 | --- | --- |
-| 完整 Mac 客户端 | [2.1.0 DMG](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg) · [详细说明](README-native.md) |
+| 完整 Mac 客户端 | [2.1.1 DMG](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg) · [详细说明](README-native.md) |
 | 无账号试用运镜 | [3D 离线体验包](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip) |
 | 浏览器整理文字 | [Studio 工作簿](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip) |
 | 查阅设计与来源 | [交互参考](studio/docs/design.md) · [组件署名](docs/attribution.md) · [许可](LICENSE) |

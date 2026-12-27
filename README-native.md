@@ -1,6 +1,6 @@
-# Alma × HUD Community 2.1 · Mac
+# Alma × HUD Community 2.1.1 · Mac
 
-[下载 Apple Silicon 客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg) · [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg.sha256) · [版本说明](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.0)
+[下载 Apple Silicon 客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg) · [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg.sha256) · [版本说明](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.1)
 
 ## 全新安装
 
@@ -9,19 +9,28 @@
 3. 工作台和本地记录无需模型账号。开始 AI 对话前，请在模型设置里连接自己的服务。具体模型、额度和第三方授权取决于你的账号。
 4. 打开「HUD 工作台 → 思维流 → 星轨 / 全景画布」，切换底部的「原版 / 3D」。空白资料还没有派发记录，可先看 [合成任务回放](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip)。
 
+
+### 装好就能用的米纸书页
+
+全新安装自动使用米纸浅色主题、简洁侧栏和舒适间距。界面字号 14，书页正文使用 Charter，常规窗口 17、窄窗 16，代码用 Menlo。中文由 macOS 字体回退显示。HUD 使用亚麻底色，明暗跟随系统，动效自动调节。
+
+从 2.1.0 升级会保留原有设置。在 **HUD 工作台 → 右上角外观设置 → 一键应用作者同款**，正常退出并重新打开客户端即可生效。想换回去，在同一处点「恢复之前外观」后重开。首次应用时保存原外观，重复应用不会覆盖这份备份。
+
+![工作台外观面板中的同款和恢复按钮](studio/images/appearance-211.png)
+
 **签名说明**　此包采用本地临时签名，未用 Developer ID 签名或通过 Apple 公证。从网络下载后 macOS 可能拒绝启动。请核对来源和校验值，遵循系统提示。不要关闭系统安全保护。
 
 下载 DMG 和同名 .sha256 文件后，可在下载目录验证。
 
 ```sh
-shasum -a 256 -c Alma-HUD-Community-2.1.0-macOS-arm64.dmg.sha256
+shasum -a 256 -c Alma-HUD-Community-2.1.1-macOS-arm64.dmg.sha256
 ```
 
 ## 数据和回退
 
 本版使用独立目录 `~/Library/Application Support/Alma HUD Community 2.1/`。不会自动导入其他版本的资料。升级前请备份旧资料和应用，旧版仍可从历史发布页获取。需要回退时，退出 2.1 后再启动旧版。不要将私人资料目录打包分享。
 
-社区版本号为 2.1.0，底层 Alma 为 0.4.3045，工作台标识为 3.6.0-community.2.1。访达可能显示底层 Alma 版本。主题和本地服务随应用提供，首次打开可选择是否授权额外的系统能力。原生构建说明适用于开发环境，与直接下载 DMG 的步骤分开。
+社区版本号为 2.1.1，底层 Alma 为 0.4.3045，工作台标识为 3.6.0-community.2.1。访达可能显示底层 Alma 版本。主题和本地服务随应用提供，首次打开可选择是否授权额外的系统能力。原生构建说明适用于开发环境，与直接下载 DMG 的步骤分开。
 
 ## 验收范围
 
