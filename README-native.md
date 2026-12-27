@@ -1,3 +1,37 @@
+# Alma × HUD Community 2.1 · Mac
+
+[下载 Apple Silicon 客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg) · [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg.sha256) · [版本说明](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.0)
+
+## 全新安装
+
+1. 在配备 Apple 芯片的 Mac 上安装，应用声明的最低系统为 macOS 15。下载约 298 MiB，应用约 773 MiB。
+2. 打开 DMG，将 Alma HUD Community 拖入「应用程序」。从「应用程序」启动，第一次进入可选择跳过引导。
+3. 工作台和本地记录无需模型账号。开始 AI 对话前，请在模型设置里连接自己的服务。具体模型、额度和第三方授权取决于你的账号。
+4. 打开「HUD 工作台 → 思维流 → 星轨 / 全景画布」，切换底部的「原版 / 3D」。空白资料还没有派发记录，可先看 [合成任务回放](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip)。
+
+**签名说明**　此包采用本地临时签名，未用 Developer ID 签名或通过 Apple 公证。从网络下载后 macOS 可能拒绝启动。请核对来源和校验值，遵循系统提示。不要关闭系统安全保护。
+
+下载 DMG 和同名 .sha256 文件后，可在下载目录验证。
+
+```sh
+shasum -a 256 -c Alma-HUD-Community-2.1.0-macOS-arm64.dmg.sha256
+```
+
+## 数据和回退
+
+本版使用独立目录 `~/Library/Application Support/Alma HUD Community 2.1/`。不会自动导入其他版本的资料。升级前请备份旧资料和应用，旧版仍可从历史发布页获取。需要回退时，退出 2.1 后再启动旧版。不要将私人资料目录打包分享。
+
+社区版本号为 2.1.0，底层 Alma 为 0.4.3045，工作台标识为 3.6.0-community.2.1。访达可能显示底层 Alma 版本。主题和本地服务随应用提供，首次打开可选择是否授权额外的系统能力。原生构建说明适用于开发环境，与直接下载 DMG 的步骤分开。
+
+## 验收范围
+
+在一台 Apple Silicon Mac 上，实际挂载镜像、复制安装，以空白 HOME、受限 PATH、禁止外网和限制读取本机开发工具的环境检查原生自检、内置服务、主题、会话、存储和四队模板。另用新资料启动图形界面，检查中文首启、HUD 和日历。未验证另一台 Mac 的下载首启、外部模型付费调用或全部可选插件。
+
+---
+
+# 历史资料 · 1.0.3 及开发构建
+以下安装包、旧版资料路径及旧版测试结论只适用于其标明的版本。
+
 # Alma HUD Community
 
 ![三路并行、交叉复核与汇总。Alma HUD Community 工作台](docs/screens/cover.png)

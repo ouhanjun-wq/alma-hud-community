@@ -1,16 +1,14 @@
-# Alma × HUD · Mac 协作工作台
+# Alma × HUD 2.1 · Mac 协作工作台
 
 ![Alma × HUD Community 2.1，浅色星轨与分支回放](studio/images/cover21.jpg)
 
 <div align="center">
 
-### [下载 Mac 正式版](https://github.com/ouhanjun-wq/alma-hud-community/releases/latest)
+### [下载 Mac 客户端 · Apple Silicon · 298 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg)
 
-[观看 2.1 短片](studio/images/community-21.mp4)　 ·　 [离线试用 3D](studio/downloads/Alma-Orbit.zip)　 ·　 [安装说明](README-native.md)
+[29 秒演示短片](studio/images/community-21.mp4)　 ·　 [安装与回退](README-native.md)　 ·　 [SHA-256](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg.sha256)　 ·　 [发行记录](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.0)
 
 </div>
-
-**版本说明**　以下介绍展示 2.1 的功能。源码和演示已更新，新客户端等待上传。下载前请核对发行页上的版本号，旧版 DMG 不含全部新功能。
 
 同一个任务分给几位助手，谁在做、谁已经回复、哪一段值得留下？在 Alma 里打开 HUD，先沿着连线找到回稿，再把两份意见并排放到草稿旁。
 
@@ -79,8 +77,15 @@
 | --- | --- |
 | ![军团与分工](studio/images/team.jpg) | ![目标、产物和验收](studio/images/goals.jpg) |
 
-## 下载与来源
+## 版本与下载
 
-[发行记录](https://github.com/ouhanjun-wq/alma-hud-community/releases) · [离线工作簿](studio/downloads/Alma-Studio-2-Portable.zip) · [设计参考](studio/docs/design.md) · [组件署名](docs/attribution.md)
+| 需要什么 | 选择 |
+| --- | --- |
+| 完整 Mac 客户端 | [2.1.0 DMG](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.0-macOS-arm64.dmg) · [详细说明](README-native.md) |
+| 无账号试用运镜 | [3D 离线体验包](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip) |
+| 浏览器整理文字 | [Studio 工作簿](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip) |
+| 查阅设计与来源 | [交互参考](studio/docs/design.md) · [组件署名](docs/attribution.md) · [许可](LICENSE) |
 
-页面和短片使用示例与测试记录。增强动效随供电和系统设置调整。本项目为非官方社区作品。
+[下载高清宣传片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.mp4)
+
+工作台的自动运镜受动效偏好和供电状态影响。不同布局、窗口宽度、数据量和设备会影响显示效果。图示及宣传片使用合成记录、原生测试画面和后期运镜，演示内容不写入用户账号。非官方社区项目。
