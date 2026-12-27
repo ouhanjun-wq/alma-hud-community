@@ -122,6 +122,23 @@ export async function activate(context: any) {
     });
   };
   const initialConfig = readConfig(settings);
+  const saved = await storage.local.get('prefs', {});
+  function appearance(patch: any) {
+    const out: Record<string,string> = {};
+    for (const [key, values] of Object.entries({palette:['linen','mist','tide','silver','dusk'],theme:['auto','light','dark'],motion:['auto','on','off']})){
+      if (values.includes(patch?.[key])) out[key]=patch[key];
+    }
+    return out;
+  }
+  Object.assign(initialConfig, appearance(saved));
+  let saves=Promise.resolve();
+  function persist(patch:any) {
+    saves=saves.then(async()=>{
+      const previous=await storage.local.get('prefs', {});
+      await storage.local.set('prefs', {...previous,...appearance(patch)});
+    }).catch(()=>{logger.warn('[hud-suite] Could not save appearance')});
+    return saves;
+  }
   const aggregator = new RealtimeAggregator(agentHud, hudChat, initialConfig, logger);
   aggregator.attachOrchestrator(orchestrator);
 
@@ -129,6 +146,7 @@ export async function activate(context: any) {
   let liveUsage:any=null;
   let meterHealth='awaiting-host';
   const localServer = new LocalServer({
+    shelf:storage.local,
     liveUsage:()=>liveUsage,
     meterHealth:()=>meterHealth,
     aggregator,
@@ -141,12 +159,7 @@ export async function activate(context: any) {
     getDesktopStatus: () => desktopRelay.getStatus(),
     onConfigPatch: (patch: Record<string, unknown>) => {
       aggregator.updateConfig(patch as Partial<HudSuiteConfig>);
-      if (patch.palette) void settings.update('hudSuite.palette', patch.palette);
-      if (patch.theme) void settings.update('hudSuite.theme', patch.theme);
-      if (patch.motion) {
-        
-        void settings.update('hudSuite.motion', patch.motion);
-      }
+      void persist(patch);
     },
   });
 
@@ -414,14 +427,8 @@ export async function activate(context: any) {
         const res = safeReadTextPacket(String(msg.path || ''));
         panel.postMessage(res.ok===true ? { type: 'packet', ok: true, packet: res } : { type: 'packet', ok: false, error: res.error });
       } else if (msg.type === 'updatePref' && msg.patch && typeof msg.patch === 'object') {
-        const prev = (await storage.local.get('prefs', {})) || {};
-        const merged = { ...prev, ...msg.patch };
-        await storage.local.set('prefs', merged);
+        await persist(msg.patch);
         aggregator.updateConfig(msg.patch);
-        if (msg.patch.motion) {
-          
-          void settings.update('hudSuite.motion',msg.patch.motion);
-        }
       } else if (msg.type === 'openWide' && consoleUrl) {
         await ui.openExternal(consoleUrl);
       } else if (msg.type === 'copyText') {
@@ -642,7 +649,7 @@ export async function activate(context: any) {
   void Promise.resolve(context.chat?.getActiveThread?.()).then((t:any)=>{
     if(activated === undefined && t?.id && !t.isIncognito)aggregator.observe('thread.activated',{threadId:t.id,model:t.model});
   }).catch(()=>{});
-  logger.info(`[hud-suite] v3.4.0-rc.2 activated (console=${consoleUrl ? 'ready' : 'off'})`);
+  logger.info(`[hud-suite] Community 2.1 activated (console=${consoleUrl ? 'ready' : 'off'})`);
 
   return {
     dispose() {

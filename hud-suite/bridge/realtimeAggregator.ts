@@ -18,7 +18,7 @@ import {
 import type { ModelOrchestrator, RoutingSnapshot } from './orchestrator';
 
 export interface HudSuiteConfig {
-  palette: 'linen' | 'mist' | 'tide' | 'silver';
+  palette: 'linen' | 'mist' | 'tide' | 'silver' | 'dusk';
   theme: 'auto' | 'light' | 'dark';
   motion: 'auto' | 'on' | 'off';
   pollMs: number;

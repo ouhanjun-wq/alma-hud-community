@@ -44,3 +44,5 @@ else
     mv "$bundle" "$dest"
 fi
 echo "$dest"
+xcrun swiftc -O "$bridge/IndexWindow.swift" -o "$bridge/IndexWindow"
+codesign --force --sign - "$bridge/IndexWindow"

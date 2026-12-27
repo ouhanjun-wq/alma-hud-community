@@ -13,7 +13,7 @@ code="""this.sqlite.transaction(() => {
  }
  if (fresh) {
    const styles = Object.fromEntries(list.map(t => ['custom:'+t.name,{chrome:'',square:false,font:t.name.startsWith('claude-')?'Charter':''}]));
-   this.saveSettings(JSON.stringify({ui:{replyStyle:'folio'},themeConfig:{lightTheme:'custom:claude-warm-light',darkTheme:'custom:claude-warm-dark',pluginThemeId:null,styles}}));
+   this.saveSettings(JSON.stringify({general:{language:'zh'},ui:{replyStyle:'folio'},themeConfig:{lightTheme:'custom:alma-studio-2-light',darkTheme:'custom:alma-studio-2-dark',pluginThemeId:null,styles}}));
  }
 }).immediate()""".replace('THEMES',json.dumps(themes,separators=(',',':')))
 s=p.read_text()

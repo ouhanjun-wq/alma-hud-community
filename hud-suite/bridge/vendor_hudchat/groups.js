@@ -204,7 +204,7 @@
      let d=date(g.ts,true)
      if(!projects&&day!==d){day=d;put(box,'div','day',d)}
      const row=put(projects?projectBox(box,folderName(g),bins,query,g):box,'button','row room'+((current?.id===g.id||origin?.row?.id===g.id)?' on':''))
-     row.dataset.id=g.id;if(g.aliases?.length)row.dataset.aliases=g.aliases.map(id=>'task:'+id).join(' ');row.dataset.tool=g.source;row.classList.toggle('room-unread',unreadRooms.has(g.id))
+     row.dataset.id=g.id;row.dataset.studioDate=String(g.ts||0);if(g.aliases?.length)row.dataset.aliases=g.aliases.map(id=>'task:'+id).join(' ');row.dataset.tool=g.source;row.classList.toggle('room-unread',unreadRooms.has(g.id))
      row.title=g.title+'\n'+g.members.map(readable).join(' · ')
      let col=put(row,'div','summary')
      const head=put(col,'div','name')

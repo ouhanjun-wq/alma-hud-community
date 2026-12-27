@@ -51,6 +51,7 @@ export interface LocalServerOptions {
   hudChat: HudChatClient;
   orchestrator?: ModelOrchestrator;
   webDir: string;
+  shelf: {get:(k:string,v:any)=>Promise<any>;set:(k:string,v:any)=>Promise<any>};
   renderHtml: (bootScript: string, inlineAvatars: Record<string, string>) => string;
   inlineAvatars: Record<string, string>;
   onConfigPatch?: (patch: Record<string, unknown>) => void;
@@ -61,6 +62,8 @@ export interface LocalServerOptions {
 export class LocalServer {
   private widgetTimer?:ReturnType<typeof setInterval>;
   private mini?:ChildProcess;
+  private indexChild?:ChildProcess;
+  private shelfQueue:Promise<void>=Promise.resolve();
   private toggleReader(){
     if(this.mini){this.mini.kill();this.mini=undefined;return false}
     const child=spawn(path.join(this.opts.webDir,'../bridge/HUDReader.app/Contents/MacOS/HUDInbox'),[],{stdio:['pipe','pipe','ignore']});
@@ -297,6 +300,41 @@ export class LocalServer {
     }
 
     try {
+      if(url.pathname==='/api/studio-window'||url.pathname==='/api/studio-shelf'){
+        const refuse=(code:number)=>this.sendJson(res,code,{ok:false})
+        if(req.method!=='POST'||req.headers.authorization!=='Bearer '+this.token||
+          (req.headers.origin&&req.headers.origin!==this.getBaseUrl())||
+          !req.headers['content-type']?.startsWith('application/json'))return refuse(403)
+        if(url.pathname==='/api/studio-window'){
+          if(this.indexChild?.stdin?.writable){this.indexChild.stdin.write('show\n');this.sendJson(res,200,{ok:true});return}
+          const child=spawn(path.join(this.opts.webDir,'../bridge/IndexWindow'),[],{stdio:['pipe','ignore','ignore']})
+          this.indexChild=child
+          const clear=()=>{if(this.indexChild===child)this.indexChild=undefined}
+          child.once('exit',clear);child.stdin?.on('error',clear)
+          child.once('error',()=>{clear();if(!res.headersSent)refuse(503)})
+          child.once('spawn',()=>{child.stdin?.write(this.getBaseUrl()+'/hudchat/?indexWindow=1&token='+encodeURIComponent(this.token)+'\n');this.sendJson(res,200,{ok:true})})
+          return
+        }
+        let bytes=0;const chunks:Buffer[]=[]
+        for await(const chunk of req){bytes+=chunk.length;if(bytes>2500000)return refuse(413);chunks.push(chunk)}
+        let data:any
+        try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return refuse(400)}
+        if(!data||typeof data.id!=='string'||!data.id||data.id.length>1024)return refuse(400)
+        const key='studio5.'+crypto.createHash('sha256').update(data.id).digest('hex')
+        const job=async()=>{
+          const current=await this.opts.shelf.get(key,null)
+          if(data.op==='get'){this.sendJson(res,200,current||{rev:0});return}
+          if(data.op!=='put'||!Array.isArray(data.value)||data.value.length>50)return refuse(400)
+          if((current?.rev||0)!==data.rev)return refuse(409)
+          const next={rev:data.rev+1,value:data.value}
+          await this.opts.shelf.set(key,next)
+          this.sendJson(res,200,{rev:next.rev})
+        }
+        const work=this.shelfQueue.then(job)
+        this.shelfQueue=work.catch(()=>{})
+        await work;return
+      }
+
       // Main unified workbench HTML
       if (url.pathname === '/' || url.pathname === '/index.html') {
         const boot = JSON.stringify({
@@ -544,6 +582,7 @@ export class LocalServer {
   }
 
   dispose() {
+    this.indexChild?.stdin?.end();this.indexChild=undefined;
     clearInterval(this.widgetTimer);this.mini?.kill();this.mini=undefined;
     if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
     if (this.deltaHandler) {
