@@ -1,0 +1,6 @@
+Alma Studio 2.0 · 非官方社区版
+双击 Alma-Studio.html。建议使用新版 Edge、Chrome 或 Safari。
+无需登录、无需配置。个人文件可以本地导入和导出。
+「整合体验」包含模拟的工作流，桌面模型账号和真实调用不包含在内。
+先用「文件与备份」导出再更新或换机器，附件原件请另存。
+https://github.com/ouhanjun-wq/alma-hud-community

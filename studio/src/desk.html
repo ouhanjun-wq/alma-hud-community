@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'"><title>Alma Studio 2 · 会话与工作台</title>
+<style>%%CSS%%</style>
+<body>
+<div id=app14>
+<aside id=left>
+<div class="bar mac"><i></i><i></i><i></i><button class=push data-act=sidebar data-i=side title="收起侧栏"></button></div>
+<div class="bar identity"><img id=logo><strong>Alma</strong><small>Studio 2</small></div>
+<div class="bar search"><span data-i=search></span><input id=find placeholder="搜索会话" aria-label="搜索会话"><kbd>⌘ K</kbd></div>
+<button class=wide data-act=create><span data-i=plus></span>新建会话</button>
+<button class=wide id=atnav data-act=atlas><span data-i=chat></span>HUD 会话 <small class=push>四视图</small></button><button class=wide data-act=groups><span data-i=outline></span>群聊索引 <small class=push>抽出 ↗</small></button><button class=wide data-act=hud><span data-i=grid></span>HUD 工作台<span class=push data-i=arrow></span></button>
+<button class="wide" id=stashSide data-act=stash><span data-i=tray></span>跨会话暂存 <small class=push id=stashN></small></button><button class="wide" data-act=timeline><span data-i=clock></span>会话时间轴</button><div id=channels></div>
+<div class="vault16"><button class="wide" data-act="vault"><span data-i="file"></span>文件与备份</button></div><div id=tasks15></div><div class=sidefoot><button class=wide data-act=guide><span data-i=compass></span>体验导览 <small class=push>9 项</small></button><button class=wide data-act=refs><span data-i=book></span>交互参考 <small class=push>47</small></button><button class=wide data-act=prefs><span data-i=sliders></span>阅读与外观</button></div>
+</aside><button id=veil aria-label="关闭侧栏" data-act=sidebar></button>
+<main id=main14>
+<header class=bar><button data-act=sidebar data-i=side id=sidebtn title="切换侧栏"></button><button data-act=back data-i=back id=back title="返回之前的位置"></button><div id=heading></div><button id=atHome data-act=atlas><span data-i=chat></span>会话</button><button id=hubShort class="short" data-act=hud title="打开 HUD 工作台"><span data-i=grid></span>工作台</button><div class="push bar"><button data-act=guide class=miniGuide data-i=compass title="体验导览"></button><button data-act=stash id=stashBar data-i=tray title="跨会话暂存"></button><button title="对话目录" id=indexBtn data-act=index data-i=outline></button><button title="专注阅读" data-act=focus data-i=focus id=focusbtn></button><button title="阅读与外观" data-act=prefs data-i=sliders></button></div></header>
+<section id=atlas15 hidden aria-label="HUD 会话四视图">
+<div class=athead>
+<div class="atTabs bar" role=group aria-label="会话布局"></div>
+<div class="bar atSearch"><span data-i=search></span><input id=atq placeholder="输入关键词，让会话重新排列" aria-label="搜索并重排会话"><button id=atclear aria-label="清空检索" title="清空检索">×</button></div>
+</div>
+<div id=atfield><div id=plane tabindex=0 aria-label="会话画布，可平移与缩放"><div id=world15><svg id=threads15></svg><div id=atlabels></div><div id=atcards></div></div></div>
+<section id=groupDrawer hidden aria-label="群聊索引"><div class="bar gTop"><span>⠿</span><b>Index</b><small>群聊索引</small><button title="抽出目录" data-g=pop class=push>抽出 ↗</button><button aria-label="关闭索引" data-g=hide>✕</button></div><div class="bar" id=gNav></div><label class="bar gFind"><span data-i=search></span><input id=gSearch aria-label="查找群聊"></label><div id=gModes class=bar></div><div id=gList></div><div class=bar id=gFoot></div></section><div id=atindex hidden></div><div id=atpick hidden></div>
+<div id=atEmpty hidden>没有匹配的会话<button data-at=clear>清除筛选</button></div>
+</div>
+<div class="bar atfoot"><span id=atcount></span><span id=athint></span><div class="bar push"><button data-at=minus title="缩小">−</button><button data-at=fit id=atzoom title="显示全部">100%</button><button data-at=plus title="放大">＋</button><button data-at=home>归位</button></div></div>
+</section>
+<div id=pulsebar hidden></div><div id=reading tabindex="0" aria-label="聊天正文"><div id=page></div></div>
+<nav id=outline aria-label="段落快跳"></nav><div id=composer><div class="bar activity" id=activity></div>
+<div id=box><div id=attachments></div><div id=quotation></div>
+<textarea aria-label="消息草稿" id=draft rows=1 placeholder="写下下一步想法…"></textarea>
+<div class="bar actions"><button title="添加本地附件" data-act=attach data-i=plus></button><button title="选择预览模型" data-act=model id=model></button><button title="输入工具" data-act=tools data-i=dots></button><small class=push id=hint>仅本页</small><button id=send data-i=up title="加入本地对话" data-act=send></button></div>
+</div></div>
+<div id=work14 hidden><iframe title="原版工作台 · 1.3 隔离样例" id=hudframe sandbox="allow-scripts"></iframe></div>
+</main>
+</div>
+<div id=floater hidden></div><div id=dockTarget hidden>放到暂存区</div><dialog id=sheet></dialog><div id=notice hidden role=status></div>
+<input type=file hidden id=file multiple accept="image/png,image/jpeg,image/webp,text/plain,.md,.csv,.pdf">
+<script>%%CODE%%</script></body></html>
