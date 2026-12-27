@@ -1,102 +1,82 @@
-# Alma Studio 2.0 · 会话与工作台
+# Alma × HUD · 看见任务如何完成
 
-![Alma Studio 2.0：从任务发起、三路首稿、交叉复核到定稿](studio/images/cover.jpg)
+![Alma × HUD · 晨光。浅色星轨展示任务从发起到多方回稿的关系](studio/images/daylight.jpg)
 
 <div align="center">
 
-**把散落在长对话里的分工、回稿和依据，放在一张能走回原文的工作台上。**
+**一项任务分给了谁？哪些意见已经回来？最后的决定来自哪一条消息？**
 
-[**下载通用版 · 解压即用**](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip)　 ·　 [观看操作短片](studio/images/walkthrough.mp4)　 ·　 [九项体验](#九项体验)　 ·　 [部署和回退](studio/docs/setup.md)
+[**下载 3D 回放体验包**](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip)　 ·　 [**打开下载中心**](studio/docs/setup.md)　 ·　 [**Mac 客户端**](README-native.md)　 ·　 [**查看发行记录**](https://github.com/ouhanjun-wq/alma-hud-community/releases)
 
 </div>
 
-> **第一次来，选通用版。** 解压后双击 `Alma-Studio.html`，用现代浏览器即可浏览、导入和整理个人文字。不需要先装 Alma、Node、Go 或模型。工作台配有合成案例，演示不会发送消息、调用 AI 或产生模型费用。已有 Alma 的用户也可以单独安装配色与 HUD 增强。
+Alma × HUD 把多模型协作放在一张工作台上。用星轨追踪一条分支，用全景画布看任务之间的依赖，遇到分歧时再回到时间树和原文。
 
-## 一次评审，沿着一条线看完
+**第一次来，试试 37 个节点的回放。** 下载上面的 ZIP，解压后双击 `Alma-Orbit.html`。打开即用，无需账号、开发工具或模型密钥。里面是一场虚构的设计评审，操作不会发出真实任务。
 
-假设你收到了三份意见。有人主张提示只亮一下，有人希望让动作慢一点。最后采用的 **380 毫秒** 从哪里来？谁改过主意？能否一边保留自己的编辑，一边回去看那句话？
+## 从一张卡片开始
 
-在工作台点 **开始派发**。第一个框发出任务，线抵达后接收框才出现。三个成员在同一层，真正等齐三份意见，汇总卡才出现。接着是第二轮复核。
-
-![分派与回传动态演示，使用离线样例，按步骤选帧](studio/images/dispatch.gif)
-
-| 从决定回到依据 | 对照改动，再选要保留的那句 |
+| 3D 星轨 | 全景画布 |
 | --- | --- |
-| ![时间树聚焦到复核节点](studio/images/tree.jpg) | ![首稿和互评并排比较](studio/images/diff.jpg) |
-| 点目标旁的「依据」，定位到对应节点。点时间树上的记录，展开上下游。 | 对比 600 ms 和 380 ms 的反馈，分别试播，选中后带回草稿。 |
+| ![星轨回放，发起人先出现，分支沿轨道向外展开](studio/images/orbit-3d.gif) | ![全景画布回放，任务卡片依次落位，镜头随关系图拉远](studio/images/canvas-3d.gif) |
+| 看发光的线从哪里出发，下一份工作交给谁。 | 看哪些工作可以并行，哪一步还要等多份回稿。 |
 
-## 同一批会话，四种找法
+动图由离线示例的实际渲染帧制成，节奏经过压缩。下载体验包可自己控制速度和位置。
 
-| 星图 · 按主题靠近 | 日历 · 按日期回看 |
+1. **看第一条线**　点击「3D」。镜头先对准发起人，线抵达后，接收方的卡片才出现。
+2. **停在第 13 步**　按暂停，拖动进度条。前面已经展开的卡片留在原位，后续节点不会提前占据画面。
+3. **换个角度**　在「星轨」和「全景画布」之间切换。想读清某个细节，拖动画布或手动缩放即可接管镜头。点「原版」回到平面布局。
+
+新版在窄窗口里按关系向周围铺开任务。用同一组 81 个模拟节点在 486 像素宽的视口测试，全景画布的布局高度从 4374 像素降至 1248 像素，收尾缩放从 8% 提升到 28%。具体结果会随任务关系和窗口大小变化。
+
+## 沿着工作过程找回依据
+
+下面的界面来自 [Studio 离线工作簿](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip)。它包含一场有分歧的评审。你可以试着找出团队为什么把提醒时长定在 380 毫秒。
+
+![三路派发、交叉复核和汇总](studio/images/dispatch.gif)
+
+| 先找到那次讨论 | 再读两份不同的意见 |
 | --- | --- |
-| ![会话主题星图](studio/images/atlas.jpg) | ![卡片切换至点阵日历](studio/images/calendar-motion.gif) |
-| 拖动会话，悬停追踪同主题条目。虚线表示主题归类。 | 先斜叠浏览，再按日落位。同日多稿可展开，选中身份随布局保留。 |
-| **网格与索引 · 快速筛选** | **群聊 · 抽出来联看** |
-| ![左侧群聊目录与索引](studio/images/index.jpg) | ![单独浮起的群聊窗与底层画布](studio/images/group.jpg) |
-| 用标题、成员和状态缩小范围。想看一组任务时，从索引里找群名。 | 拖出群名，在画布旁读讨论。点击某条复核就能去当时的流程。 |
+| ![星图与网格](studio/images/atlas.jpg) | ![两份回稿逐段对照](studio/images/diff.jpg) |
+| 记得参与者就看星图，记得关键词就搜标题。 | 并排核对原句，选一段放进草稿，保留另一个版本。 |
 
-## 翻到另一页，还能回到这一行
-
-| 纸张翻页 | 小窗收束 |
+| 日历 · 抽出一张纸片 | 群聊 · 留在手边 |
 | --- | --- |
-| ![从时间树翻到会话的实拍连续帧](studio/images/flip.gif) | ![页面内的迷你窗向胶囊收拢](studio/images/minimize.gif) |
-| 切页按前进与返回换向。星图、网格和日历使用卡片连续移位。 | 从模型胶囊拖出迷你会话。如需安静阅读，可在「动效」选择轻移或静态。 |
+| ![斜叠与按日切换](studio/images/calendar-motion.gif) | ![群聊浮层与底层画布](studio/images/group.jpg) |
+| 按时间斜叠，或按日展开。 | 抽出讨论，一边读回稿，一边回到工作台核对。 |
 
-动图来自实际工作簿的脱敏画面，经过裁切或缩放和帧率调整。页面内的收束不是系统级最小化。浏览器不支持视图过渡时会使用较轻的切换方式。
-
-## 用量为什么能对上
-
-![按平台合并的用量和九步来源](studio/images/usage.jpg)
-
-在案例中选择 **Antigravity → 按成员合计**。Iris 的 3,490 与 Nori 的 4,000 合计 7,490 tok。点击成员，再从军团进入目标核对。未接入的平台显示未知。个人导入的文字不会计入演示数据。
-
-| 军团 · 从人找工作 | 工作簿 · 从目标找依据 |
+| 翻页与回到原处 | 缩回入口 |
 | --- | --- |
-| ![示例成员和分工](studio/images/team.jpg) | ![目标和验收条件](studio/images/goals.jpg) |
+| ![书页切换](studio/images/flip.gif) | ![面板收束](studio/images/minimize.gif) |
 
-## 九项体验
+[观看工作簿交互短片](studio/images/walkthrough.mp4) · [九项交互与设计参考](studio/docs/design.md)
 
-打开侧栏 **整合体验**，从任意一项进入。
+## 从用量到分工
 
-| 想完成的事 | 试一试 |
+![按平台和成员查看用量](studio/images/usage.jpg)
+
+工作簿示例中，切到 Antigravity 的「按成员合计」，可以看到两位成员各自的用量。回到军团看分工，再从目标页核对交付。个人导入的文字不参与示例统计。
+
+| 军团 | 目标 |
 | --- | --- |
-| 01　看清一次改稿 | 标出变化、左右拖动或并排读，再试播改动前后的节奏。 |
-| 02　模拟后台接力 | 切到另一条会话，查看谁回稿、哪一件待确认。 |
-| 03　追溯示例附件 | 从交付物反查首稿和修改说明，直接定位当时的节点。 |
-| 04　回看长聊 | 每六段一组，滑动时间尺预读，回到上一次停下的位置。 |
-| 05　辨认成员状态 | 看思考、调用工具、等待确认、回稿、已核验五种反馈。 |
-| 06　保护写作现场 | 写一行字，连收三条样例回稿，检查光标与未读数。 |
-| 07　尝试两条分支 | 从同一段分出 A 和 B，编辑、比较，带回草稿后撤销。 |
-| 08　调整阅读外观 | 米纸、薄雾、潮汐、银灰，另有暮色、深浅、字号和材质调节。 |
-| 09　跨会话暂存 | 放入片段、版本意见或附件，在另一个会话取回。 |
+| ![军团与分工](studio/images/team.jpg) | ![目标、产物和验收](studio/images/goals.jpg) |
 
-![暖纸阅读、附件、来源与输入区](studio/images/folio.jpg)
+## 选择适合自己的版本
 
-## 选择安装方式
-
-| 使用场景 | 下载 | 注意 |
+| 想做什么 | 入口 | 使用范围 |
 | --- | --- | --- |
-| 首次使用、Windows 或 Mac 无开发环境 | [通用 ZIP](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip) | 双击 HTML，优先用新版 Chrome、Edge 或 Safari。 |
-| Apple Silicon · macOS 14+ | [Mac 应用 ZIP](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-macOS-arm64.zip) | 内嵌同一工作簿。临时签名、未经公证，系统可能拦截。可直接选通用版。 |
-| Windows 10/11 x64 | [Windows ZIP](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Windows-x64.zip) | 解压运行 EXE，优先使用 Edge 应用窗口。附 HTML。已交叉编译，未在 Windows 真机验收，未签名。 |
-| 已有兼容的本地 Alma 和 HUD | [主题与 HUD 安装说明](studio/docs/setup.md) | 自带备份和回退，使用原客户端已有的本地服务。 |
-| 需要完整 Mac 原生 AI 客户端 | [已有 1.0.3 全包与使用说明](README-native.md) | 旧版完整宿主，需自行连接模型。不会自动包含全部 2.0 交互。 |
-| 开发者重建原生扩展 | [固定上游版本源码包](studio/downloads/Alma-Native-Source.zip) | 含增量、校验清单及 Windows 进程检查适配。需工具链。 |
+| 马上玩一下新的镜头 | [3D 回放 ZIP](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip) | Mac、Windows 用现代浏览器打开。独立示例，不访问本机聊天。 |
+| 试完整工作簿 | [通用版](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip) · [Mac 启动包](studio/downloads/Alma-Studio-2-macOS-arm64.zip) · [Windows 启动包](studio/downloads/Alma-Studio-2-Windows-x64.zip) | 离线整理、四视图、对照与笔记。启动包不含完整 AI 服务。 |
+| 在 Mac 上连接自己的模型 | [社区客户端 1.0.3](README-native.md) | Apple Silicon。旧版安装包不含本次 3D 更新，首次打开请阅读签名和安装说明。 |
+| 用自己的数据运行新版工作台 | [当前源码](hud-suite/) · [构建说明](README-native.md) | 3D 已合入主分支源码。需要本地构建，尚未提供验证过的新版完整安装包。 |
+| 自定义已有工作台 | [主题、增强与回退](studio/docs/setup.md) | 先备份。已有的主题安装工具不会自动安装新版 3D 引擎。 |
 
-## 和原来有什么不同
+3D 自动运镜遵循动效与供电设置。实机在电池供电或开启减少动态效果时会关闭增强运动。若只想看静态关系，随时可选择原版。
 
-原生 Alma 提供对话、模型和工具调用。社区 1.0.3 已经支持按项目找群、待确认、双向定位和大群加载。2.0 新增一份可以独立使用、能带走个人文字的工作簿，并为已有用户提供主题与 HUD 增强。三者的职责不同。
+## 数据与版本
 
-| | 原生客户端与已有社区套件 | Studio 2.0 工作簿 |
-| --- | --- | --- |
-| 真实模型对话 | 连接自己的服务后使用 | 不内置服务，个人文字在本地整理 |
-| 资料组织 | 现有会话与项目 | 导入 Markdown、文本和个人工作簿备份，四视图切换 |
-| 多人任务 | 取决于所装的 HUD 和后端 | 可重放的三路案例，包含完整时间树与目标核对 |
-| 外观 | 保留现有配置，可选新主题 | 自带主题、翻页、动效控制、群聊浮窗 |
-| 数据迁移 | 取决于原应用 | 选择「文件与备份」导出个人文字 JSON，换机再导入 |
+- 回放示例不读取真实记录，不调用模型。工作簿的个人文字默认不自动保存，换设备前请先导出。
+- 主分支源码和离线示例先行更新。正式版及支持平台以 [Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases) 为准。
+- [下载文件校验值](studio/downloads/SHA256SUMS) · [重建 3D 示例](studio/flight/) · [原生增量](studio/downloads/Alma-Native-Source.zip) · [许可](LICENSE)
 
-**隐私**　默认不自动保存个人文字。开启本机保存后，文字留在当前浏览器存储中。导出不含示例会话、附件原件、私人群笔记、暂存条目和未选分支。换设备或更新前先导出。点参考原作会打开外部网站。
-
-[本地展示页](studio/docs/showcase.html) · [校验值](studio/downloads/SHA256SUMS) · [安装、测试和回退](studio/docs/setup.md) · [设计依据与参考目录](studio/docs/design.md) · [署名与许可](docs/attribution.md) · [MIT](LICENSE)
-
-本项目为非官方社区作品。界面采用自制几何图标和虚构任务。没有打包他人的作品、付费模型、个人聊天和账号资料。
+非官方社区项目。公开示例均使用合成数据。

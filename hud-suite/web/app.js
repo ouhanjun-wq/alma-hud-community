@@ -787,7 +787,7 @@
           <div class="now-line" id="nowLine" hidden></div>
           <div class="replay-hud" id="replayHud" hidden>
             <span class="replay-step-text" id="replayStepText">准备回放…</span>
-            <div class="replay-track"><div class="replay-fill" id="replayFill"></div></div>
+            <input class="studio-scrub" type="range" min="1" aria-label="浏览回放步骤"><button class="studio-play" type="button">暂停</button><div class="replay-track"><div class="replay-fill" id="replayFill"></div></div>
             <span class="num" id="replayTokText" style="font-weight:620;font-size:11px">0 tok</span>
             <button type="button" class="ctrl-btn ctrl-text" id="replayResetBtn">重置</button>
           </div>
@@ -1016,7 +1016,7 @@
   function setView(v, returning = false) {
     if (!views.includes(v)) return;
     if(v===state.view && !returning && v==='hudchat' && state.hudchatLoaded){openCurrentGroup();return;}
-    if (v !== state.view) { pauseReplay();state.deferredPan=false;stopPan(); }
+    if (v !== state.view) { filmScope='';pauseReplay();state.deferredPan=false;stopPan(); }
     navigationEpoch++;
     if(v!=='flow')messageFocus=null;
     state.view = v;timePower();
@@ -1133,7 +1133,7 @@
     state.selectedId=id
     requestAnimationFrame(()=>{
       if(messageFocus!==m||m.node!==id||state.view!=='flow')return
-      if(state.flowLayout==='canvas'){
+      if(state.flowLayout!=='vertical'){
         focusCanvasStage(null,id)
         for(const el of document.querySelectorAll('.flow-node'))el.classList.toggle('is-selected',el.dataset.id===id)
         renderInspector(id)
@@ -1217,10 +1217,10 @@
          ${tasks.map(t=>`<option value="${esc(t.id)}">${esc(t.title||t.id)}</option>`).join('')}
        </select>
        <div class="layout-switch">
-         ${[['vertical','精读流'],['canvas','全景画布']].map(([k,l])=>`<button type="button" id="layout-${k}" class="ls-btn${state.flowLayout===k?' is-active':''}" data-layout="${k}" aria-pressed="${state.flowLayout===k}">${l}</button>`).join('')}
+         ${[['vertical','精读流'],['canvas','全景画布'],['orbit','星轨']].map(([k,l])=>`<button type="button" id="layout-${k}" class="ls-btn${state.flowLayout===k?' is-active':''}" data-layout="${k}" aria-pressed="${state.flowLayout===k}">${l}</button>`).join('')}
        </div>
        <button type="button" class="work-btn is-primary" id="openDispatchBtn" title="${esc(routeText)}">+ 派单</button>
-       <button type="button" id="replayFlowBtn">${state.replaying?'暂停':'回放'}</button>
+       <button type="button" id="replayFlowBtn">${movie?"结束":state.replaying?'暂停':'回放'}</button>
       </div>
       <div class="map-filters">
        <select id="mapStatus" aria-label="按状态筛选">
@@ -1254,7 +1254,7 @@
     sub.querySelector('#mapStage').onchange=e=>{
       const sid=e.target.value;e.target.value='';
       if(!sid)return;
-      if(state.flowLayout==='canvas')focusCanvasStage(sid);
+      if(state.flowLayout!=='vertical')focusCanvasStage(sid);
       else [...document.querySelectorAll('.vf-stage-block')].find(el=>el.dataset.stageId===sid)?.scrollIntoView({behavior:effectivePower()==='ac'?'smooth':'instant',block:'start'});
     };
     if(previous?.id)sub.querySelector('#'+previous.id)?.focus({preventScroll:true});
@@ -1277,6 +1277,7 @@
       openDispatchDraft(dispatchTaskContext(), null, e.currentTarget);
     });
     sub.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
+      if(state.flowLayout!==b.dataset.layout){pauseReplay();filmScope='';state.manualCanvas=false;state._didFitCanvas=false}
       state.flowLayout = b.dataset.layout;
       state.userPinnedLayout = true;
       document.body.dataset.flowLayout = state.flowLayout;
@@ -1309,8 +1310,332 @@
     };
   }
 
+  function causalOrder(graph){
+    const nodes=[...graph.nodes].sort((a,b)=>a.order-b.order)
+    const order=new Map(nodes.map(n=>[n.id,n.order]))
+    const deps=new Map(nodes.map(n=>[n.id,new Set(n.parentIds||[])]))
+    for(const e of graph.edges){
+      if(!deps.has(e.to)||!deps.has(e.from)||e.from===e.to)continue
+      if(e.kind==='reply'&&!deps.get(e.to).has(e.from)&&order.get(e.to)<=order.get(e.from))continue
+      deps.get(e.to).add(e.from)
+    }
+    const seq=[],seen=new Set()
+    for(;;){
+      const n=nodes.find(n=>!seen.has(n.id)&&[...deps.get(n.id)].every(id=>seen.has(id)))
+      if(!n)break
+      seq.push(n);seen.add(n.id)
+    }
+    return seq
+  }
+  function orbitMap(g,width,base){
+    const all=[...base.pos.values()];
+    if(!all.length)return base;
+    const by=new Map(all.map(x=>[x.n.id,x])),children=new Map(),parents=new Set();
+    for(const e of base.edges){
+      if(e.kind==='reply'&&!by.get(e.to)?.n.parentIds?.includes(e.from))continue;
+      parents.add(e.to);
+      if(!children.has(e.from))children.set(e.from,[]);
+      children.get(e.from).push(e.to);
+    }
+    const focus=by.get('alma:'+state.data?.currentThreadId);
+    const central=(focus&&!parents.has(focus.n.id)?focus:null)||all.find(v=>!parents.has(v.n.id)&&children.has(v.n.id))||all.find(v=>!parents.has(v.n.id))||all[0];
+    const pos=new Map(), rings=[],used=new Set([central.n.id]);
+    let frontier=[central.n.id], radius=0;
+    while(used.size<all.length){
+      const layer=[];
+      for(const id of frontier)for(const k of children.get(id)||[]){
+        if(by.has(k)&&!used.has(k)){layer.push(k);used.add(k)}
+      }
+      if(!layer.length)for(const k of by.keys())if(!used.has(k)){layer.push(k);used.add(k)}
+      frontier=layer;
+      layer.sort((a,b)=>(by.get(a).n.leadNo||0)-(by.get(b).n.leadNo||0)||a.localeCompare(b));
+      let at=0;
+      while(at<layer.length){
+        radius+=228;
+        const ids=layer.slice(at,at+Math.floor(2*Math.PI*radius/228));
+        at+=ids.length;rings.push({ids,radius});
+      }
+    }
+    const cx=Math.max(width/2,radius+122),cy=radius+84;
+    const put=(id,x,y,root=false)=>pos.set(id,{...by.get(id),x:x-88,y:y-48,w:176,h:96,root});
+    put(central.n.id,cx,cy,true);
+    for(const ring of rings)ring.ids.forEach((id,i)=>{
+      const a=2*Math.PI*i/ring.ids.length-Math.PI/2;
+      put(id,cx+ring.radius*Math.cos(a),cy+ring.radius*Math.sin(a));
+    });
+    return {...base,width:cx*2,height:cy*2,pos,rings,cx,cy};
+  }
+  function orbitPath(a,b,reply){
+    const x=a.x+a.w/2,y=a.y+a.h/2,dx=b.x+b.w/2-x,dy=b.y+b.h/2-y;
+    const k=1/Math.max(Math.abs(dx)/(a.w/2+4),Math.abs(dy)/(a.h/2+4));
+    const m=(reply?28:12)/Math.hypot(dx,dy);
+    return 'M'+(x+dx*k)+' '+(y+dy*k)+' Q'+(x+dx/2-dy*m)+' '+(y+dy/2+dx*m)+' '+(x+dx*(1-k))+' '+(y+dy*(1-k));
+  }
+  let filmMode=safeGet('hud-cinema-1','flat')==='depth',movie=null,filmScope='',savedFlat=null,followFrame=0
+  const cineId=id=>document.getElementById(id)
+  const cineClamp=x=>Math.min(1,Math.max(0,x))
+  const cineEase=t=>{t=cineClamp(t);return t*t*(3-2*t)}
+  const cinematic=()=>filmMode&&state.flowLayout!=='vertical'&&state.view==='flow'
+  const motionOK=()=>effectivePower()==='ac'&&!document.hidden&&!reducedMQ?.matches
+  const cineKey=()=>JSON.stringify([state.scope,state.flowLayout,messageFocus?.id])
+  function filmUI(){
+    const panel=cineId('pane-flow')
+    panel.classList.toggle('depth-view',cinematic())
+    for(const b of panel.querySelectorAll('[data-lens]'))b.setAttribute('aria-pressed',String((b.dataset.lens==='depth')===filmMode))
+  }
+  function mountCamera(){
+    const bar=document.querySelector('.canvas-toolbar')
+    const box=document.createElement('div')
+    box.className='cine-lens';box.setAttribute('role','group');box.setAttribute('aria-label','画布效果')
+    box.innerHTML='<button data-lens="flat" type="button">原版</button><button data-lens="depth" type="button" title="3D 运镜 · 从发起人展开">3D</button>'
+    bar.prepend(box)
+    document.querySelector('.studio-play').onclick=()=>{if(movie)holdCinema(!movie.paused)}
+    document.querySelector('.studio-scrub').oninput=e=>{if(movie)movie.seek(Number(e.target.value))}
+    box.onclick=e=>{
+      const b=e.target.closest('[data-lens]');if(!b)return
+      const next=b.dataset.lens==='depth'
+      if(next===filmMode){if(next&&!movie)startFlowReplay();return}
+      if(next)savedFlat={scope:cineKey(),tx:state.tx,ty:state.ty,scale:state.scale,manualCanvas:state.manualCanvas,_didFitCanvas:state._didFitCanvas,foldDone:state.foldDone}
+      pauseReplay();cancelAnimationFrame(followFrame);filmMode=next;filmScope=''
+      safeSet('hud-cinema-1',next?'depth':'flat');filmUI()
+      if(!next){
+        if(savedFlat?.scope===cineKey()){
+          const {scope,...position}=savedFlat;Object.assign(state,position)
+        }else{state.manualCanvas=false;state._didFitCanvas=false}
+        savedFlat=null;renderFlow();applyCanvasTransform(false)
+      }else renderFlow()
+    }
+    const cancelForInput=()=>{
+      if(!movie)return
+      finishCinema(false)
+      renderFlow()
+    }
+    const viewport=cineId('canvasViewport')
+    viewport.addEventListener('wheel',cancelForInput,{capture:true,passive:true})
+    viewport.addEventListener('pointerdown',cancelForInput,true)
+    viewport.addEventListener('keydown',cancelForInput,true)
+    bar.addEventListener('click',e=>{if(!e.target.closest('[data-lens]'))cancelForInput()},true)
+    cineId('flowSubbar').addEventListener('change',cancelForInput,true)
+    document.addEventListener('visibilitychange',()=>{if(movie&&document.hidden)holdCinema(true)})
+    reducedMQ?.addEventListener?.('change',()=>{if(movie&&reducedMQ.matches){finishCinema(true);renderFlow()}})
+    filmUI()
+  }
+  function decorateRoute(g,p) {
+    const bead=svgEl('circle',{r:4.3,fill:p.getAttribute('stroke')||'currentColor',class:'cine-point'})
+    const aura=svgEl('circle',{r:10,fill:p.getAttribute('stroke')||'currentColor',class:'cine-aura'})
+    g.append(aura,bead);return [aura,bead]
+  }
+  // Use the same dependency order to place and reveal nodes. The viewport is
+  // a camera, so a narrow host need not force the graph into two columns.
+  function filmOrder(g){
+    const order=causalOrder(g)
+    const joined=new Set(g.edges.flatMap(e=>[e.from,e.to]))
+    return [...order.filter(n=>joined.has(n.id)),...order.filter(n=>!joined.has(n.id))]
+  }
+  function compactAtlas(g,base,vp){
+    const list=filmOrder(g).filter(n=>base.pos.has(n.id))
+    if(!list.length||list.length!==base.pos.size)return base
+    const orbit=state.flowLayout==='orbit',pos=new Map(),rings=[]
+    const w=orbit?178:208,h=orbit?90:78,gap=24
+    const count=list.length
+    const cols=Math.max(1,Math.ceil(Math.sqrt(count*(h+gap)/(w+gap)*Math.max(.65,vp.clientWidth/Math.max(1,vp.clientHeight)))))
+    const rows=Math.ceil(count/cols)
+    const width=cols*(w+gap)+gap,height=rows*(h+gap)+gap
+    const cells=[]
+    let radius=0
+    if(orbit){
+      cells.push([0,0])
+      while(cells.length<count){
+        radius+=230
+        const size=Math.min(Math.floor(2*Math.PI*radius/238),count-cells.length)
+        rings.push({radius,ids:list.slice(cells.length,cells.length+size).map(n=>n.id)})
+        for(let i=0;i<size;i++){
+          const a=2*Math.PI*i/size-Math.PI/2+rings.length*.085
+          cells.push([radius*Math.cos(a),radius*Math.sin(a)])
+        }
+      }
+    }else{
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)cells.push([(i-(cols-1)/2)*(w+gap),(j-(rows-1)/2)*(h+gap)])
+      cells.sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1])||a[1]-b[1]||a[0]-b[0])
+    }
+    const cx=orbit?radius+w/2+24:width/2,cy=orbit?radius+h/2+24:height/2
+    list.forEach((n,i)=>{
+      const [x,y]=cells[i]
+      pos.set(n.id,{n,x:x+cx-w/2,y:y+cy-h/2,w,h,root:base.pos.get(n.id).root})
+    })
+    return {...base,pos,width:cx*2,height:cy*2,cx,cy,W:w,gap,cols,rings:orbit?rings:undefined}
+  }
+
+  function filmFit(a,w,h){
+    const scale=Math.max(.025,Math.min((w-24)/a.width,(h-20)/a.height,1.12))
+    return {scale,tx:(w-a.width*scale)/2,ty:(h-a.height*scale)/2}
+  }
+  function holdCinema(stop){
+    const m=movie;if(!m)return
+    m.paused=stop
+    const toggle=document.querySelector('.studio-play');if(toggle)toggle.textContent=stop?'继续':'暂停'
+    cancelAnimationFrame(m.raf)
+    if(!stop){m.last=performance.now();m.raf=requestAnimationFrame(m.run)}
+  }
+  function finishCinema(fit){
+    const m=movie;if(!m)return
+    cineId('pane-flow').classList.remove('cine-playing');movie=null;cancelAnimationFrame(m.raf)
+    for(const x of m.nodes){
+      x.el.style.removeProperty('visibility');x.el.style.removeProperty('opacity');x.el.style.removeProperty('transform');x.el.inert=false
+    }
+    for(const l of m.links){
+      l.g.style.removeProperty('visibility')
+      for(const k of ['stroke-dasharray','stroke-dashoffset','marker-end'])l.path.style.removeProperty(k)
+      l.lights.forEach(x=>x.remove())
+    }
+    for(const x of m.rings)x.style.removeProperty('opacity')
+    m.world.classList.remove('cine-running')
+    state.replaying=false;state.replayTimer=null;cineId('replayHud').hidden=true
+    const camera=fit?filmFit(m.atlas,m.vp.clientWidth,m.vp.clientHeight):m.camera
+    if(camera)Object.assign(state,camera,{_didFitCanvas:true,manualCanvas:!fit})
+    applyCanvasTransform(false)
+    const el=cineId('replayFlowBtn');if(el)el.textContent='回放'
+    const t=document.querySelector('.studio-play');if(t)t.textContent='暂停'
+  }
+  function playCinema(g){
+    if(movie||!cinematic()||!g.nodes.length)return
+    filmScope=cineKey()
+    // Keep independent history after the connected dispatch, never attach synthetic edges.
+    const seq=filmOrder(g)
+    if(seq.length!==g.nodes.length||!motionOK()){
+      if(!motionOK()&&seq.length===g.nodes.length){state.manualCanvas=false;state._didFitCanvas=false;return false}
+      const b=cineId('replayFlowBtn');if(b)b.textContent='等待上游记录'
+      return false
+    }
+    const vp=cineId('canvasViewport'),world=cineId('canvasWorld')
+    if(!cineId('inspector').hidden){cineId('inspector').hidden=true;state.selectedId=null}
+
+    if(!vp.clientWidth||!vp.clientHeight)return false
+    cancelAnimationFrame(followFrame)
+    const orbit=state.flowLayout==='orbit'
+    cancelAnimationFrame(followFrame)
+    state.foldDone=false;state.manualCanvas=false;state._didFitCanvas=true
+    state.replaying=true;state.replayStep=Math.max(seq.length,...seq.map(n=>n.order||0))
+    cineId('replayHud').hidden=false;cineId('pane-flow').classList.add('cine-playing')
+    const m=movie={world,vp,orbit,seq,scope:filmScope,paused:false,nodes:[],links:[],rings:[],raf:0,current:-1,elapsed:0,building:true}
+    renderFlowSubbar(g);renderNow(g);renderCanvasFlow(g)
+    m.building=false;m.atlas=atlas
+    const map=new Map([...world.querySelectorAll('.branch')].map(el=>[el.dataset.id,el]))
+    const item=new Map()
+    const spacing=Math.max(55,Math.min(295,9400/Math.max(1,seq.length-1)))
+    let when=0
+    const deps=new Map(seq.map(n=>[n.id,new Set(n.parentIds||[])]))
+    for(const e of atlas.edges)deps.get(e.to)?.add(e.from)
+    seq.forEach((n,i)=>{
+      const el=map.get(n.id),pos=atlas.pos.get(n.id);if(!el||!pos)return
+      for(const a of el.getAnimations())if(a.id==='reposition'||a.id==='incoming-card')a.cancel()
+      if(i)when+=i===1?960:i<5?Math.max(spacing,440):spacing
+      for(const id of deps.get(n.id)){const par=item.get(id);if(par)when=Math.max(when,par.time+482)}
+      const v={n,el,pos,time:when,index:i,x:pos.x+pos.w/2,y:pos.y+pos.h/2}
+      item.set(n.id,v);m.nodes.push(v)
+    })
+    for(const group of world.querySelectorAll('.route')){
+      const from=item.get(group.dataset.from),to=item.get(group.dataset.to)
+      if(!from||!to)continue
+      const path=group.querySelector('.thread-line'),len=path?.getTotalLength();if(!len)continue
+      const end=from.time<to.time?to.time:from.time+500
+      m.links.push({g:group,path,len,from,to,start:Math.max(from.time+100,end-390),end,lights:decorateRoute(group,path)})
+    }
+    m.rings=[...world.querySelectorAll('.hq-ring')]
+    m.total=Math.max(when,...m.links.map(l=>l.end))+1250
+    const slider=document.querySelector('.studio-scrub'),toggle=document.querySelector('.studio-play')
+    slider.max=String(seq.length);slider.value='1';toggle.textContent='暂停'
+    world.classList.add('cine-running');world.style.transition='none'
+    const first=m.nodes[0]
+    let width,height,rootScale,targets
+    function reframe(){
+    const fit=filmFit(atlas,vp.clientWidth,vp.clientHeight)
+    width=vp.clientWidth;height=vp.clientHeight
+    rootScale=Math.min(1.85,width*.62/first.pos.w,height*.50/first.pos.h)
+    const endX=atlas.width/2,endY=atlas.height/2
+    let x0=first.pos.x,x1=x0+first.pos.w,y0=first.pos.y,y1=y0+first.pos.h
+    for(const a of m.nodes){
+      const b=a.pos
+      x0=Math.min(b.x,x0);x1=Math.max(b.x+b.w,x1);y0=Math.min(b.y,y0);y1=Math.max(b.y+b.h,y1)
+      a.cam={x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(rootScale,(width-35)/(x1-x0),(height-42)/(y1-y0))}
+    }
+    targets=[...m.nodes,{time:when+720,cam:{x:endX,y:endY,z:fit.scale}}]
+    }
+    reframe()
+    m.reframe=()=>{if(vp.clientWidth&&vp.clientHeight){reframe();frame(m.elapsed)}}
+    function frame(t){
+      const u=cineClamp(t/(when+720)),arc=Math.sin(Math.PI*cineEase(u))**2
+      let x=first.x,y=first.y,z=rootScale,count=0,tk=0
+      for(let i=1;i<targets.length;i++){
+        const prev=targets[i-1].cam,next=targets[i].cam
+        const ease=cineEase((t-targets[i].time+Math.min(820,targets[i].time*.64))/1120)
+        x+=(next.x-prev.x)*ease;y+=(next.y-prev.y)*ease;z+=(next.z-prev.z)*ease
+      }
+      const scale=Math.max(.018,z*(1-.055*arc))
+      const tx=width/2-x*scale,ty=height/2-y*scale
+      m.camera={tx,ty,scale}
+      const tilt=arc*(orbit?19:9),side=arc*Math.cos(u*Math.PI)*(orbit?17:7)
+      world.style.transform='translate3d('+width/2+'px,'+height/2+'px,0) perspective('+Math.max(width*1.65,1150)+'px) rotateX('+tilt+'deg) rotateY('+side+'deg) rotateZ('+side*.32+'deg) scale('+scale+') translate3d('+(-x)+'px,'+(-y)+'px,0)'
+      for(const a of m.nodes){
+        const f=cineClamp((t-a.time)/205)
+        if(t>=a.time){count++;tk+=a.n.tokens?.total||0}
+        if(a.last===f)continue
+        a.last=f;a.el.inert=!f;a.el.style.visibility=f?'visible':'hidden'
+        a.el.style.opacity=String(cineEase(f))
+        a.el.style.transform='translateZ('+(8+22*(1-f))+'px) scale('+(1-.115*(1-f)**3)+')'
+      }
+      for(const l of m.links){
+        const f=cineClamp((t-l.start)/(l.end-l.start))
+        if(l.last===f)continue
+        l.last=f;l.g.style.visibility=f?'visible':'hidden'
+        l.path.style.markerEnd=f<1?'none':''
+        l.path.style.strokeDasharray=f<1?l.len+' '+l.len:''
+        l.path.style.strokeDashoffset=f<1?String((1-f)*l.len):''
+        const p=f>0&&f<1?l.path.getPointAtLength(l.len*f):null
+        for(const b of l.lights){b.style.display=p?'':'none';if(p)b.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+Math.min(2.5,1/scale)+')')}
+      }
+      m.rings.forEach((r,i)=>{
+        const first=item.get(m.atlas.rings[i]?.ids[0])
+        const value=cineEase((t-(first?.time||0)+620)/700)
+        if(r._alpha!==value){r.style.opacity=String(value);r._alpha=value}
+      })
+      if(count!==m.current){
+        m.current=count;state.replayStep=count;slider.value=String(count)
+        const n=seq[count-1]
+        cineId('replayStepText').textContent=count+'/'+seq.length+' · '+briefIdentity(n)+' · '+n.actionTitle
+        cineId('replayFill').style.width=100*count/seq.length+'%'
+        cineId('replayTokText').textContent=fmtCompact(tk)+' tok'
+        cineId('zoomReadout').textContent=Math.round(scale*100)+'%'
+      }
+    }
+    m.seek=i=>{holdCinema(true);const here=m.nodes[i-1]?.time||0,next=m.nodes[i]?.time??m.total;m.elapsed=here+Math.min(210,(next-here)*.86);frame(m.elapsed);const node=m.nodes[i-1];if(node){node.el.style.opacity='1';node.el.style.transform='translateZ(8px)'}}
+    m.run=now=>{
+      if(movie!==m||m.paused)return
+      if(document.hidden){holdCinema(true);return}
+      if(!motionOK()||m.scope!==cineKey()||!cinematic()){
+        finishCinema(true);renderFlow();return
+      }
+      if(vp.clientWidth!==width||vp.clientHeight!==height)m.reframe()
+      m.elapsed+=Math.min(50,Math.max(0,now-m.last));m.last=now
+      frame(m.elapsed)
+      if(m.elapsed>=m.total){finishCinema(true);renderFlow();return}
+      m.raf=requestAnimationFrame(m.run)
+    }
+    m.last=performance.now();frame(0);m.raf=requestAnimationFrame(m.run)
+    return true
+  }
+
   function renderFlow() {
+    filmUI()
+    if(movie){
+      if(!cinematic()||movie.scope!==cineKey()||!motionOK()&&!document.hidden)finishCinema(true)
+      else return
+    }
     const g=currentGraph();
+    if(!state.replaying&&cinematic()&&filmScope!==cineKey()&&g.nodes.length&&motionOK()){
+      if(playCinema(g))return
+    }
+
     if(state.canvasScope!==state.scope){
       state.canvasScope=state.scope;state.manualCanvas=false;state._didFitCanvas=false;
       state.cameraHistory=[];state.foldDone=false;state.tx=state.ty=0;state.scale=1;
@@ -1667,6 +1992,7 @@
   }
 
   function renderCanvasFlow(g){
+    if(movie&&!movie.building)return
     const world=document.getElementById('canvasWorld'), layer=document.getElementById('nodeLayer');
     const vp=document.getElementById('canvasViewport');
     if (!vp||!layer) return;
@@ -1674,6 +2000,8 @@
     const old=atlas;
     const prev=old?.pos.get(state.selectedId);
     atlas=mapBranches(g,width);
+    if(cinematic())atlas=compactAtlas(g,atlas,vp);
+    else if(state.flowLayout==='orbit')atlas=orbitMap(g,width,atlas);
     const next=atlas.pos.get(state.selectedId);
     // Keep the selected card's centre fixed across status-driven reordering.
     if (state.manualCanvas && prev && next && old.width===width && prev.n.id===next.n.id) {
@@ -1740,20 +2068,26 @@
       if(atlas.pos.has(state.selectedId))renderInspector(state.selectedId);
       else insp.hidden=true;
     }
-    if((!state._didFitCanvas || old?.width!==width && !state.manualCanvas) && g.nodes.length && vp.clientWidth){
+    if((cinematic()||state.flowLayout==='orbit')&&!movie&&!state.manualCanvas&&vp.clientWidth&&g.nodes.length){
+      Object.assign(state,filmFit(atlas,vp.clientWidth,vp.clientHeight),{_didFitCanvas:true})
+      applyCanvasTransform(false)
+    }else if(!movie&&(!state._didFitCanvas || old?.width!==width && !state.manualCanvas) && g.nodes.length && vp.clientWidth){
       resetReadable(false);
     }
   }
   function renderCanvasEdges(){
+    if(movie&&!movie.building)return
     const svg=document.getElementById('edgeLayer');if(!svg||!atlas)return;
     const {pos,edges,width,cols,W,gap}=atlas;
     const boxes=[...pos.values()],rails=[6,width-6];
     for(let col=1;col<cols;col++)rails.push(width/2+(col-cols/2)*(W+gap));
     svg.setAttribute('width',width);svg.setAttribute('height',atlas.height);
-    const html=edges.map((e,i)=>{
+    const circles=(atlas.rings||[]).map(r=>`<circle class="hq-ring" cx="${atlas.cx}" cy="${atlas.cy}" r="${r.radius}"/>`).join('');
+    const html=circles+edges.map((e,i)=>{
+
       const a=pos.get(e.from),b=pos.get(e.to),reply=e.kind==='reply';
       const c=mapTint((reply?a:b).n);
-      const d=routeBetween(a,b,i,boxes,rails);
+      const d=atlas.rings?orbitPath(a,b,reply):routeBetween(a,b,i,boxes,rails);
       const live=isRunningStatus((reply?a:b).n.status);
       const dim=!matchNode(a.n)||!matchNode(b.n)||(state.replaying&&Math.max(a.n.order,b.n.order)>state.replayStep);
       return `<g class="route${reply?' back':''}${live?' live':''}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" opacity="${dim?.14:live?.95:.66}">
@@ -1766,7 +2100,7 @@
 
   function applyCanvasTransform(anim = false) {
     const world = document.getElementById('canvasWorld');
-    if (!world) return;
+    if (!world||movie) return;
     world.style.transition = anim && effectivePower()==='ac' && state.powerAC ? 'transform 220ms ease-out' : 'none';
     world.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
     document.getElementById('undoView').disabled=!state.cameraHistory.length;
@@ -1866,6 +2200,7 @@
   }
   let replayEpoch = 0;
   function pauseReplay() {
+    if(movie)finishCinema(true)
     replayEpoch++;
     clearTimeout(state.replayTimer);
     state.replayTimer = null;
@@ -1875,6 +2210,7 @@
   function startFlowReplay() {
     if (state.view !== 'flow') return;
     if (state.replaying) { pauseReplay(); renderFlow(); return; }
+    if(cinematic()&&motionOK()&&playCinema(currentGraph()))return
     const epoch = ++replayEpoch;
     const active = () => state.view === 'flow' && epoch === replayEpoch && state.replaying;
     const g = currentGraph();
@@ -3541,6 +3877,7 @@
 
   // Canvas pan / zoom
   let lastZoomWheel=-Infinity;
+  mountCamera()
   const cv = document.getElementById('canvasViewport');
   cv?.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -3662,7 +3999,7 @@
   window.addEventListener('resize', () => {
     if(resizeFrame)return;
     resizeFrame=requestAnimationFrame(()=>{
-      resizeFrame=0;updateSegThumb();scheduleMeter();
+      resizeFrame=0;updateSegThumb();scheduleMeter();if(movie){movie.reframe?.();return}
       if(state.view!=='flow')return;
       const narrow=(document.getElementById('vflowStage')?.clientWidth||innerWidth)<=640;
       if(state.flowLayout==='vertical'&&narrow===lastNarrow)renderVerticalEdges();
