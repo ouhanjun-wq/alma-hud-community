@@ -1703,6 +1703,8 @@ body.folio.studio[data-olio] .avatar:has(img[src*="/chatgpt.png"]){--mark:var(--
 body.folio.studio[data-olio] .avatar:has(img[src*="/claude.png"]){--mark:var(--ax-bloom);--ink-a:#ffd1a8;--ink-b:#efa17a}
 body.folio.studio[data-olio] .avatar:has(img[src*="/gemini.png"]){--mark:var(--ax-spark);--ink-a:#e5e4ff;--ink-b:#8dbdf2}
 body.folio.studio[data-olio] .avatar:has(img[src*="/antigravity.png"]){--mark:var(--ax-lift);--ink-a:#facea9;--ink-b:#9fbef7}
+/* Anchor the absolute logo to its avatar, including wide conversation rows. */
+body.folio.studio[data-olio] .avatar:has(img:is([src*="/chatgpt.png"],[src*="/claude.png"],[src*="/gemini.png"],[src*="/antigravity.png"])){position:relative}
 body.folio.studio[data-olio] .avatar:has(img:is([src*="/chatgpt.png"],[src*="/claude.png"],[src*="/gemini.png"],[src*="/antigravity.png"]))::before{
  content:"";position:absolute;inset:14%;pointer-events:none;background:linear-gradient(145deg,var(--ink-a),var(--ink-b));
  mask:var(--mark) center/contain no-repeat;-webkit-mask:var(--mark) center/contain no-repeat;filter:drop-shadow(0 1px 1px #19140d26)

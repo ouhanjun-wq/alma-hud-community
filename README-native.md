@@ -1,6 +1,6 @@
-# 在 Mac 上安装 Alma × HUD Community 3.1.1
+# 在 Mac 上安装 Alma × HUD Community 3.1.3
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.1/Alma-HUD-Community-3.1.1-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.1/Alma-HUD-Community-3.1.1-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Alma-HUD-Community-3.1.3-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Alma-HUD-Community-3.1.3-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
 
 ## 第一次看思维流
 
@@ -20,11 +20,11 @@
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-3.1.1-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-3.1.3-macOS-arm64.dmg
 ```
 
 ```text
-ab474dc45219ac7c0ae4c1b1d3c02a374802090f612a9dd11dbdde743efc88eb
+ea3b0857725710da4a45ebe93f626153c1a57a541a003e35ee6f03ad2cd41901
 ```
 
 ## 换机与升级
@@ -65,7 +65,7 @@ ab474dc45219ac7c0ae4c1b1d3c02a374802090f612a9dd11dbdde743efc88eb
 
 ## 版本号
 
-社区发行版 **3.1.1** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达显示社区版 3.1.1，构建号 3101。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.1)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **3.1.3** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达显示社区版 3.1.3，构建号 3103。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.3)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---

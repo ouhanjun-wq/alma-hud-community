@@ -1161,7 +1161,7 @@
     messageFocus={id:m.id,event:m.event,session:sel.session,node:keys.get(m.event),graph:{
       scope:m.id,title:m.title,nodes,edges,vflowPlan:[],totalTokens:0,runningCount:0,
       stages:[{id:'s1',label:'群消息 · 相邻记录',time:'',shortLabel:'群消息',x:0,w:1050}]}}
-    if(state.data?.tasks?.some(t=>t.id===m.id)&&state.scope!==m.id){
+    if(validFlowTask(m.id)&&state.scope!==m.id){
       state.scopeChosen=true;state.selectedSession='';state.scopeRev=0;state.activeGraph=null;state.scope=m.id
       transport.send({type:'setScope',scope:m.id})
     }
@@ -1232,7 +1232,7 @@
   function renderFlowSubbar(g) {
     const sub = document.getElementById('flowSubbar');
     if (!sub) return;
-    const tasks = state.data?.tasks || [];
+    const tasks = flowChoices(g);
     const seenModels = new Map();
     for (const n of g.nodes) if (!seenModels.has(n.host)) seenModels.set(n.host, n);
     const counts = {
@@ -1386,7 +1386,7 @@
     for(const el of document.querySelectorAll('#nodeLayer .branch, #edgeLayer .thread-line')){
       el.__entrance?.cancel();el.__entrance=null
       el.removeAttribute('data-arriving')
-      if(el.matches('path'))el.style.removeProperty('marker-end')
+      if(el.matches('path')){el.parentNode.removeAttribute('data-tracing');el.style.removeProperty('marker-end')}
     }
   }
   function lightLivePath(path,anim,length){
@@ -1477,11 +1477,11 @@
       if(!enabled||!path||end<=now||path.__entrance?.playState==='running')continue
       const length=path.getTotalLength()
       if(!length)continue
-      path.style.markerEnd='none'
+      path.parentNode.dataset.tracing='1';path.style.markerEnd='none'
       const duration=Math.max(1,end-start)
       const anim=path.__entrance=path.animate([{strokeDasharray:length+' '+length,strokeDashoffset:length,opacity:0},{strokeDasharray:length+' '+length,strokeDashoffset:length*.99,opacity:1,offset:.035},{strokeDasharray:length+' '+length,strokeDashoffset:0,opacity:1}],{id:'dispatch-line',delay:start-now,duration,fill:'backwards',easing:'ease-out'})
       lightLivePath(path,anim,length)
-      anim.onfinish=anim.oncancel=()=>{if(path.__entrance===anim)path.style.removeProperty('marker-end')}
+      anim.onfinish=anim.oncancel=()=>{if(path.__entrance===anim){path.parentNode?.removeAttribute('data-tracing');path.style.removeProperty('marker-end')}}
     }
     followGrowth();shownNodes=arrivals;shownLinks=routes
   }
@@ -1595,7 +1595,7 @@
       [/codex|gpt|astra/,'beam','#087967','#69dabe']]
     const row=rows.find(r=>r[0].test(name))
     if(!row)return {kind:'plain',color:mapTint(n)}
-    const tint=mapTint(n)
+    const tint=n.roleTag==='群消息'?row[isDark()?3:2]:mapTint(n)
     // Separate the blue family in the map while keeping chat avatars unchanged.
     const alt={star:['#087a97','#6ce6f2'],prism:rows[0].slice(2),halo:rows[4].slice(2),spark:rows[5].slice(2)}
     return {kind:row[1],color:alt[row[1]]?.[+!!isDark()]||tint||row[isDark()?3:2]}
@@ -1731,7 +1731,7 @@
       x.el.style.removeProperty('visibility');x.el.style.removeProperty('opacity');x.el.style.removeProperty('transform');x.el.inert=false
     }
     for(const l of m.links){
-      l.g.style.removeProperty('visibility');l.g.style.removeProperty('opacity')
+      l.g.removeAttribute('data-tracing');l.g.style.removeProperty('visibility');l.g.style.removeProperty('opacity')
       for(const k of ['stroke-dasharray','stroke-dashoffset','marker-end'])l.path.style.removeProperty(k)
       l.lights.forEach(x=>x.remove())
     }
@@ -1858,7 +1858,7 @@
         l.arrival=arrival
         l.last=f;l.g.style.visibility=f?'visible':'hidden'
         l.g.style.opacity=f>0&&f<1?'1':''
-        l.path.style.markerEnd=f<1?'none':''
+        l.g.toggleAttribute('data-tracing',f<1);l.path.style.markerEnd=f<1?'none':''
         l.path.style.strokeDasharray=f<1?l.len+' '+l.len:''
         l.path.style.strokeDashoffset=f<1?String((1-f)*l.len):''
         routeEffect(l.path,l.len,f,l.lights,scale,arrival)
@@ -2357,7 +2357,59 @@
       }else resetReadable(false);
     }
   }
+  // This layer belongs to the graph, independently of temporary replay lights.
+  const linkRhythm={
+    beam:[2.45,'9 2 3 86'],star:[2.9,'2 2 6 2 2 86'],
+    prism:[3.12,'4 3 4 89'],ribbon:[3.8,'17 83'],
+    echo:[3.32,'2 2 2 6 2 2 2 82'],halo:[4.1,'2 3 9 3 2 81'],
+    spark:[2.7,'1 3 2 3 4 87'],plain:[3.6,'7 93']
+  }
+  function restingLine(d,voice,color,i){
+    const [period,dash]=linkRhythm[voice]||linkRhythm.plain
+    const delay=-period*((i*37)%101)/101
+    return `<g class="link-after" pointer-events="none" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" style="--beat:${period}s;--phase:${delay}s">
+      <path class="link-wave" d="${d}" stroke="${color}" pathLength="100" stroke-dasharray="${dash}" stroke-width="5.2"/>
+      <path class="link-flare" d="${d}" stroke="#fffaf0" pathLength="100" stroke-dasharray="1.6 98.4" stroke-width="2.6"/>
+      <path class="link-end" d="${d}" stroke="${color}" pathLength="100" stroke-dasharray="0.01 96.99 3 100" stroke-width="6"/>
+    </g>`
+  }
+  function ensureLinkStyles(){
+    if(document.getElementById('hud-link-pulses'))return
+    const css=document.createElement('style');css.id='hud-link-pulses'
+    css.textContent=`
+    #edgeLayer .link-after{display:none}
+    @keyframes hudTravel{from{stroke-dashoffset:0;opacity:0}15%{opacity:1}88%{opacity:1}to{stroke-dashoffset:-100;opacity:0}}
+    @keyframes hudCore{from{stroke-dashoffset:0;opacity:.15}10%,92%{opacity:1}to{stroke-dashoffset:-100;opacity:.15}}
+    @keyframes hudLand{0%,100%{opacity:.93;stroke-width:7}18%{opacity:.24;stroke-width:4}58%{opacity:.12;stroke-width:3}90%{opacity:.52;stroke-width:5}}
+    @media(prefers-reduced-motion:no-preference){
+      body[data-view=flow][data-power=ac][data-focus=focus]:not(.studio-still) #canvasWorld:not(.static) #edgeLayer .route:not([data-tracing]):not([style*="visibility: hidden"])>.link-after{display:inline}
+      #edgeLayer .link-after path{animation:var(--beat) linear var(--phase) infinite hudCore}
+      #edgeLayer .link-after .link-wave{animation-name:hudTravel}
+      #edgeLayer .link-after .link-end{animation-name:hudLand}
+      #edgeLayer .route[data-voice=ribbon] .link-wave{stroke-width:4}
+      #edgeLayer .route[data-voice=halo] .link-end{stroke-dasharray:0.01 98.99 1 100}
+    }`
+    document.head.append(css)
+  }
+  const validFlowTask=id=>typeof id==='string'&&/^task:[0-9a-f]{18}$/.test(id)
+  let archiveChoices=[],loadingChoices=false,lastChoices=-Infinity
+  function flowChoices(g){
+    const recent=state.data?.tasks||[]
+    const merged=new Map(recent.map(t=>[t.id,t]))
+    for(const t of archiveChoices)if(!merged.has(t.id))merged.set(t.id,t)
+    if(validFlowTask(state.scope)&&!merged.has(state.scope))merged.set(state.scope,{id:state.scope,title:g.scope===state.scope?g.title:'当前聊天'})
+    if(state.token&&state.baseOrigin&&!loadingChoices&&performance.now()-lastChoices>30000){
+      loadingChoices=true;lastChoices=performance.now()
+      transport.api('/api/hudchat',{method:'POST',body:JSON.stringify({op:'load',key:'task:list'})}).then(data=>{
+        if(!Array.isArray(data?.tasks))return
+        archiveChoices=data.tasks.filter(t=>validFlowTask(t.id)).map(t=>({id:t.id,title:String(t.title||t.id)}))
+        if(state.view==='flow')renderFlowSubbar(currentGraph())
+      }).catch(()=>{lastChoices=performance.now()-24000}).finally(()=>{loadingChoices=false})
+    }
+    return [...merged.values()]
+  }
   function renderCanvasEdges(){
+    ensureLinkStyles()
     if(movie&&!movie.building)return
     const svg=document.getElementById('edgeLayer');if(!svg||!atlas)return;
     const {pos,edges,width,cols,W,gap}=atlas;
@@ -2374,7 +2426,7 @@
       return `<g data-voice="${voice}" class="route${reply?' back':''}${live?' live':''}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" opacity="${dim?.14:live?.95:.66}">
         <title>${esc(identity(a.n).label+' → '+identity(b.n).label+(reply?' · 回传':e.kind==='parent'?' · 分派':' · 交接'))}</title>
         <defs><marker id="tip${i}" markerWidth="10" markerHeight="10" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 L2,4Z" fill="${c}"/></marker></defs>
-        <path class="thread-line" d="${d}" stroke="${c}" marker-end="url(#tip${i})"/></g>`;
+        <path class="thread-line" d="${d}" stroke="${c}" marker-end="url(#tip${i})"/>${restingLine(d,voice,c,i)}</g>`;
     }).join('');
     if(svg.__last!==html){svg.innerHTML=html;svg.__last=html;studio?.paint()}
     if(!movie)revealRoutes()
@@ -4255,12 +4307,13 @@
       state.scopeChosen = true;
       state.selectedSession=msg.isTask ? '' : msg.id;
       const matches=state.data?.tasks?.filter(t=>msg.isTask?t.id===msg.id:t.sources?.includes(msg.id));
-      const id=matches?.length===1 ? matches[0].id : 'live';
+      const id=msg.isTask&&validFlowTask(msg.id)?msg.id:matches?.length===1 ? matches[0].id : 'live';
       if(id!==state.scope) {state.scopeRev=0;state.scope=id;state.activeGraph=null;state._didFitCanvas=false;transport.send({type:'setScope',scope:id});}
       mountGoals();
     }else if (msg.type === 'hudchat-open-flow') {
       pushPosition();
-      if (typeof msg.id === 'string' && state.data?.tasks?.some(t=>t.id===msg.id)) {
+      if (validFlowTask(msg.id)) {
+        messageFocus=null;state.manualCanvas=false;state._didFitCanvas=false;
         state.scopeChosen = true;
         state.selectedSession = '';
         state.scopeRev = 0;
