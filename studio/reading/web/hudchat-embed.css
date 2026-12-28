@@ -1117,3 +1117,15 @@ body.folio.studio.foldReady #round .main .frResults .card:has(.frOutput){backgro
 body.folio.studio.foldReady #round .main .frResults .frOutput{line-height:var(--fr-leading);font-size:var(--reading-size,16px);color:var(--text);margin:7px 0;user-select:text;-webkit-user-select:text}
 body.folio.studio.foldReady #round .main .frResults .card.text.result{font-size:var(--reading-size,16px);line-height:1.59;background:var(--fr-sage);color:var(--text);border:0;padding:12px 15px}
 body.folio.studio.foldReady #round .lens .frDetail>summary{justify-content:space-between!important;display:flex!important;width:100%}
+
+/* Keep user and code text intact. Apply optical spacing only to prose. */
+body.folio.studio :is(.frOriginal,.group-pop,#body article.msg[data-folio] .bubble) .prose :is(h1,h2,h3,h4){
+  text-wrap:balance;
+  line-break:strict;
+}
+body.folio.studio :is(.frOriginal,.group-pop,#body article.msg[data-folio] .bubble) .prose:not(.cut) :is(p,li,blockquote){
+  text-wrap:pretty;
+  line-break:strict;
+  text-autospace:ideograph-alpha ideograph-numeric;
+}
+body.folio.studio .prose :is(pre,code,kbd,samp){text-autospace:no-autospace}

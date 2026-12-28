@@ -1953,3 +1953,24 @@ body.folio .floating-popover,body.folio .dispatch-modal,body.folio #liveMonitor{
  body.folio.foldReady .topbar .topbar-left{flex:0 0 auto}
  body.folio.foldReady .folioExtra.foldTools button,body.folio .frActions button{min-height:40px}
 }
+
+.meter-orbit{width:20px;height:20px;vertical-align:middle;flex:none;color:var(--accent);pointer-events:none}
+#topRatePill .meter-orbit{margin:-3px 4px -2px 0}
+#liveMonitor .meter-head{flex-wrap:wrap;row-gap:4px}
+#liveMonitor .meter-head [data-meter=state]{white-space:nowrap}
+@media(max-width:370px){#liveMonitor .meter-head{column-gap:5px}}
+
+/* The round control stays put. Leave navigation outside the reveal mask. */
+body.folio.foldReady.folioOpen .topbar-right{margin-inline-start:var(--fr-space,0px)}
+body.folio.foldReady.folioOpen .topbar #mainSeg{overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+body.folio.foldReady.folioOpen .topbar #mainSeg .seg-btn{flex:none}
+@media(max-width:510px){
+ body.folio.foldReady.folioOpen .topbar-left{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.folio.foldReady.st2[data-power=ac] .topbar-right{transition:margin-inline-start 190ms ease-in}
+ body.folio.foldReady.st2.folioOpen[data-power=ac] .topbar-right{transition:margin-inline-start 315ms cubic-bezier(.18,.78,.22,1)}
+}
+@media(max-width:360px){
+ body.folio.foldReady.folioOpen .topbar #mainSeg .seg-btn{padding-inline:2px!important}
+}

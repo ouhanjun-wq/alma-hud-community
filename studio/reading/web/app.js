@@ -544,6 +544,94 @@
       staleTimer=setTimeout(()=>scheduleMeter(),value.basis==='工作台实测'?6700:2600);
     scheduleMeter();
   }
+  // One indicator follows the meter into its detail view. Only telemetry
+  // changes its shape. A stopped stream does not imply success or failure.
+  function createMeterOrbit() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    canvas.className = 'meter-orbit';
+    canvas.setAttribute('aria-hidden','true');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return () => {};
+    const count = 240, tau = Math.PI * 2;
+    // Resample by travelled distance so the leading dot doesn't stall at a tip.
+    function trace(lobes, depth) {
+      const samples = [], distance = [0], result = [];
+      for (let i=0; i<=960; i++) {
+        const t = tau*i/960, r = 25-depth*(1-Math.cos(lobes*t));
+        const x = 32+r*Math.sin(t), y = 32-r*Math.cos(t);
+        if (i) distance.push(distance[i-1]+Math.hypot(x-samples[i-1][0], y-samples[i-1][1]));
+        samples.push([x,y]);
+      }
+      const length = distance[960];
+      for (let i=0,j=1; i<count; i++) {
+        const d = length*i/count;
+        while (distance[j]<d) j++;
+        const f = (d-distance[j-1])/(distance[j]-distance[j-1]);
+        for (let k=0;k<2;k++) result.push(samples[j-1][k]*(1-f)+samples[j][k]*f);
+      }
+      return {points:result,length};
+    }
+    const shapes = {waiting:trace(3,6),streaming:trace(5,8),settling:trace(1,0)};
+    const speed = {waiting:44,streaming:96,settling:26};
+    let phase=0, start=0, last=0, frame=0, visible=false, mode='', ink='';
+    let current, from;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const allowed = () => !document.hidden && document.body.dataset.power==='ac' &&
+      document.body.classList.contains('st2') && !reduced.matches;
+    function draw(now) {
+      frame=0;
+      if (!mode || !visible || document.hidden || !canvas.isConnected) return;
+      const animate=allowed(), target=shapes[mode];
+      if (animate && last && now-last<32) {frame=requestAnimationFrame(draw); return}
+      const t = animate && from ? Math.min(1,Math.max(0,(now-start)/520)) : 1;
+      current = t===1 ? target.points : target.points.map((v,i)=>v+(from[i]-v)*(1-t)**3);
+      if (t===1) from=null;
+      if (animate && last) phase=(phase+Math.min(64,now-last)*speed[mode]/1000/target.length)%1;
+      last=animate?now:0;
+      ctx.clearRect(0,0,64,64);
+      ctx.strokeStyle=ctx.fillStyle=ink;
+      ctx.lineJoin=ctx.lineCap='round';
+      const head=Math.floor(phase*count);
+      function segment(n) {
+        ctx.beginPath();
+        for(let i=n;i>=0;i--){
+          const k=((head-i+count)%count)*2;
+          ctx.lineTo(current[k],current[k+1]);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha=animate ? .36 : .86;ctx.lineWidth=3.6;segment(count);
+      ctx.globalAlpha=1;ctx.lineWidth=5;segment(35);
+      ctx.beginPath();ctx.arc(current[head*2],current[head*2+1],4,0,tau);ctx.fill();
+      if (animate) frame=requestAnimationFrame(draw);
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);frame=last=0;
+      if (!mode || !visible || document.hidden) return;
+      ink=getComputedStyle(canvas).color;
+      draw(performance.now());
+    }
+    new IntersectionObserver(entries=>{
+      visible=entries[entries.length-1].isIntersecting;
+      refresh();
+    }).observe(canvas);
+    new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class','data-power','data-theme','data-palette']});
+    document.addEventListener('visibilitychange',refresh);
+    reduced.addEventListener('change',refresh);
+    return (host,next)=>{
+      if (!next) {
+        if (mode) {mode='';canvas.remove();current=from=null;phase=0;refresh()}
+        return;
+      }
+      const moved=canvas.parentNode!==host;
+      if (moved) host.prepend(canvas);
+      if (next===mode && !moved) return;
+      if (next!==mode) {from=current;start=performance.now();mode=next;canvas.dataset.phase=mode}
+      refresh();
+    };
+  }
+  const meterOrbit=createMeterOrbit();
   function paintMeter(){
     const pill=document.getElementById('topRatePill');
     if(!pill)return;
@@ -564,9 +652,20 @@
     const compact=m?caption+' '+amount+' tok · '+summarySpeed:'会话 · 暂无信号';
     const full=compact+' · '+cost;
     const visible=m && (m.included || m.cost!=null) ?full:compact;
-    if(pill.textContent!==visible)pill.textContent=visible;
-    if(pill.scrollWidth>pill.clientWidth+1)pill.textContent=compact;
-    if(pill.scrollWidth>pill.clientWidth+1&&m)pill.textContent=(m.estimated||m.partial?'≈':'')+fmtCompact(total)+' tok · '+summarySpeed;
+    const monitor=document.getElementById('liveMonitor');
+    const detail=monitor&&!monitor.hidden;
+    const phase=moving?'streaming':m?.state==='waiting'?'waiting':m?.state==='settling'?'settling':'';
+    meterOrbit(detail?monitor.querySelector('.meter-head'):pill,phase);
+    let label=pill.querySelector('.meter-label');
+    if(!label){
+      label=document.createElement('span');label.className='meter-label';
+      for(const node of [...pill.childNodes])if(node.nodeType===3)node.remove();
+      pill.append(label);
+    }
+    pill.setAttribute('aria-label',stateText+' · '+full+'，查看工作台用量');
+    if(label.textContent!==visible)label.textContent=visible;
+    if(pill.scrollWidth>pill.clientWidth+1)label.textContent=compact;
+    if(pill.scrollWidth>pill.clientWidth+1&&m)label.textContent=(m.estimated||m.partial?'≈':'')+fmtCompact(total)+' tok · '+summarySpeed;
     pill.title=full+'。点击查看工作台用量';
     const note=!m?'请选择普通聊天。隐身与隔离聊天不显示。':m.fromGraph?'尚无聊天回执，当前为工作台快照。':
       '累计按当前聊天已回报用量和本轮增量显示。≈ 为暂估，结算后以回执为准。'+
@@ -4174,7 +4273,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 2.1.2 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 2.1.4 · 纸墨统一风格</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -4969,7 +5068,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'2.1.2':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'2.1.4':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 
@@ -4987,7 +5086,7 @@ function hudDial(button,select,enabled){
  const head=q(group?'main>header':'.topbar'),host=group?head:q('.topbar-right')
  if(!host||q('.foldKey')||body.classList.contains('mini'))return
  body.classList.add('foldReady','folio')
- body.dataset.folio='2026.12.28-r2'
+ body.dataset.folio='2026.12.28-r3'
  const make=(p,t,c,s='')=>{const a=doc.createElement(t);a.className=c;a.textContent=s;p.append(a);return a}
  const canMove=()=>!doc.hidden&&body.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?read('studio-v2-live')!=='off':body.classList.contains('st2'))
  function read(k){try{return localStorage.getItem(k)}catch{}}
@@ -5041,17 +5140,22 @@ function hudDial(button,select,enabled){
   const right=Math.max(4,innerWidth-k.left+4)
   rail.style.right=right+'px';rail.style.top=Math.max(2,k.top+(k.height-36)/2)+'px'
   rail.style.maxWidth=Math.max(56,innerWidth-right-Math.max(4,head.getBoundingClientRect().left+4))+'px'
-  if(group)head.style.setProperty('--fr-space',(rail.offsetWidth+4)+'px')
+  head.style.setProperty('--fr-space',(rail.offsetWidth+4)+'px')
   extra.style.right=Math.max(6,innerWidth-k.right)+'px'
   extra.style.top=(k.bottom+7)+'px';extra.style.maxHeight=Math.max(100,innerHeight-k.bottom-15)+'px'
  }
  function move(open){
-  const old=animation&&getComputedStyle(rail),from=old?{opacity:old.opacity,transform:old.transform}:null
+  // Reveal the rail from the fixed round key without stretching its glyphs.
+  // Capture the current mask before reversing a gesture in flight.
+  const old=animation&&getComputedStyle(rail)
+  const from=old?{opacity:old.opacity,clipPath:old.clipPath}:null
   animation?.cancel();animation=null
   rail.hidden=false;rail.inert=!open;rail.style.pointerEvents=open?'':'none'
-  const rest={opacity:1,transform:'translateX(0) scale(1)'},fold={opacity:0,transform:'translateX(14px) scale(.34,.76)'}
   if(!canMove()||!rail.animate){rail.hidden=!open;return}
-  const a=animation=rail.animate(open?[from||fold,{opacity:1,transform:'translateX(-1px) scale(1.017,1.01)',offset:.74},rest]:[from||rest,fold],{duration:open?285:156,easing:open?'cubic-bezier(.2,.8,.22,1)':'cubic-bezier(.4,0,.8,.35)'})
+  const rest={opacity:1,clipPath:'inset(0 0 0 0 round 18px)'}
+  const fold={opacity:0,clipPath:'inset(3px 0 3px calc(100% - 30px) round 18px)'}
+  const a=animation=rail.animate(open?[from||fold,rest]:[from||rest,fold],
+    {duration:open?315:190,easing:open?'cubic-bezier(.18,.78,.22,1)':'cubic-bezier(.4,0,.75,.4)'})
   a.onfinish=()=>{if(animation===a){rail.hidden=!open;animation=null}}
  }
  function dismiss(){hideTip();extra.hidden=true;focusKey?.setAttribute('aria-expanded','false')}
@@ -5102,7 +5206,7 @@ function hudDial(button,select,enabled){
  function build(){
    dismiss();rail.replaceChildren();extra.replaceChildren()
    const avail=key.getBoundingClientRect().left-head.getBoundingClientRect().left
-   const count=Math.max(0,Math.floor((avail-(group?158:101))/33))
+   const count=Math.max(0,Math.floor((avail-(group?158:284))/33))
    const list=getActions(),shown=list.filter(a=>a.primary).sort((a,b)=>a.primary-b.primary).slice(0,count)
    function tool(parent,name,sign,fn){
     const b=make(parent,'button','folioTool');b.innerHTML=icon(sign);hint(b,name)
@@ -5117,7 +5221,7 @@ function hudDial(button,select,enabled){
    }
    focusKey=tool(rail,'更多工具','more',()=>{
      hideTip();extra.hidden=!extra.hidden;focusKey.setAttribute('aria-expanded',String(!extra.hidden))
-     if(!extra.hidden&&canMove())extra.animate([{opacity:0,transform:'translateY(-7px) scale(.92)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'})
+     if(!extra.hidden&&canMove())extra.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'})
    })
    focusKey.setAttribute('aria-expanded','false')
    const pin=tool(rail,pinned?'取消固定':'固定工具栏','pin',()=>{

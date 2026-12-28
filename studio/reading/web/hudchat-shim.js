@@ -2458,7 +2458,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const head=q(group?'main>header':'.topbar'),host=group?head:q('.topbar-right')
  if(!host||q('.foldKey')||body.classList.contains('mini'))return
  body.classList.add('foldReady','folio')
- body.dataset.folio='2026.12.28-r2'
+ body.dataset.folio='2026.12.28-r3'
  const make=(p,t,c,s='')=>{const a=doc.createElement(t);a.className=c;a.textContent=s;p.append(a);return a}
  const canMove=()=>!doc.hidden&&body.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?read('studio-v2-live')!=='off':body.classList.contains('st2'))
  function read(k){try{return localStorage.getItem(k)}catch{}}
@@ -2517,12 +2517,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   extra.style.top=(k.bottom+7)+'px';extra.style.maxHeight=Math.max(100,innerHeight-k.bottom-15)+'px'
  }
  function move(open){
-  const old=animation&&getComputedStyle(rail),from=old?{opacity:old.opacity,transform:old.transform}:null
+  // Reveal the rail from the fixed round key without stretching its glyphs.
+  // Capture the current mask before reversing a gesture in flight.
+  const old=animation&&getComputedStyle(rail)
+  const from=old?{opacity:old.opacity,clipPath:old.clipPath}:null
   animation?.cancel();animation=null
   rail.hidden=false;rail.inert=!open;rail.style.pointerEvents=open?'':'none'
-  const rest={opacity:1,transform:'translateX(0) scale(1)'},fold={opacity:0,transform:'translateX(14px) scale(.34,.76)'}
   if(!canMove()||!rail.animate){rail.hidden=!open;return}
-  const a=animation=rail.animate(open?[from||fold,{opacity:1,transform:'translateX(-1px) scale(1.017,1.01)',offset:.74},rest]:[from||rest,fold],{duration:open?285:156,easing:open?'cubic-bezier(.2,.8,.22,1)':'cubic-bezier(.4,0,.8,.35)'})
+  const rest={opacity:1,clipPath:'inset(0 0 0 0 round 18px)'}
+  const fold={opacity:0,clipPath:'inset(3px 0 3px calc(100% - 30px) round 18px)'}
+  const a=animation=rail.animate(open?[from||fold,rest]:[from||rest,fold],
+    {duration:open?315:190,easing:open?'cubic-bezier(.18,.78,.22,1)':'cubic-bezier(.4,0,.75,.4)'})
   a.onfinish=()=>{if(animation===a){rail.hidden=!open;animation=null}}
  }
  function dismiss(){hideTip();extra.hidden=true;focusKey?.setAttribute('aria-expanded','false')}
@@ -2588,7 +2593,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    }
    focusKey=tool(rail,'更多工具','more',()=>{
      hideTip();extra.hidden=!extra.hidden;focusKey.setAttribute('aria-expanded',String(!extra.hidden))
-     if(!extra.hidden&&canMove())extra.animate([{opacity:0,transform:'translateY(-7px) scale(.92)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'})
+     if(!extra.hidden&&canMove())extra.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'})
    })
    focusKey.setAttribute('aria-expanded','false')
    const pin=tool(rail,pinned?'取消固定':'固定工具栏','pin',()=>{
