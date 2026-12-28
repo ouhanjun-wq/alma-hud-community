@@ -32,6 +32,7 @@ jobs:
           if(Test-Path check/server.log){Get-Content check/server.log -Tail 30 | % {$_.Substring(0,[Math]::Min(300,$_.Length))}}
           if($p.ExitCode -ne 0){throw 'self-test'}
           @'
+          import sys;sys.stdout.reconfigure(encoding="utf-8",errors="replace")
           import os,sys,subprocess,time,json,pathlib,socket,urllib.request
           P=pathlib.Path
           a=P.cwd(); r=a/'alma-server'
@@ -64,6 +65,24 @@ jobs:
             log.flush()
             for l in (a/'service.log').read_text(errors='replace').splitlines():
              if any(k in l.lower() for k in ['hud-suite','error','bundled skill','failed']) and 'token' not in l.lower():print(l[:190])
+          time.sleep(2)
+          fn.unlink(missing_ok=True)
+          gui=subprocess.Popen([a/'Alma.exe'])
+          try:
+           for i in range(50):
+            if gui.poll()!=None:break
+            if fn.exists():
+             try:
+              data=json.loads(fn.read_text())
+              if json.loads(get('http://127.0.0.1:'+str(data['port'])+'/api/health'))['ok']:break
+             except Exception:pass
+            time.sleep(.6)
+           time.sleep(5)
+           print('Native PID live:',gui.poll()==None,'runtime',fn.exists())
+           subprocess.run(['powershell','-NoProfile','-Command',f'Get-Process -Id {gui.pid} | Select MainWindowHandle,Responding,MainWindowTitle'])
+           assert gui.poll()==None and fn.exists()
+          finally:
+           if gui.poll()==None:gui.terminate()
 
           '@ | Set-Content -Encoding utf8 smoke.py
           python smoke.py
