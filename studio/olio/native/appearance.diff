@@ -69,6 +69,59 @@
 +	a.olioLoad()
  	a.herdrHearStartFailures()
  	return a
+--- a/internal/app/artifacts_dock.go
++++ b/internal/app/artifacts_dock.go
+@@ -36,7 +36,7 @@
+ 	{artTabPreview, "artifactsUi.tabBrowser", "Browser", artIGlobe},
+ 	{artTabOutputs, "outputs.files", "Outputs", outIPanel},
+-	{artTabAgents, "outputs.subagents", "Subagents", hdciUsers}, // dock_agents.go
+-	{artTabBoard, "board.title", "Boards", bdIKanban},           // bd_dock.go
+-	{artTabLegion, "legion.tab", "Legion", lgIFlag},             // lg_battle.go
++	{artTabAgents, "outputs.subagents", "Subagents", hdciUsers},            // dock_agents.go
++	{artTabBoard, "board.title", "Boards", bdIKanban},                      // bd_dock.go
++	{artTabLegion, "legion.tab", "Legion", lgIFlag},                        // lg_battle.go
+ 	{artTabSideChat, "chat.sideChat.label", "Side chat", piMessagesSquare}, // ux34_side_chat.go
+ 	{artTabMentions, "mentions.tab", "Mentions", artIAtSign},
+@@ -199,5 +199,5 @@
+ 	a.artHealBinding()
+ 	a.artPoll()
+-	a.artHdFrame()     // hd_art.go
++	a.artHdFrame() // hd_art.go
+ 	wasAgents := s.agentsVisible
+ 	a.artAgentsFrame() // dock_agents.go
+@@ -205,9 +205,9 @@
+ 		c.Invalidate()
+ 	}
+-	a.artBoardFrame()  // bd_dock.go
+-	a.lgDockFrame()    // lg_battle.go
+-	a.ux34DockFrame()  // ux34_side_chat.go
+-	a.artHdReap()      // hd_art.go
+-	a.c1ArtFrame(c)    // c1_art_session.go
++	a.artBoardFrame() // bd_dock.go
++	a.lgDockFrame()   // lg_battle.go
++	a.ux34DockFrame() // ux34_side_chat.go
++	a.artHdReap()     // hd_art.go
++	a.c1ArtFrame(c)   // c1_art_session.go
+ 	now := c.Now()
+ 	if s.contentFlip {
+@@ -228,5 +228,5 @@
+ 	}
+ 	a.plpDockFrame(c, s) // plp_panel.go
+-	snap := s.hdSnap // another chat's dock (hd_dock_keep.go)
++	snap := s.hdSnap     // another chat's dock (hd_dock_keep.go)
+ 	if snap {
+ 		s.hdSnap = false
+@@ -741,5 +741,9 @@
+ 		isz = 13
+ 	}
+-	ui.Icon(c, t.icon).Size(isz, isz).TextColor(fg)
++	if id, ok := plpTabPanel(t.id); ok && a.plpPanel(id) != nil && a.plpPanel(id).PluginID == "hud-suite" {
++		quadMark(c, 15, time.Time{}, qIdle)
++	} else {
++		ui.Icon(c, t.icon).Size(isz, isz).TextColor(fg)
++	}
+ 	if !compact {
+ 		ui.Text(c, t.title()).FontSize(textXs).LineHeight(lhXs).FontWeight(500).TextColor(fg).NoWrap()
 --- a/internal/app/chatview_title.go
 +++ b/internal/app/chatview_title.go
 @@ -66,4 +66,10 @@
@@ -123,7 +176,26 @@
  		s.shownPane = ""
 --- a/internal/app/hud_page.go
 +++ b/internal/app/hud_page.go
-@@ -74,4 +74,8 @@
+@@ -17,7 +17,10 @@
+ 	// its selection. The button is still reachable by keyboard.
+ 	b := ui.ButtonBase(c.Key("hud-nav-btn")).KeepFocus().
+-		FillWidth().Height(28).Margin(2, 8, 2, 8).Padding(0, 8, 0, 8).
++		FillWidth().Height(34).Margin(2, 8, 2, 8).Padding(0, 8, 0, 8).
+ 		Radius(8).Gap(6).AlignItems(ui.Center).
+ 		Label("HUD 工作台")
++	if p == olioPalette {
++		b.Background(ui.Hex("#fff3dd").Alpha(.056)).Border(.7, p.Border).Radius(11)
++	}
+ 	if active {
+ 		b.Background(p.Accent)
+@@ -30,5 +33,5 @@
+ 	}
+ 	b.Children(func() {
+-		quadMark(c, 15, a.quad.sideAt, qIdle).PassThrough()
++		quadMark(c, 23, a.quad.sideAt, qIdle).PassThrough()
+ 		ui.Text(c, "HUD 工作台").FontSize(textSm).LineHeight(lhSm).TextColor(fg)
+ 		ui.Spacer(c)
+@@ -74,4 +77,8 @@
  func (a *App) hudPage(c *ui.Context, p *theme.Palette) {
  	st := a.hudState()
 +	if p == olioPalette {
@@ -132,7 +204,7 @@
 +	}
  	ui.Column(c.Key("hud-page")).Grow(1).FillWidth().MinHeight(0).Background(p.Background).Children(func() {
  		ui.Row(c.Key("hud-page-bar")).Height(40).FillWidth().Padding(0, 12, 0, 12).Gap(8).
-@@ -174,10 +178,14 @@
+@@ -174,10 +181,14 @@
  	if st.consoleURL != "" && a.win != nil && !st.consoleFailed {
  		if st.pageWeb == nil {
 -			v, err := a.win.NewWebView(mygo.WebViewOptions{Transparent: false})
@@ -238,6 +310,104 @@
 +		}
  	}
  	if classic {
+--- a/internal/app/plp_panel.go
++++ b/internal/app/plp_panel.go
+@@ -353,5 +353,10 @@
+ 		return
+ 	}
+-	pw.w.set("theme", plpThemeJS(a.plp.css)) // in place: the page keeps its state
++	skin := plpThemeJS(a.plp.css)
++	if pn.PluginID == "hud-suite" && pn.Title == "HUD 工作台" {
++		skin += fmt.Sprintf(`
++;window.__olioHost=[%t,%d,%.0f];window.dispatchEvent(new Event("olio-host"))`, p == olioPalette, a.olio.picture, a.olio.depth)
++	}
++	pw.w.set("theme", skin) // in place: the page keeps its state
+ 	ui.Column(c.Key("plp-" + id)).Grow(1).FillWidth().MinHeight(0).Children(func() {
+ 		pw.w.build(c, p.Background)
+--- a/internal/app/quad.go
++++ b/internal/app/quad.go
+@@ -7,5 +7,5 @@
+ 	"github.com/egoist/mygo/ui"
+ 	"github.com/yetone/alma/desktop-native/internal/theme"
+-	"math"
++
+ 	"runtime"
+ 	"strings"
+@@ -197,55 +197,5 @@
+ }
+ func quadMark(c *ui.Context, size float32, start time.Time, phase quadPhase) ui.Element {
+-	motion := !c.Preferences().ReduceMotion && !p3Battery() && d1Active(c)
+-	return ui.Box(c).Size(size, size).Shrink(0).Draw(func(pt *ui.Painter, r ui.Rect) {
+-		x, y := r.X+r.W*.5, r.Y+r.H*.5
+-		t := pt.Now().Sub(start).Seconds()
+-		s := r.W
+-		if phase >= 0 {
+-			s *= .59
+-			f := float64(phase) * .39
+-			if motion && phase != qApproval && phase != qQuestion {
+-				f += pt.Now().Sub(cvOrbEpoch).Seconds() * 3.8
+-				pt.After(time.Second / 30)
+-			}
+-			for i := 0; i < 12; i++ {
+-				a := float64(i)*math.Pi/6 + f
+-				color := quadColors[0]
+-				if phase == qApproval || phase == qQuestion || phase == qRetry {
+-					color = quadColors[1]
+-				} else if phase == qRun || phase == qTool || phase == qRead || phase == qWrite {
+-					color = quadColors[3]
+-				}
+-				pt.FillCircle(x+float32(math.Cos(a))*r.W*.45, y+float32(math.Sin(a))*r.W*.45, r.W*(.016+.036*float32(i)/11), color)
+-			}
+-		} else if motion && t >= 0 && t < .72 {
+-			pt.After(time.Second / 60)
+-			if t < .18 {
+-				a := float32(math.Sin(t / .18 * math.Pi))
+-				pt.Fill(ui.Rect{X: x - s*(.1+.35*a), Y: y - s*.033, W: s * (.2 + .7*a), H: s * .066}, quadColors[0], s*.033)
+-				pt.Fill(ui.Rect{X: x - s*.033, Y: y - s*.12, W: s * .066, H: s * .24}, quadColors[1], s*.033)
+-				return
+-			}
+-		}
+-		for i, col := range quadColors {
+-			dx, dy := float32(i%2)*2-1, float32(i/2)*2-1
+-			u := float32(1)
+-			angle := 0.0
+-			if motion && phase < 0 && t >= .18 && t < .72 {
+-				k := math.Max(0, math.Min(1, (t-.18-float64(i/2)*.055)/.46))
+-				u = float32(1 - math.Pow(1-k, 3)*math.Cos(6*k))
+-				angle = -(1 - float64(u)) * math.Pi / 2
+-			}
+-			side := s * .393 * (.22 + .78*u)
+-			d := s * .253 * u
+-			px := x + d*(dx*float32(math.Cos(angle))-dy*float32(math.Sin(angle)))
+-			py := y + d*(dy*float32(math.Cos(angle))+dx*float32(math.Sin(angle)))
+-			if i == 1 {
+-				pt.FillCircle(px, py, side/2, col)
+-			} else {
+-				pt.Fill(ui.Rect{X: px - side/2, Y: py - side/2, W: side, H: side}, col, side*.35)
+-			}
+-		}
+-	})
++	return glassQuartet(c, size, start, phase)
+ }
+ func (a *App) quadHero(c *ui.Context, p *theme.Palette) ui.Element {
+--- a/internal/app/qw_pl_statusbar.go
++++ b/internal/app/qw_pl_statusbar.go
+@@ -132,5 +132,14 @@
+ 		for _, it := range shown {
+ 			if it.Button {
+-				b := ghostIcon{w: 29.3, radius: radiusMd, icon: iconSize, fg: p.MutedForeground}.build(c.Key(it.ID), p, plpSVG(it.Icon), it.Tooltip)
++				var b ui.Element
++				if it.PluginID == "hud-suite" && strings.HasSuffix(it.ID, "toggle-hud") {
++					b = ui.ButtonBase(c.Key(it.ID)).Size(29.3, 29.3).Label(it.Tooltip).Tooltip(it.Tooltip).Justify(ui.Center).AlignItems(ui.Center).Radius(8).KeepFocus()
++					if b.Hovered() {
++						b.Background(rowHover(p))
++					}
++					b.Children(func() { quadMark(c, 18, time.Time{}, qIdle).PassThrough() })
++				} else {
++					b = ghostIcon{w: 29.3, radius: radiusMd, icon: iconSize, fg: p.MutedForeground}.build(c.Key(it.ID), p, plpSVG(it.Icon), it.Tooltip)
++				}
+ 				if tight {
+ 					b.Width(21)
 --- a/internal/app/qw_qc.go
 +++ b/internal/app/qw_qc.go
 @@ -319,6 +319,12 @@

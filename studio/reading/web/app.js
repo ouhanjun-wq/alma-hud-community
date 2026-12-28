@@ -4276,7 +4276,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.0.0 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.1.0 · 纸墨统一风格</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -5111,7 +5111,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.0.0':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.1.0':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 

@@ -1,6 +1,10 @@
-# 暮景 · Alma × HUD 3.0
+# 暮景 · Alma × HUD 3.1
 
-[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
+[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Alma-HUD-Community-3.1.0-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
+
+[![新图标](brand/main128.png)](brand/)
+
+**3.1** 沿用三枚圆角方块与一枚圆点。油画底和四块玻璃随图标尺寸调整，状态由外沿承担。工作台的四视图入口仍支持点按和横拖。
 
 ![Alma 原生阅读窗口](images/alma.png)
 
@@ -22,6 +26,6 @@
 
 [Olio.html](Olio.html) 是自包含交互示例。封面和动图来自该示例，产品截图由原生测试窗口和隔离 Web 界面渲染，均使用合成资料。界面展示不代表真实模型运行。
 
-[原生增量](native/) 基于 2.1.5 社区构建使用的 desktop-native 工程。appearance.diff 在该工程根目录应用，新增的 Go 文件与图片位于 internal/app/。这是界面改动记录，完整安装请使用 DMG。Web 端代码见 [reading/web](../reading/web/)。
+[原生增量](native/) 基于 2.1.5 社区构建使用的 desktop-native 工程。appearance.diff 在该工程根目录应用，新增的 Go 文件与图片位于 internal/app/。这是界面改动记录，完整安装请使用 DMG。3.1 原生增量的资源映射见 [图标说明](brand/)。Web 端代码见 [reading/web](../reading/web/)。
 
 背景选自纽约大都会艺术博物馆开放的公共领域馆藏。可查看 [Thomas Cole · The Oxbow](https://www.metmuseum.org/art/collection/search/10497)、[View on the Catskill](https://www.metmuseum.org/art/collection/search/10501)、[John Frederick Kensett · Lake George](https://www.metmuseum.org/art/collection/search/11311) 和 [Frederic Edwin Church · Heart of the Andes](https://www.metmuseum.org/art/collection/search/10481)。部分背景为适应窗口做了裁切、镜像和柔化。

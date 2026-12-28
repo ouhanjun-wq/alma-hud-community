@@ -1,26 +1,32 @@
-<p align="center"><img src="studio/images/212/preview.png" width="88" alt="Alma × HUD 四彩标志"></p>
+<p align="center"><img src="studio/images/212/preview.png" width="88" alt="Alma × HUD 油画玻璃四格标志"></p>
 
 <h1 align="center">Alma × HUD Community</h1>
 
-<p align="center"><strong>3.0 · 暮景</strong>　把画布留给正在做的事。</p>
+<p align="center"><strong>3.1 · 暮景</strong>　把画布留给正在做的事。</p>
 
 <p align="center">
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Olio.html">试用离线小样</a>　 ·
-  <a href="studio/olio/">浏览 3.0</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Showcase.html">下载图文介绍</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Alma-HUD-Community-3.1.0-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Olio.html">试用离线小样</a>　 ·
+  <a href="studio/olio/">浏览 3.1</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Showcase.html">下载图文介绍</a>　 ·
   <a href="README-native.md">安装与升级</a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.0.0">版本说明</a>
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.0">版本说明</a>
 </p>
 
 [![在星轨中筛选待核事项，切换布局，再回到决定发生的时刻](studio/olio/images/tour.gif)](studio/olio/)
 
-**Apple 芯片 Mac · macOS 15+ · 约 332 MiB**　镜像包含完整客户端、运行环境与工作台。临时签名，未获 Apple 公证。[核对 SHA-256](studio/reading/SHA256.txt)
+**Apple 芯片 Mac · macOS 15+ · 约 352 MiB**　镜像包含完整客户端、运行环境与工作台。临时签名，未获 Apple 公证。[核对 SHA-256](studio/reading/SHA256.txt)
+
+## 四格，换一层玻璃
+
+青绿、陶橙、赭黄和灰蓝仍在原位。应用入口、工作台按钮和 Dock 状态图标共用同一套玻璃材质。打开 HUD 会话的「四视图」，可以按模型和来源找会话，收拢网格卡组，翻看日历，或拉起群聊索引。
+
+[查看 3.1 图标与状态](studio/olio/brand/) · [四视图与阅读界面](studio/olio/)
 
 ## 从一段文字开始
 
 桌面上有一篇初稿和两条待核的意见。点「思维流」旁的圆钮，选择「待核」。切到全景画布，看看这两条意见影响了谁。再打开时间回溯，找到分歧出现的那一步。
 
-上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
+上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
 
 | 读一段长文 | 选一幅背景 |
 | --- | --- |
@@ -53,7 +59,7 @@
 
 右上角的圆钮向左展开工具栏，图标保持原比例。窄屏把放不下的操作收进「更多工具」。电池供电、关闭增强或系统减少动态时，状态仍有文字可读。
 
-[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [3.0.0 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
+[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [3.1.0 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
 
 ## 2.1.3 · 群聊可以像一页文章那样读
 
@@ -131,9 +137,9 @@
 | ![页面平滑切换](studio/images/flip.gif) | ![叠放日历和展开动作](studio/images/calendar-motion.gif) |
 | 从会话切去查思维流，再回到原文。 | 从星图、网格、日历、索引里找同一份记录。 |
 
-| 四彩标志 | Dock 动效 | 米纸书页 |
+| 油画玻璃四格标志 | Dock 动效 | 米纸书页 |
 | :---: | :---: | :--- |
-| <img src="studio/images/212/preview.png" width="100" alt="四彩应用图标"> | <img src="studio/images/212/dock.gif" width="100" alt="没有文字底条的状态动画"> | 界面默认 14 号字，长文用 Charter，代码用 Menlo。中文由 macOS 字体回退显示。可在工作台应用作者同款外观，也能恢复之前的设置。 |
+| <img src="studio/images/212/preview.png" width="100" alt="暮景四格图标"> | <img src="studio/images/212/dock.gif" width="100" alt="没有文字底条的状态动画"> | 界面默认 14 号字，长文用 Charter，代码用 Menlo。中文由 macOS 字体回退显示。可在工作台应用作者同款外观，也能恢复之前的设置。 |
 
 ## 从第一版到今天，工作台多做了什么？
 
@@ -147,7 +153,8 @@
 | 2.1.3 | 阅读长回复时少翻几屏。作者、原文、前后文和引用关系都能从正在读的位置进入。 |
 | 2.1.4 | 用量状态连续形变、圆钮展开、混排与断行优化。 |
 | 2.1.5 | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
-| **3.0.0** | 暮景油画、贯通窗口的玻璃背景、专注阅读、收纳式筛选与时间回溯、紧凑工具栏。 |
+| 3.0.0 | 暮景油画、贯通窗口的玻璃背景、专注阅读、收纳式筛选与时间回溯、紧凑工具栏。 |
+| **3.1.0** | 油画玻璃四格图标、Dock 状态、模型星图、卡组与群聊附件样式。 |
 
 ## 会谈功能速查
 

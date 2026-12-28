@@ -1,12 +1,12 @@
-# 3.0.0 · 工作台与阅读界面
+# 3.1.0 · 工作台与阅读界面
 
-[完整客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg) · [安装说明](../../README-native.md) · [3.0 图文介绍](../olio/) · [安装包摘要](SHA256.txt)
+[完整客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Alma-HUD-Community-3.1.0-macOS-arm64.dmg) · [安装说明](../../README-native.md) · [3.1 图文介绍](../olio/) · [安装包摘要](SHA256.txt)
 
 右上画框切换原主题与暮景。左侧四格打开导航，三条刻线打开筛选。会话阅读栏中的专注、对照和工具共用一组图标。需要更多空间时开启专注，随时可退出。状态动画遵循工作台增强动效、电源与减少动态设置。关系图中的连线保留方向。
 
 ## 实测范围
 
-- 3.0.0 镜像 347,773,956 字节。arm64，CFBundleVersion 3000。底层 Alma 0.4.3159，社区数据目录沿用 2.1 路径，插件内部清单仍为 2.1.2。
+- 3.1.0 镜像 368,801,490 字节。arm64，CFBundleVersion 3100。底层 Alma 0.4.3159，社区数据目录沿用 2.1 路径，插件内部清单仍为 2.1.2。
 - 在同一台 Mac 的隔离资料目录中完成原生启动自检、内置后端和 HUD 健康检查。镜像通过验证，挂载后复制应用，检查临时签名，并核对四份 Web 资源及会话桥接文件。
 - 用模拟数据检查 320、390、800、1280 宽度下的筛选、画布尺寸、键盘关闭、筛选保留、时间回溯、示例群聊与讨论入口。Mac WebKit 离屏检查覆盖工作台与独立阅读页的主题切换。未连真实模型，未测全新 Mac 的首次运行。未获 Apple 公证。
 - 本目录 web/ 是本次发布的社区界面。原生界面增量见 [olio/native](../olio/native/)，原始动效与四视图小样分别保留在 [motion.html](motion.html) 与 [views.html](views.html)。
