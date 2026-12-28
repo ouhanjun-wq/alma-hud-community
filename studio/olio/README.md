@@ -1,6 +1,6 @@
 # 暮景 · Alma × HUD 3.1
 
-[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Alma-HUD-Community-3.1.0-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.0/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
+[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.1/Alma-HUD-Community-3.1.1-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.1/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
 
 [![新图标](brand/main128.png)](brand/)
 
@@ -29,3 +29,13 @@
 [原生增量](native/) 基于 2.1.5 社区构建使用的 desktop-native 工程。appearance.diff 在该工程根目录应用，新增的 Go 文件与图片位于 internal/app/。这是界面改动记录，完整安装请使用 DMG。3.1 原生增量的资源映射见 [图标说明](brand/)。Web 端代码见 [reading/web](../reading/web/)。
 
 背景选自纽约大都会艺术博物馆开放的公共领域馆藏。可查看 [Thomas Cole · The Oxbow](https://www.metmuseum.org/art/collection/search/10497)、[View on the Catskill](https://www.metmuseum.org/art/collection/search/10501)、[John Frederick Kensett · Lake George](https://www.metmuseum.org/art/collection/search/11311) 和 [Frederic Edwin Church · Heart of the Andes](https://www.metmuseum.org/art/collection/search/10481)。部分背景为适应窗口做了裁切、镜像和柔化。
+
+### 看清每一次交接
+
+在「思维流」打开全景画布或星轨，选择 3D 并回放。全景镜头跟随当前交接横移，星轨绕分支转向，最后回到正视全图。拖动画布或缩放可以接管镜头。
+
+分派沿消息关系指向接收方，回传跟随回稿方。Codex 的双束收拢，Gemini Neon 的星芒旋转，Carbon 的棱线折返，Claude 的丝带起伏，DeepSeek 的双波回声和豆特的光环舒展，让不同参与者的连线在运动中也能区分。箭头抵达只表示回放走到了该节点，任务状态以消息记录为准。
+
+[六路慢放](../flight/score.mp4) · [全景与星轨实录](../flight/motion.mp4) · [离线回放](../flight/Alma-Orbit.html)
+
+演示使用模拟数据。日用增强动效需要接入电源并允许运动。原版视角和静态显示继续保留。

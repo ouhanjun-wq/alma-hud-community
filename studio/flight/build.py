@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 here=Path(__file__).resolve().parent
 web=here.parents[1]/'hud-suite/web'
-js=(web/'app.js').read_text()
+js=(web/'app.js').read_text().replace('navigator.getBattery','false')
 css=(web/'styles.css').read_text()
 tag="  transport.send({ type: 'ready' });"
 assert tag in js

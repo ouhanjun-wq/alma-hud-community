@@ -1706,11 +1706,15 @@
     let raf=0
     function follow(){
       const fraction=anim.effect.getComputedTiming().progress
-      if(!path.isConnected||path.__entrance!==anim||!cinematic()||!motionOK()||anim.playState==='finished'||anim.playState==='idle'){
+      if(!path.isConnected||path.__entrance!==anim||!motionOK()||anim.playState==='idle'){
         points.forEach(p=>p.remove());return
       }
-      const pos=path.getPointAtLength(length*(fraction||0))
-      for(const p of points){p.style.display=fraction>0?'':'none';p.setAttribute('transform','translate('+pos.x+' '+pos.y+')')}
+      if(anim.playState==='finished'){
+        const now=performance.now()
+        const u=Math.min(1,(now-(points.arrived??=now))/330)
+        if(u===1){points.forEach(p=>p.remove());return}
+        routeEffect(path,length,1,points,state.scale,u)
+      }else routeEffect(path,length,fraction||0,points,state.scale)
       raf=requestAnimationFrame(follow)
     }
     follow()
@@ -1788,7 +1792,7 @@
       path.style.markerEnd='none'
       const duration=Math.max(1,end-start)
       const anim=path.__entrance=path.animate([{strokeDasharray:length+' '+length,strokeDashoffset:length,opacity:0},{strokeDasharray:length+' '+length,strokeDashoffset:length*.99,opacity:1,offset:.035},{strokeDasharray:length+' '+length,strokeDashoffset:0,opacity:1}],{id:'dispatch-line',delay:start-now,duration,fill:'backwards',easing:'ease-out'})
-      if(cinematic())lightLivePath(path,anim,length)
+      lightLivePath(path,anim,length)
       anim.onfinish=anim.oncancel=()=>{if(path.__entrance===anim)path.style.removeProperty('marker-end')}
     }
     followGrowth();shownNodes=arrivals;shownLinks=routes
@@ -1890,10 +1894,95 @@
     reducedMQ?.addEventListener?.('change',()=>{if(movie&&reducedMQ.matches){finishCinema(true);renderFlow()}})
     filmUI()
   }
-  function decorateRoute(g,p) {
-    const bead=svgEl('circle',{r:4.3,fill:p.getAttribute('stroke')||'currentColor',class:'cine-point'})
-    const aura=svgEl('circle',{r:10,fill:p.getAttribute('stroke')||'currentColor',class:'cine-aura'})
-    g.append(aura,bead);return [aura,bead]
+  // Model signatures belong to the participant. The graph owns direction.
+  function routeVoice(n){
+    const name=[n.modelName,n.modelKey,n.host].join(' ').toLowerCase()
+    const rows=[
+      [/carbon/,'prism','#7751a7','#cdaaff'],
+      [/neon|gemini/,'star','#305dc8','#93b2ff'],
+      [/claude|sonnet|opus|fable/,'ribbon','#ab5140','#f39c80'],
+      [/deepseek|dsh/,'echo','#2259ce','#90b6ff'],
+      [/豆特|\bdot\b/,'halo','#a56c18','#ffd277'],
+      [/grok|cursor/,'spark','#a24a76','#ffa5ce'],
+      [/codex|gpt|astra/,'beam','#087967','#69dabe']]
+    const row=rows.find(r=>r[0].test(name))
+    if(!row)return {kind:'plain',color:mapTint(n)}
+    const tint=mapTint(n)
+    // Separate the blue family in the map while keeping chat avatars unchanged.
+    const alt={star:['#087a97','#6ce6f2'],prism:rows[0].slice(2),halo:rows[4].slice(2),spark:rows[5].slice(2)}
+    return {kind:row[1],color:alt[row[1]]?.[+!!isDark()]||tint||row[isDark()?3:2]}
+  }
+  function decorateRoute(g,p){
+    const color=p.getAttribute('stroke'),kind=g.dataset.voice
+    const head=svgEl('g',{'pointer-events':'none',display:'none','aria-hidden':'true'})
+    const trail=svgEl('g',{fill:'none',stroke:color,'stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'})
+    const shapes={beam:'M-9 0H-22M-26 0H-29',star:'M-12 -6Q-12 0 -6 0Q-12 0 -12 6Q-12 0 -18 0Q-12 0 -12 -6Z',prism:'M-10 -5L-5 0L-10 5M-16 -4L-12 0L-16 4',ribbon:'M-5 0Q-10 -7 -15 0T-25 0',echo:'M-10 -5Q-5 0 -10 5M-16 -7Q-9 0 -16 7',halo:'M-7 0a5 5 0 1 0 -10 0a5 5 0 1 0 10 0',spark:'M-7 -3H-15M-10 3H-21',plain:'M-7 0H-12'}
+    trail.append(svgEl('path',{d:shapes[kind]||shapes.plain}))
+    head.append(svgEl('circle',{r:9,fill:color,opacity:.15}),trail,svgEl('path',{d:'M1 0L-9 -5L-6 0L-9 5Z',fill:color}))
+    const group=()=>svgEl('g',{'pointer-events':'none','aria-hidden':'true',fill:'none',stroke:color,'stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',style:'display:none'})
+    const wake=group(),landing=group()
+    wake.append(svgEl('path'),svgEl('path',{opacity:.62}))
+    landing.append(svgEl('path'),svgEl('circle',{r:0}))
+    g.append(wake,head,landing);return [head,wake,landing]
+  }
+  function traceArrow(path,len,f,lights,zoom){
+    const h=lights[0],k=path.parentNode.dataset.voice
+    if(!(f>0&&f<1)){h.setAttribute('display','none');return}
+    h.removeAttribute('display')
+    const s=len*f,a=path.getPointAtLength(s),b=path.getPointAtLength(Math.max(0,s-1.5))
+    const angle=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI
+    const wave=Math.sin(f*Math.PI*2),pulse=Math.sin(f*Math.PI)
+    h.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+angle+') scale('+Math.min(3.6,1.32/zoom,s/10)+')')
+    const motion={beam:'scale('+(1+.42*pulse)+' 1)',star:'rotate('+(f*180)+' -12 0)',prism:'translate('+(-4*wave)+' 0)',ribbon:'scale(1 '+wave+')',echo:'scale('+(1+.27*wave)+' '+(1-.35*wave)+')',halo:'translate(-12 0) scale('+(.6+pulse)+') translate(12 0)',spark:'skewX('+(wave*46)+')'}
+    h.children[1].setAttribute('transform',motion[k]||'scale(1)')
+  }
+  // One local phase drives the tip, its wake and the landing. No global clock.
+  function routeEffect(path,len,f,lights,zoom,arrival=0){
+    const [head,wake,landing]=lights,k=path.parentNode.dataset.voice
+    const unit=Math.min(3.5,1/Math.max(.02,zoom)),pi=Math.PI
+    const moving=f>0&&f<1
+    wake.style.display=moving?'':'none'
+    landing.style.display=f===1&&arrival<1?'':'none'
+    traceArrow(path,len,f,lights,zoom)
+    if(moving){
+      const s=len*f,span=Math.min(s,unit*72),phase=2*pi*f
+      const pts=[]
+      for(let i=0;i<=20;i++)pts.push(path.getPointAtLength(s-span*i/20))
+      let left='',right=''
+      for(let i=0;i<=20;i++){
+        const q=i/20,p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(20,i+1)]
+        const dx=b.x-a.x,dy=b.y-a.y,h=Math.hypot(dx,dy)||1
+        const v=pi*q,w=unit*Math.sin(v)*(1-.4*q)
+        let off=0,split=0
+        switch(k){
+          case 'beam':split=4*(1-f)*w;break
+          case 'star':split=8*w*Math.sin(2*v+phase);break
+          case 'prism':split=9*w*(1-2*Math.abs((q*3+f)%1-.5));break
+          case 'ribbon':off=8*w*Math.sin(3*v-phase);split=2*w;break
+          case 'echo':split=6*w*Math.cos(4*v-2*phase);break
+          case 'halo':off=5*w*Math.sin(v+phase);split=6*w;break
+          case 'spark':off=6*w*Math.sign(Math.cos(4*v+phase));break
+        }
+        const at=d=>(i?'L':'M')+(p.x-dy*d/h).toFixed(2)+' '+(p.y+dx*d/h).toFixed(2)
+        left+=at(off+split);right+=at(off-split)
+      }
+      wake.firstChild.setAttribute('d',left);wake.lastChild.setAttribute('d',right)
+      wake.setAttribute('stroke-width',1.85*unit)
+      wake.setAttribute('opacity',Math.min(1,4*f,6*(1-f)))
+      wake.setAttribute('stroke-dasharray',k==='echo'?3*unit+' '+5*unit:'none')
+    }else if(f===1&&arrival<1){
+      const p=path.getPointAtLength(len),r=1-(1-arrival)**3
+      landing.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+unit+')')
+      landing.setAttribute('opacity',(1-arrival)**2)
+      const petals={star:4,prism:3,ribbon:2,halo:1,spark:5}[k]||0
+      let d=''
+      for(let i=0;i<=64;i++){
+        const t=i*pi/32,R=(4+15*r)*(1+(petals?.28*Math.cos(petals*t+pi*r):0))
+        d+=(i?'L':'M')+(R*Math.cos(t)).toFixed(2)+' '+(R*Math.sin(t)).toFixed(2)
+      }
+      landing.firstChild.setAttribute('d',d)
+      landing.lastChild.setAttribute('r',k==='echo'?3+9*r:3*(1-r))
+    }
   }
   // Use the same dependency order to place and reveal nodes. The viewport is
   // a camera, so a narrow host need not force the graph into two columns.
@@ -1954,7 +2043,7 @@
       x.el.style.removeProperty('visibility');x.el.style.removeProperty('opacity');x.el.style.removeProperty('transform');x.el.inert=false
     }
     for(const l of m.links){
-      l.g.style.removeProperty('visibility')
+      l.g.style.removeProperty('visibility');l.g.style.removeProperty('opacity')
       for(const k of ['stroke-dasharray','stroke-dashoffset','marker-end'])l.path.style.removeProperty(k)
       l.lights.forEach(x=>x.remove())
     }
@@ -2012,7 +2101,7 @@
       if(!from||!to)continue
       const path=group.querySelector('.thread-line'),len=path?.getTotalLength();if(!len)continue
       const end=from.time<to.time?to.time:from.time+500
-      m.links.push({g:group,path,len,from,to,start:Math.max(from.time+100,end-390),end,lights:decorateRoute(group,path)})
+      m.links.push({g:group,path,len,from,to,start:Math.max(from.time+88,end-470),end,lights:decorateRoute(group,path)})
     }
     m.rings=[...world.querySelectorAll('.hq-ring')]
     m.total=Math.max(when,...m.links.map(l=>l.end))+1250
@@ -2044,11 +2133,28 @@
         const ease=cineEase((t-targets[i].time+Math.min(820,targets[i].time*.64))/1120)
         x+=(next.x-prev.x)*ease;y+=(next.y-prev.y)*ease;z+=(next.z-prev.z)*ease
       }
-      const scale=Math.max(.018,z*(1-.055*arc))
+      // Ease toward active transfers. Concurrent branches share a single focus.
+      let dx=0,dy=0,weight=0
+      for(const l of m.links){
+        if(t<l.start-320||t>l.end+420)continue
+        const w=cineEase((t-l.start+320)/420)*cineEase((l.end+420-t)/490)
+        const f=cineEase((t-l.start+160)/(l.end-l.start+320))
+        dx+=w*(l.from.x+(l.to.x-l.from.x)*f-x)
+        dy+=w*(l.from.y+(l.to.y-l.from.y)*f-y)
+        weight+=w
+      }
+      const track=1/(1+weight)
+      const pan=Math.tanh(dx*track*z/Math.max(1,width)*3)
+      const rise=Math.tanh(dy*track*z/Math.max(1,height)*3)
+      const glide=Math.sin(Math.PI*u*2)*arc
+      x+=(pan*.085+glide*(orbit?.042:.018))*width/z
+      y+=(rise*.065-arc*(orbit?.018:.028))*height/z
+      const scale=Math.max(.018,z*(1-(orbit?.11:.075)*arc))
       const tx=width/2-x*scale,ty=height/2-y*scale
       m.camera={tx,ty,scale}
-      const tilt=arc*(orbit?19:9),side=arc*Math.cos(u*Math.PI)*(orbit?17:7)
-      world.style.transform='translate3d('+width/2+'px,'+height/2+'px,0) perspective('+Math.max(width*1.65,1150)+'px) rotateX('+tilt+'deg) rotateY('+side+'deg) rotateZ('+side*.32+'deg) scale('+scale+') translate3d('+(-x)+'px,'+(-y)+'px,0)'
+      const tilt=arc*(orbit?16:7)+rise*arc*4,side=glide*(orbit?14:6)+pan*arc*7
+      const roll=orbit?glide*9+pan*arc*3:rise*arc*1.7
+      world.style.transform='translate3d('+width/2+'px,'+height/2+'px,0) perspective('+Math.max(width*1.65,1150)+'px) rotateX('+tilt+'deg) rotateY('+side+'deg) rotateZ('+roll+'deg) scale('+scale+') translate3d('+(-x)+'px,'+(-y)+'px,0)'
       for(const a of m.nodes){
         const f=cineClamp((t-a.time)/205)
         if(t>=a.time){count++;tk+=a.n.tokens?.total||0}
@@ -2059,13 +2165,15 @@
       }
       for(const l of m.links){
         const f=cineClamp((t-l.start)/(l.end-l.start))
-        if(l.last===f)continue
+        const arrival=cineClamp((t-l.end)/330)
+        if(l.last===f&&l.arrival===arrival)continue
+        l.arrival=arrival
         l.last=f;l.g.style.visibility=f?'visible':'hidden'
+        l.g.style.opacity=f>0&&f<1?'1':''
         l.path.style.markerEnd=f<1?'none':''
         l.path.style.strokeDasharray=f<1?l.len+' '+l.len:''
         l.path.style.strokeDashoffset=f<1?String((1-f)*l.len):''
-        const p=f>0&&f<1?l.path.getPointAtLength(l.len*f):null
-        for(const b of l.lights){b.style.display=p?'':'none';if(p)b.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+Math.min(2.5,1/scale)+')')}
+        routeEffect(l.path,l.len,f,l.lights,scale,arrival)
       }
       m.rings.forEach((r,i)=>{
         const first=item.get(m.atlas.rings[i]?.ids[0])
@@ -2571,13 +2679,13 @@
     const circles=(atlas.rings||[]).map(r=>`<circle class="hq-ring" cx="${atlas.cx}" cy="${atlas.cy}" r="${r.radius}"/>`).join('');
     const html=circles+edges.map((e,i)=>{
       const a=pos.get(e.from),b=pos.get(e.to),reply=e.kind==='reply';
-      const c=mapTint((reply?a:b).n);
+      const {kind:voice,color:c}=routeVoice((reply?a:b).n);
       const d=atlas.rings?orbitPath(a,b,reply):routeBetween(a,b,i,boxes,rails);
       const live=isRunningStatus((reply?a:b).n.status);
       const dim=!matchNode(a.n)||!matchNode(b.n)||(state.replaying&&Math.max(a.n.order,b.n.order)>state.replayStep);
-      return `<g class="route${reply?' back':''}${live?' live':''}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" opacity="${dim?.14:live?.95:.66}">
+      return `<g data-voice="${voice}" class="route${reply?' back':''}${live?' live':''}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" opacity="${dim?.14:live?.95:.66}">
         <title>${esc(identity(a.n).label+' → '+identity(b.n).label+(reply?' · 回传':e.kind==='parent'?' · 分派':' · 交接'))}</title>
-        <defs><marker id="tip${i}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 L2,4Z" fill="${c}"/></marker></defs>
+        <defs><marker id="tip${i}" markerWidth="10" markerHeight="10" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 L2,4Z" fill="${c}"/></marker></defs>
         <path class="thread-line" d="${d}" stroke="${c}" marker-end="url(#tip${i})"/></g>`;
     }).join('');
     if(svg.__last!==html){svg.innerHTML=html;svg.__last=html;studio?.paint()}
@@ -4276,7 +4384,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.1.0 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.1.1 · 纸墨统一风格</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -5111,7 +5219,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.1.0':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.1.1':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 

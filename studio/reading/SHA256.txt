@@ -1,1 +1,1 @@
-89cf576158b6b014397658551953a6246a0ed8f64398199e5b4e30253851bcfe  Alma-HUD-Community-3.1.0-macOS-arm64.dmg
+ab474dc45219ac7c0ae4c1b1d3c02a374802090f612a9dd11dbdde743efc88eb  Alma-HUD-Community-3.1.1-macOS-arm64.dmg
