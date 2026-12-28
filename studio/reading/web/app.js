@@ -1105,8 +1105,9 @@
     if (active.offsetLeft < seg.scrollLeft || active.offsetLeft + active.offsetWidth > seg.scrollLeft + seg.clientWidth)
       seg.scrollLeft = active.offsetLeft - (seg.clientWidth - active.offsetWidth) / 2;
     const rect=active.getBoundingClientRect();
-    const x=rect.left-seg.getBoundingClientRect().left+seg.scrollLeft-seg.clientLeft;
-    thumb.style.width=rect.width+'px';
+    const z=seg.currentCSSZoom||1;
+    const x=(rect.left-seg.getBoundingClientRect().left)/z+seg.scrollLeft-seg.clientLeft;
+    thumb.style.width=rect.width/z+'px';
     thumb.style.transform='translateX('+(x-thumb.offsetLeft)+'px)';
   }
 
@@ -4273,7 +4274,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 2.1.4 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 2.1.5 · 纸墨统一风格</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -4356,6 +4357,16 @@
     if(section.hidden)pill.focus({preventScroll:true});
     paintMeter();
   };
+  document.getElementById('mainSeg').addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const buttons=[...e.currentTarget.querySelectorAll('.seg-btn')].filter(b=>b.offsetWidth&&!b.disabled);
+    const i=buttons.indexOf(e.target);
+    if(i<0)return;
+    const dest={ArrowLeft:(i+buttons.length-1)%buttons.length,ArrowRight:(i+1)%buttons.length,Home:0,End:buttons.length-1}[e.key];
+    if(dest==null)return;
+    e.preventDefault();e.stopPropagation();buttons[dest].focus({preventScroll:true});
+    buttons[dest].scrollIntoView({block:'nearest',inline:'nearest'});
+  });
   document.getElementById('topRatePill').onclick=toggleMeter;
   document.getElementById('meterHide').onclick=toggleMeter;
   document.querySelectorAll('#mainSeg .seg-btn').forEach((btn) => btn.addEventListener('click', () => setView(btn.dataset.view)));
@@ -4956,6 +4967,31 @@ function hudDial(button,select,enabled){
  button.title='单击打开或收起四视图 · 左右拖动切换 · 方向键选择'
  button.setAttribute('aria-label','四视图')
  button.setAttribute('aria-haspopup','dialog')
+ // Show destinations only while dragging. No room or remote request until release.
+ const strip=document.createElement('div')
+ strip.className='qh-preview';strip.hidden=true;strip.setAttribute('aria-hidden','true')
+ const drawings=[
+  'M6 7l4 4m4-1 3-4m-3 8 4 3M10 14l-3 4M4 4a1.6 1.6 0 1 0 .01 0M19 2a1.6 1.6 0 1 0 .01 0M6 18a1.6 1.6 0 1 0 .01 0M20 17a1.6 1.6 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0',
+  'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4M8 14h1M12 14h1M16 14h1M8 17h1',
+  'M4 6h1M9 6h11M4 12h1M9 12h11M4 18h1M9 18h11'
+ ]
+ const slots=names.map((name,i)=>{
+   const slot=document.createElement('span')
+   slot.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+drawings[i]+'"/></svg>'
+   slot.append(name);strip.append(slot);return slot
+ })
+ function preview(i){
+   if(strip.hidden){
+     if(!strip.isConnected)document.body.append(strip)
+     strip.hidden=false
+     const r=button.getBoundingClientRect(),z=strip.currentCSSZoom||1
+     strip.style.left=Math.max(6,Math.min(innerWidth/z-strip.offsetWidth-6,(r.left+r.width/2)/z-strip.offsetWidth/2))+'px'
+     strip.style.top=(r.bottom/z+6+strip.offsetHeight<innerHeight/z?r.bottom/z+6:Math.max(4,r.top/z-strip.offsetHeight-6))+'px'
+     if(allowed())strip.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:145,easing:'ease-out'})
+   }
+   slots.forEach((s,k)=>s.classList.toggle('target',k===i))
+ }
  let n=0,angle=0,drag=null,ignore=false
  const allowed=()=>enabled()&&document.body.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  function turn(degrees){
@@ -4994,20 +5030,25 @@ function hudDial(button,select,enabled){
   const distance=Math.abs(dx)>=Math.abs(dy)?dx:dy
   if(Math.abs(distance)<7&&!drag.moved)return
   drag.moved=true;drag.amount=Math.max(-3,Math.min(3,Math.round(distance/28)))
+  preview((drag.index+drag.amount+4)%4)
   label.textContent=names[(drag.index+drag.amount+4)%4]
   if(allowed()){wheel.getAnimations().forEach(a=>a.cancel());wheel.style.transform='rotate('+(angle+Math.max(-270,Math.min(270,distance*3.2)))+'deg)'}
  })
  button.addEventListener('pointerup',e=>{
   if(drag?.id!==e.pointerId)return
-  const last=drag;drag=null
+  const last=drag;drag=null;strip.hidden=true
   if(!last.moved)return
   ignore=true;setTimeout(()=>ignore=false,350)
   label.textContent='四视图'
   if(last.amount)select((last.index+last.amount+4)%4)
   else turn(angle)
  })
- function stop(){if(drag){drag=null;label.textContent='四视图';turn(angle)}}
+ function stop(){strip.hidden=true;if(drag){drag=null;label.textContent='四视图';turn(angle)}}
  button.addEventListener('pointercancel',stop)
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!drag)return
+  e.preventDefault();e.stopPropagation();stop();ignore=true
+ },true)
  button.addEventListener('lostpointercapture',stop)
  button.addEventListener('keydown',e=>{
   const delta={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key]
@@ -5068,7 +5109,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'2.1.4':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'2.1.5':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 
@@ -5086,7 +5127,7 @@ function hudDial(button,select,enabled){
  const head=q(group?'main>header':'.topbar'),host=group?head:q('.topbar-right')
  if(!host||q('.foldKey')||body.classList.contains('mini'))return
  body.classList.add('foldReady','folio')
- body.dataset.folio='2026.12.28-r3'
+ body.dataset.folio='2026.12.28-r4'
  const make=(p,t,c,s='')=>{const a=doc.createElement(t);a.className=c;a.textContent=s;p.append(a);return a}
  const canMove=()=>!doc.hidden&&body.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?read('studio-v2-live')!=='off':body.classList.contains('st2'))
  function read(k){try{return localStorage.getItem(k)}catch{}}
@@ -5136,13 +5177,15 @@ function hudDial(button,select,enabled){
    },260)
  }
  function anchor(){
-  const k=key.getBoundingClientRect();if(!k.width)return
-  const right=Math.max(4,innerWidth-k.left+4)
+  const rect=key.getBoundingClientRect();if(!rect.width)return
+  const z=key.currentCSSZoom||1,k={left:rect.left/z,right:rect.right/z,top:rect.top/z,bottom:rect.bottom/z,height:rect.height/z}
+  const width=innerWidth/z,height=innerHeight/z
+  const right=Math.max(4,width-k.left+4)
   rail.style.right=right+'px';rail.style.top=Math.max(2,k.top+(k.height-36)/2)+'px'
-  rail.style.maxWidth=Math.max(56,innerWidth-right-Math.max(4,head.getBoundingClientRect().left+4))+'px'
+  rail.style.maxWidth=Math.max(56,width-right-Math.max(4,head.getBoundingClientRect().left/z+4))+'px'
   head.style.setProperty('--fr-space',(rail.offsetWidth+4)+'px')
-  extra.style.right=Math.max(6,innerWidth-k.right)+'px'
-  extra.style.top=(k.bottom+7)+'px';extra.style.maxHeight=Math.max(100,innerHeight-k.bottom-15)+'px'
+  extra.style.right=Math.max(6,width-k.right)+'px'
+  extra.style.top=(k.bottom+7)+'px';extra.style.maxHeight=Math.max(100,height-k.bottom-15)+'px'
  }
  function move(open){
   // Reveal the rail from the fixed round key without stretching its glyphs.
@@ -5205,7 +5248,7 @@ function hudDial(button,select,enabled){
  }
  function build(){
    dismiss();rail.replaceChildren();extra.replaceChildren()
-   const avail=key.getBoundingClientRect().left-head.getBoundingClientRect().left
+   const avail=(key.getBoundingClientRect().left-head.getBoundingClientRect().left)/(key.currentCSSZoom||1)
    const count=Math.max(0,Math.floor((avail-(group?158:284))/33))
    const list=getActions(),shown=list.filter(a=>a.primary).sort((a,b)=>a.primary-b.primary).slice(0,count)
    function tool(parent,name,sign,fn){
@@ -5214,15 +5257,35 @@ function hudDial(button,select,enabled){
     else {b.onpointerenter=b.onfocus=()=>showTip(b);b.onpointerleave=b.onblur=hideTip}
     b.onclick=fn;return b
    }
-   for(const a of list){
-    let inline=shown.includes(a)
-    const b=tool(inline?rail:extra,a.name,a.sign,()=>{dismiss();if(!pinned&&!['plus','minus','fit','text'].includes(a.sign))close();if(safe())a.fn()})
-    if(inline&&['minus','compare'].includes(a.sign))b.classList.add('folioSplit')
+   // Keep the original action and permission checks. Group only overflow items.
+   const parts=['阅读','讨论与资料','视图与窗口','工作台']
+   const section=a=>{
+     if(['minus','fit','text'].includes(a.sign)||a.name==='放大字号'||a.name==='查找')return 0
+     if(['message','file','compare'].includes(a.sign)||['45 秒回放','成员与来源','成员筛选','收起筛选'].includes(a.name))return 1
+     if(['side','window'].includes(a.sign))return 2
+     return 3
    }
-   focusKey=tool(rail,'更多工具','more',()=>{
-     hideTip();extra.hidden=!extra.hidden;focusKey.setAttribute('aria-expanded',String(!extra.hidden))
-     if(!extra.hidden&&canMove())extra.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'})
+   const inlineActions=list.filter(a=>shown.includes(a))
+   function place(a,inline){
+     const b=tool(inline?rail:extra,a.name,a.sign,()=>{dismiss();if(!pinned&&!['plus','minus','fit','text'].includes(a.sign))close();if(safe())a.fn()})
+     if(inline&&['minus','compare'].includes(a.sign))b.classList.add('folioSplit')
+   }
+   inlineActions.forEach(a=>place(a,true))
+   parts.forEach((title,i)=>{
+     const row=list.filter(a=>!shown.includes(a)&&section(a)===i)
+     if(!row.length)return
+     make(extra,'div','frToolTitle',title)
+     row.forEach(a=>place(a,false))
    })
+   focusKey=tool(rail,'更多工具','more',event=>{
+     hideTip();extra.hidden=!extra.hidden;focusKey.setAttribute('aria-expanded',String(!extra.hidden))
+     if(!extra.hidden){
+       extra.scrollTop=0
+       if(!event.detail)extra.querySelector('button')?.focus({preventScroll:true})
+       if(canMove())extra.animate([{opacity:0,clipPath:'inset(0 0 calc(100% - 30px) calc(100% - 40px) round 16px)'},{opacity:1,clipPath:'inset(0 round 18px)'}],{duration:240,easing:'cubic-bezier(.18,.8,.24,1)'})
+     }
+   })
+   extra.id='folio-more';focusKey.setAttribute('aria-controls',extra.id)
    focusKey.setAttribute('aria-expanded','false')
    const pin=tool(rail,pinned?'取消固定':'固定工具栏','pin',()=>{
     pinned=!pinned;save(pref,pinned?'yes':'no');pin.setAttribute('aria-pressed',String(pinned));hint(pin,pinned?'取消固定':'固定工具栏');hideTip()
@@ -5243,6 +5306,11 @@ function hudDial(button,select,enabled){
   if(opened&&e.key==='Escape'&&!q('dialog[open]')&&!e.target.closest('input,textarea,[contenteditable=true]')){
    e.preventDefault();e.stopImmediatePropagation()
    if(!extra.hidden){dismiss();focusKey.focus({preventScroll:true})}else{close(true);key.focus({preventScroll:true})}
+  }else if(opened&&!extra.hidden&&extra.contains(e.target)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+   const buttons=[...extra.querySelectorAll('button')],at=buttons.indexOf(e.target)
+   const next={Home:0,End:buttons.length-1,ArrowLeft:at-1,ArrowRight:at+1,ArrowUp:at-2,ArrowDown:at+2}[e.key]
+   e.preventDefault();e.stopPropagation()
+   buttons[Math.max(0,Math.min(buttons.length-1,next))]?.focus()
   }else if(opened&&rail.contains(e.target)&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
    const buttons=[...rail.querySelectorAll('button')],at=buttons.indexOf(e.target),n=buttons.length
    e.preventDefault();buttons[e.key==='Home'?0:e.key==='End'?n-1:(at+n+(e.key==='ArrowLeft'?-1:1))%n]?.focus({preventScroll:true})

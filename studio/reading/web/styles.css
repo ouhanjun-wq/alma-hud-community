@@ -1974,3 +1974,30 @@ body.folio.foldReady.folioOpen .topbar #mainSeg .seg-btn{flex:none}
 @media(max-width:360px){
  body.folio.foldReady.folioOpen .topbar #mainSeg .seg-btn{padding-inline:2px!important}
 }
+
+/* Paper · destinations and secondary controls */
+.qh-preview:not([hidden]){
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:2147483646;
+ box-sizing:border-box;width:min(254px,calc(100% - 12px));padding:5px;gap:3px;pointer-events:none;
+ background:var(--fr-panel);border:1px solid var(--fr-seam);box-shadow:var(--fr-shadow);
+ font:500 12px/1.4 var(--fr-ui);border-radius:20px;color:var(--fr-muted)
+}
+.qh-preview[hidden]{display:none!important}
+.qh-preview>span{display:grid;justify-items:center;gap:4px;padding:8px 0 6px;border-radius:15px}
+.qh-preview svg{width:21px;height:21px}
+.qh-preview .target{background:var(--fr-sage);color:var(--fr-green);font-weight:650}
+body.folio.foldReady .folioExtra.foldTools{gap:2px 5px;width:min(319px,calc(100% - 18px));padding:8px;overscroll-behavior:contain;scroll-padding:7px}
+body.folio .frToolTitle{grid-column:1/-1;margin:5px 8px 1px;font:550 12px/1.5 var(--fr-ui);color:var(--fr-muted)}
+body.folio .frToolTitle:not(:first-child){margin-top:4px;border-top:1px solid var(--fr-seam);padding-top:8px}
+body.folio.foldReady .folioExtra.foldTools button:focus-visible{outline:2px solid var(--fr-ring);outline-offset:-2px}
+body.folio.foldReady .folioExtra.foldTools button:is(:hover,:focus-visible) svg{color:var(--fr-green)}
+@media(prefers-reduced-motion:no-preference){
+ body[data-power=ac]:is(.st2,.studio) .qh-preview>span{transition:color .12s,background-color .12s}
+}
+
+body.folio #mainSeg .seg-btn:focus-visible{outline:2px solid var(--fr-ring);outline-offset:-2px}
+body.folio #mainSeg .seg-btn.is-active{color:var(--fr-green)}
+body.folio #mainSeg #segThumb{transition:none}
+@media(prefers-reduced-motion:no-preference){
+ body.folio.st2[data-power=ac] #mainSeg #segThumb{transition:transform .29s cubic-bezier(.2,.8,.24,1),width .24s ease}
+}

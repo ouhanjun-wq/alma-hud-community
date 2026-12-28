@@ -1,10 +1,10 @@
-# 在 Mac 上安装 Alma × HUD Community 2.1.4
+# 在 Mac 上安装 Alma × HUD Community 2.1.5
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.4/Alma-HUD-Community-2.1.4-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.4/Alma-HUD-Community-2.1.4-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/Alma-HUD-Community-2.1.5-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/Alma-HUD-Community-2.1.5-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
 
 ## 从零开始
 
-1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 329 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
+1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 328 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
 2. 打开 DMG，将 **Alma HUD Community** 拖到 **Applications**。若已装过，请先看下方的升级说明。个人安装也可以用你自己的 `~/Applications/`。
 3. 推出磁盘镜像，从安装位置打开应用。首次启动可以跳过音效介绍、稍后配置模型和系统权限。工作台内置所需运行环境，无需安装旧版、Homebrew、Xcode、Node 或 Python。
 4. 点击 **HUD 工作台 → 思维流 → 时间回溯 → 试用示例**。先看一次回放，再去 **HUD 会话** 试本地群聊。没有任何账号也能体验这两处。
@@ -16,11 +16,11 @@
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-2.1.4-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-2.1.5-macOS-arm64.dmg
 ```
 
 ```text
-13178bb37582475c9800d65554937d667595e838039130e50cc0d8500e3c3c78
+15266ea3ca176d1c46699cf906bf463ffe12e5337847593a6cb7a13cc3d9a1be
 ```
 
 ## 换机与升级
@@ -61,7 +61,7 @@ shasum -a 256 Alma-HUD-Community-2.1.4-macOS-arm64.dmg
 
 ## 版本号
 
-社区发行版 **2.1.4** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达可能显示底层版本号。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.4)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **2.1.5** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达可能显示底层版本号。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.5)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---

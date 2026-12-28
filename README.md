@@ -5,15 +5,15 @@
 <p align="center"><strong>让 AI 各自做一遍，再坐下来互相挑错。最后，你带着证据拍板。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.4/Alma-HUD-Community-2.1.4-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.4</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.4">版本说明</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/Alma-HUD-Community-2.1.5-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.5</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.5">版本说明</a>　 ·
   <a href="README-native.md">安装、设置与回退</a>　 ·
   <a href="studio/reading/README.md">实测记录</a>
 </p>
 
 ![四位成员先分工、再互评，最后由本人决定](studio/images/212/meeting-cover.png)
 
-**Apple 芯片 Mac · macOS 15 或更高版本。** 打开 DMG，把应用拖到「应用程序」。约 **329 MiB**，已包含应用、运行环境、工作台、主题和演示数据。安装时无需另找旧版本或安装开发工具。
+**Apple 芯片 Mac · macOS 15 或更高版本。** 打开 DMG，把应用拖到「应用程序」。约 **328 MiB**，已包含应用、运行环境、工作台、主题和演示数据。安装时无需另找旧版本或安装开发工具。
 
 > 社区版采用本机临时签名，未经 Apple 公证。首次打开可能受系统限制。[安装与安全说明](README-native.md)　·　[看工作台影片](studio/images/community-21.mp4)
 
@@ -31,13 +31,19 @@
 
 **先试一个会让直觉出错的问题。** [下载离线实验](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-45s-Demo.zip)，把时钟停在第 45 秒。第一份已经收到，却还没核验完。第二份能不能先给你看？切换展示规则，亲自验证。
 
-## 2.1.4 · 看一眼，知道会话在等什么
+## 2.1.5 · 拖动预览，松手切换
+
+拖动左上角的四色按钮，在星图、网格、日历和索引间预览。松手打开选中的视图，按 Esc 取消。顶部导航支持左右方向键、Home 和 End。「更多工具」按用途分组，按 Esc 可以逐层退回上一个按钮。
+
+[下载四视图离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/views.html) · 在浏览器里打开，用模拟会话试试拖动、工具分组和明暗切换。
+
+### 会话用量与状态
 
 等待输出时，读数旁是一条缓慢的三瓣曲线。开始输出，它展开成五瓣。待回执时收成单环。点开用量，曲线随读数移到详情里。采样过期就停下，空闲也不会显示成功。
 
 右上角的圆钮向左展开工具栏，图标保持原比例。窄屏把放不下的操作收进「更多工具」。电池供电、关闭增强或系统减少动态时，状态仍有文字可读。
 
-[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [2.1.4 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
+[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [2.1.5 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
 
 ## 2.1.3 · 群聊可以像一页文章那样读
 
@@ -129,7 +135,8 @@
 | 2.1–2.1.1 | 星轨与画布回放派发过程。用星图、网格、双模式日历和索引找会话，选择米纸或其他主题。 |
 | 2.1.2 | 分题实作、交叉互评、定向补答，在原聊天拍板。原文、成品与决定分别留档。 |
 | 2.1.3 | 阅读长回复时少翻几屏。作者、原文、前后文和引用关系都能从正在读的位置进入。 |
-| **2.1.4** | 用量状态连续形变、圆钮展开、混排与断行优化。 |
+| 2.1.4 | 用量状态连续形变、圆钮展开、混排与断行优化。 |
+| **2.1.5** | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
 
 ## 会谈功能速查
 
