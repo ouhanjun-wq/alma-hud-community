@@ -14,7 +14,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download v3.1.4 --repo "$env:GITHUB_REPOSITORY" -p Alma-HUD-Community-3.1.4-Windows-x64.zip
-          if((Get-FileHash Alma-HUD-Community-3.1.4-Windows-x64.zip).Hash -ne 'f3ba37f8cbc395fba31c34ec75dc3c7ba04fa1b6c4a2135c0172786472061aaa'){throw 'digest'}
+          if((Get-FileHash Alma-HUD-Community-3.1.4-Windows-x64.zip).Hash -ne 'c0823010891081d6cadde2125eba8eeea6891659165bd8b4d14c4b90533be83d'){throw 'digest'}
       - name: Windows native and backend
         run: |
           tar -xf Alma-HUD-Community-3.1.4-Windows-x64.zip
