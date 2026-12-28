@@ -1,56 +1,68 @@
-# 安装 Alma × HUD Community 2.1.2
+# 在 Mac 上安装 Alma × HUD Community 2.1.2
 
-[下载安装器 · Apple 芯片 Mac](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip)　·　[校验值](studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip.sha256)　·　[实测记录](studio/roundtable/verification.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-Community-2.1.2-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-Community-2.1.2-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/roundtable/verification.md)
 
-## 第一次安装
+## 从零开始
 
-1. 在运行 macOS 15 或更高版本的 Apple 芯片 Mac 上下载安装器。ZIP 约 27 MiB，建议预留 2 GiB 可用空间。
-2. 解压，打开 **Install Alma HUD**，点「开始安装」。保持网络连接。安装器只从本项目的 GitHub 发布地址获取约 298 MiB 的 2.1.1 基础镜像，在本机组装 2.1.2。
-3. 核对成功后点「在访达中显示」，打开 **Alma HUD Community**。默认位置为 `~/Applications/Alma HUD Community.app`。已有同名文件时，请选一个新位置，安装器不会覆盖它。
-4. 在侧栏打开 **HUD 工作台 → 思维流 → 时间回溯 → 试用示例**。没有模型账号也可以在这里看一组内置的派发记录。
+1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 328 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
+2. 打开 DMG，将 **Alma HUD Community** 拖到 **Applications**。若已装过，请先看下方的升级说明。个人安装也可以用你自己的 `~/Applications/`。
+3. 推出磁盘镜像，从安装位置打开应用。首次启动可以跳过音效介绍、稍后配置模型和系统权限。工作台内置所需运行环境，无需安装旧版、Homebrew、Xcode、Node 或 Python。
+4. 点击 **HUD 工作台 → 思维流 → 时间回溯 → 试用示例**。先看一次回放，再去 **HUD 会话** 试本地群聊。没有任何账号也能体验这两处。
 
-**系统提示**　客户端和安装器均使用本地临时签名，没有 Apple Developer ID 公证。macOS 可能拦截首次打开。下载来源和校验不明时请停止，参考 [Apple 关于打开第三方应用的说明](https://support.apple.com/zh-cn/102445)。无须关闭系统安全保护。
+**请先确认来源。** 本版采用临时签名，没有 Apple Developer ID 公证。系统可能阻止首次打开。请核对来源与校验值，按 [Apple 安全打开第三方 App 的说明](https://support.apple.com/zh-cn/102445)自行判断。不要关闭系统保护。程序声明支持 macOS 15+，本次实测机型、系统和未测场景见[验收记录](studio/roundtable/verification.md)。
 
-### 校验下载
+### 可选的下载核对
 
-在终端进入下载目录后运行以下命令，结果应与下方一行相同。
+在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-2.1.2-macOS-arm64.zip
+shasum -a 256 Alma-HUD-Community-2.1.2-macOS-arm64.dmg
 ```
 
 ```text
-a7a4e87462246ea4250a4d485ada8ab83453abbc16ba62f3774f96570c73b0bb
+99dd5ace695ede19c9cb5cea28f9044877e25ea0e7f0f26c8540529200cd5518
 ```
 
-安装器会核对原镜像的 SHA-256、每一项变更的输入与输出，以及最终客户端的代码签名。发布底包、网络或系统工具不可用时会停止安装。可核对[安装逻辑](studio/roundtable/installer/Installer.swift)和[文件清单](studio/roundtable/installer/files.json)。完整客户端约 837 MiB，内置 Node、Python、Go 后台和工作台资源。无需预装开发环境。
+## 换机与升级
 
-## 外观和升级
+从旧版升级，请先退出旧应用，备份应用和下方资料目录，再复制新版。两个 2.1.x 版本共用社区版资料，不能同时运行。并排保留应用不等于备份资料。
 
-新用户默认使用米纸浅色主题、简洁侧栏与舒适间距。界面字号为 14，书页正文使用 Charter，英文正文在常规窗口为 17、窄窗为 16，代码使用 Menlo。中文按 macOS 字体回退。显示结果会随系统字体、窗口实际宽度和屏幕缩放变化。
+- 社区版资料位于 `~/Library/Application Support/Alma HUD Community 2.1/`。程序不会自动导入其他 Alma 实例的真实聊天、账号、密钥或私人批注。
+- 新资料默认使用米纸浅色、简洁侧栏、舒适间距和书页排版。界面字号 14，正文使用 Charter，代码使用 Menlo，中文按系统字体回退。
+- 老用户保留当前外观。需要同款时，打开 **HUD 工作台 → 右上角设置 → 一键应用作者同款**，正常退出再重开。要撤销，在同一处选「恢复之前外观」再重开。
+- 回退时先退出新版，保留新版资料副本，再配对恢复升级前的应用和资料。要卸载只需移走应用，资料目录应在确认不再需要后单独处理。
 
-从 2.1.0 或 2.1.1 升级前，先正常退出旧版，备份应用和资料文件夹，再运行新安装器。打开 **HUD 工作台 → 右上角设置 → 一键应用作者同款**，正常退出并重开客户端。要撤销时，在同一处点「恢复之前外观」后重开。首次应用时保存之前的外观，连续应用不会覆盖那份备份。
+![同款外观和撤销入口](studio/images/212/appearance.png)
 
-![外观设置中的应用和撤销入口](studio/images/212/appearance.png)
+## 在聊天里开第一次会
 
-社区版的资料在 `~/Library/Application Support/Alma HUD Community 2.1/`。2.1.x 版本共用此资料目录，不能把并排放置的旧客户端当作资料备份。请勿同时启动两版。它不会自动导入其他 Alma 实例的私聊或账号。
+工作台可以离线打开。真实讨论会把当前议题和获准的成员公开成果交给已配置的服务，可能产生费用。启动前只需做一次配置。
 
-如需退回 2.1.1，请先退出应用，另存升级后新增的内容，再使用升级前保留的客户端和资料副本。需要重新下载旧程序时可用 [2.1.1 安装盘](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.1)。
+| 你想用的能力 | 要先准备什么 |
+| --- | --- |
+| 群聊中的自动分工和整理 | 在服务提供商中接入自己的 DeepSeek Flash 账号。启用 HUD 插件的多人会谈设置 `hudSuite.meetings`。本版对 Flash 请求做每场 10 元的保守预留检查，实际账单以服务方为准。 |
+| 独立制作和定稿 | 连接可用的 Codex ACP 与现有订阅，确认提供模型 `gpt-6.3-astra`。当前插件在社区版资料的 `profile/.local/bin/codex` 检查订阅。若本机使用其他安装路径或登录环境，请先完成该独立环境的配置。 |
+| 桌面 Claude 和 Gemini 入会 | 单独安装、登录两个桌面应用，分别准备一个空白、无附件的会谈窗口。对应型号为 Claude Sonnet 5.6 中等和 Gemini Neon。开通所需的 macOS 辅助功能后，启用 `hudSuite.desktopMeetings`。保持窗口可见、未最小化，回到 Alma 发送。 |
+| 第五位独立复核者 | 明确说「开个五方会谈」，并配置有订阅余量的 Antigravity Carbon。没有开启桌面接入时，部分会谈还需要可用的 Antigravity Neon 或 Carbon。 |
 
-## 第一次开会
+两个会谈开关都在 **设置 → Plugins → Alma × HUD 三合一工作台** 中，社区版默认关闭。安装包不提供第三方服务的软件、登录态、订阅、付费额度或系统权限。型号和工具依赖取决于各自的服务。没有满足条件时会提示等待或未接入，不会冒名回复、自动充值或切换其他付费账户。
 
-本地时间回溯、示例群和[离线决策页](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip)不需要账号。模型对话和多人会议需要各自授权。
+### 开始、追问与决定
 
-1. 在 Alma 模型设置中配置要用的服务。当前自动分工的通道为 DeepSeek Flash、Codex ACP，设计与工程任务可依角色使用已配置的 Antigravity 通道。启用某个模型名称本身不等于完成登录或获得订阅。
-2. 在 HUD 插件设置中启用 `hudSuite.meetings` 对应的多人协作选项。开启前确认你愿意共享当前议题与成员公开回稿，也愿意承担模型使用费用。社区版默认关闭该项。
-3. 在本机 Alma 原生聊天里输入「开会，帮我比较两种阅读侧栏，保留没达成一致的地方」。进入 HUD 会话，选择任务群，点击「一起讨论」查看进度。要继续就回到同一聊天说「继续会谈，重点检查小窗口」。
-4. 选择题会出现在原生会话输入框上方，也可以在讨论里选。不能把「采纳整理建议」当作已选择 A 或 B。
+在本机 Alma 的普通新聊天里发「开个会，帮我设计一个小窗口里的原文对照页」。也可以先谈清任务，再在同一聊天里说「开个会」。如果没有可识别的议题，用「补充议题，……」补上。
 
-如果提示成员不可用，请先检查本机对应服务、客户端登录和额度。社区版不会附带作者的个人后台、登录态、原始群聊或其他桌面应用控制权。桌面补收需要本机另有可验证的接力工具与授权。当前安装器没有为新用户注册这两款桌面应用。
+- **看进度**　回原聊天看首稿数量，在 **HUD 会话 → 任务群聊 → 一起讨论** 展开分工、原文、回应和对照。
+- **继续**　说「继续会谈，重点看看最强的反例」。不同意见和先前已做的决定会区分保存。
+- **遇到中断**　查看卡片提示，先核对专用窗口与原单。确认窗口恢复空闲后，可在原聊天说「恢复会谈」。遇到已发送但没有回执的任务，程序会保留待核状态，避免重复执行。
+- **停止**　发「停止会谈」会中止后续调度。外部应用已接收的任务可能仍会生成。
+- **拍板**　在原聊天里选，也可以选「都不选，继续讨论」。离线示例的选择不会写回真实群聊。
 
-## 版本号怎么读
+桌面应用界面更新、弹窗、登录失效、型号不符、草稿、切换窗口和服务限额都可能阻止自动收发。请勿在共享议题中包含个人隐私或密钥。应用不会替你点系统授权。
 
-社区客户端为 2.1.2，内含基于 [Alma 0.4.3155](https://github.com/yetone/alma/commit/33f2be8e8e49b757c16cc49e7852f2dab109e00c) 的应用。访达可能显示底层版本。当前下载入口是仓库自带的安装器。GitHub Releases 中的 2.1.1 是安装器所用底包。
+## 版本号
+
+社区发行版 **2.1.2** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达可能显示底层版本号。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.2)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+
 
 ---
 

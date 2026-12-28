@@ -23,6 +23,7 @@ export function draftInput(t:any,i:number){
  const refs=all.map((p:any)=>p.source)
  const statement=[
      '请按照这项委托直接做出可交付的中文成品，别只写下一步计划。你可以质疑整理人的结论。',
+     '请把你最初交出的独立版本当作对照。把同伴真正提高质量的部分直接落实到成品里，保留最强反例，说明新增证据带来的选择变化。没有改进就保留原版。',t.experiment?.note||'',t.agenda?.question||'',
      t.plan.goal,'验收要点 '+t.plan.check,t.plan.bounds||'',
      t.action==='evidence-page'?'用 Markdown 写出页面中实际需要的文案、差异与证据。离线页面、原文展开、决定和导出控件由本机直接实现，无需写脚本。':'按委托的体裁交付正文，可使用 Markdown。不要写成给另一个模型的提示词。',
      '文尾用 [18位原文编号] 列出依据。保留确有影响的不同意见，不代替本人确认，未做的测试如实标明。',

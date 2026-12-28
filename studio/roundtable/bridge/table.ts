@@ -1,3 +1,6 @@
+import {request} from 'node:http'
+import {readAttachment} from './desktopMeeting'
+import {ports,seats} from './meetingPort'
 import {mirror,seed,jobs,mission} from './mission'
 import {deliver,artifact} from './delivery'
 // One local transcript per HUD group. Nothing is sent until the host chooses the participants and confirms.
@@ -9,9 +12,37 @@ import { HOME } from './sanitize'
 const active=new Map<string,AbortController>()
 const dir=path.join(HOME,'.config','alma','hud-roundtables')
 const label=['独立提案','交叉讨论','回应','综合结论']
+// The agent can still be doing useful work when a normal fetch reaches its
+// implicit five-minute response-header timeout. Bound localhost completions
+// only by their own signal. Do not change global transport settings or retry.
+export function completion(port:number,body:any,signal:AbortSignal){
+ if(!Number.isSafeInteger(port)||port<1||port>65535||body?.hudConference!==1||body?.stream!==false||!signal)throw Error('channel')
+ signal.throwIfAborted()
+ const bytes=Buffer.from(JSON.stringify(body))
+ return new Promise<any>((resolve,reject)=>{
+   const req=request({host:'127.0.0.1',path:'/api/chat/completions',port,method:'POST',agent:false,signal,
+     headers:{'content-type':'application/json','content-length':bytes.length}},res=>{
+     if(res.statusCode!==200){res.resume();return reject(Error('response'))}
+     const chunks:Buffer[]=[]
+     let total=0
+     res.on('error',reject)
+     res.on('data',(chunk:Buffer)=>{
+       if((total+=chunk.length)>2097152){req.destroy(Error('large'));return reject(Error('long'))}
+       chunks.push(chunk)
+     })
+     res.once('end',()=>{
+       if(!res.complete)return reject(Error('response'))
+       try{resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')))}catch{reject(Error('response'))}
+     })
+   })
+   req.on('error',reject)
+   req.end(bytes)
+ })
+}
 async function alma(endpoint:string,body?:any,signal?:AbortSignal){
  const port=Number(process.env.ALMA_PORT||23001)
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error()
+ if(endpoint==='chat/completions'&&body?.hudConference===1&&signal)return completion(port,body,signal)
  const r=await fetch('http://127.0.0.1:'+port+'/api/'+endpoint,{method:body?'POST':'GET',redirect:'error',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal})
  if(!r.ok)throw Error()
  return await r.json() as any
@@ -23,7 +54,7 @@ async function inventory(){
 const clean=(x:any)=>typeof x==='string'&&x.trim().length>0&&x.length<=12000&&!/(?:gh[pousr]_[\w]{20}|github_pat_|sk-[a-zA-Z0-9_-]{20}|BEGIN [\w ]*PRIVATE KEY|[?&]token=[\w-]{16})/i.test(x)
 import {ledger,validRoom,reconcile,accepted,handoff,pinsFor,publicText} from './history'
 import {parseBallot,reviewMemo,vote,ballotVersion,invalidate,collectInbox} from './meetingReview'
-import {runMeeting,models,flash} from './meetingOps'
+import {runMeeting,models,flash,boundedRepair} from './meetingOps'
 export const nativeCall=Symbol('local-committed-request')
 export {inventory}
 export async function meeting(b:any,access?:symbol):Promise<any>{
@@ -67,7 +98,7 @@ export async function meeting(b:any,access?:symbol):Promise<any>{
  function save(kind:string,info:any={}){
    journal.save(history,kind,info)
    const t=history.at(-1)
-   if(t.posts?.length&&['supplement','withdrawn','user-choice','user-final','recheck','settled'].includes(kind)&&mission(room)){
+   if(t.posts?.length&&(!t.continuityVersion||t.continuityVersion!==2||!t.gaps?.length&&t.posts.some((p:any)=>p.stage===3))&&['supplement','withdrawn','user-choice','user-final','recheck','settled'].includes(kind)&&mission(room)){
      try {
       t.delivery=deliver(room,t)
       delete t.deliveryFailed
@@ -80,7 +111,7 @@ export async function meeting(b:any,access?:symbol):Promise<any>{
  }
  if(last&&!active.has(room)){
   if(last.state==='讨论中'){const pending=reconcile(last);save('reconcile',{pending})}
-  for(const row of history.filter(x=>x.desktop&&x.desktopSeats?.length)){
+  for(const row of history.filter(x=>x.continuityVersion!==2&&x.desktop&&x.desktopSeats?.length)){
    const count=collectInbox(room,row,0,true)+collectInbox(room,row,1,true)
    if(count){
     if(row===last)save('supplement',{count})
@@ -90,6 +121,13 @@ export async function meeting(b:any,access?:symbol):Promise<any>{
     }
    }
   }
+ }
+ if(op==='source-file'){
+   const t=history.find(x=>x.id===b.id)
+   const post=t?.posts.find((p:any)=>p.source===b.source&&!p.private&&!p.privateNote&&p.visibility!=='private'&&!p.withdrawn&&!p.outdated)
+   if(!post||post.artifact?.kind!=='local-html'||post.artifact?.hash!==t.ops?.[post.op]?.artifact?.hash)return {error:'原件不可用'}
+   try{return {name:post.artifact.name+'.txt',source:readAttachment(room,post.artifact),hash:post.artifact.hash}}
+   catch{return {error:'原件已更改，未导出'}}
  }
  if(op==='artifact'){
    const t=history.find(x=>x.id===b.id)
@@ -102,7 +140,7 @@ export async function meeting(b:any,access?:symbol):Promise<any>{
  }
  if(op==='read'){
    const row=b.id?history.find(x=>x.id===b.id):last
-   const current=row?{...row,execution:row.execution?{state:row.execution.state,reason:row.execution.reason,route:row.execution.route,count:row.execution.attempts?.length}:undefined,topic:row.plan?.goal||'整理议题中',pins:undefined,ops:undefined,sourceMessage:undefined,memo:reviewMemo(row),version:ballotVersion(row),posts:row.posts.filter((p:any)=>!p.private&&!p.privateNote&&p.visibility!=='private')}:null
+   const current=row?{...row,collected:row.collected?{key:row.collected.key,refs:row.collected.refs,ask:row.collected.ask}:undefined,execution:row.execution?{state:row.execution.state,reason:row.execution.reason,route:row.execution.route,count:row.execution.attempts?.length}:undefined,topic:row.plan?.goal||'整理议题中',pins:undefined,ops:undefined,sourceMessage:undefined,memo:reviewMemo(row),version:ballotVersion(row),posts:row.posts.filter((p:any)=>!p.private&&!p.privateNote&&p.visibility!=='private')}:null
    return {current,items:history.map(x=>({id:x.id,title:(x.plan?.goal||'会谈').slice(0,45),state:x.state,at:x.at}))}
  }
  if(op==='vote'){
@@ -122,9 +160,14 @@ export async function meeting(b:any,access?:symbol):Promise<any>{
  if(op==='stop'&&last?.id===b.id&&active.has(room)){
   active.get(room)!.abort();return {ok:true}
  }
- if(op==='resume-round'&&trusted&&last?.id===b.id&&!active.has(room)&&last.state==='已暂停，可恢复'){
-   if(Object.values(last.ops||{}).some((o:any)=>['unknown','sent','cancelled'].includes(o.state)))return {error:'先核对未知的原单'}
-   last.state='讨论中';save('resume')
+ if(op==='resume-round'&&trusted&&last?.id===b.id&&!active.has(room)&&last.continuityVersion===2&&['已暂停，可恢复','待收齐分工结果','待收齐讨论意见','待核对原单'].includes(last.state)){
+   if(last.desktop&&!b.desktopEnabled)return {error:'桌面接入已关闭'}
+   const pending=Object.keys(last.ops||{}).filter(k=>!String(last.ops[k].model).startsWith('relay:')&&['unknown','sent','cancelled','invalid'].includes(last.ops[k].state))
+   if(last.stale||last.decision||pending.some(k=>!boundedRepair(room,last,k,journal.finishedShort)))return {error:'先核对未知的原单'}
+   for(const k of pending){
+     const a=last.ops[k];a.state='truncated';a.finish='length';a.beforeRepair='legacy-limit';save('limit-confirmed',{id:k,i:a.i,stage:a.stage})
+   }
+   last.state='讨论中';last.gaps=[];delete last.delivery;save('resume')
    return start(last)
  }
  if(op!=='start'||!trusted||b.confirm!==true||active.has(room)||!publicText(b.topic)||b.topic.length>6000||(b.context&&!publicText(b.context))||
@@ -139,11 +182,11 @@ export async function meeting(b:any,access?:symbol):Promise<any>{
   const coordinator=options.find((x:any)=>x.id===flash)
   if(people.some((x:any)=>!x)||!coordinator)throw Error('channel')
   const carry=b.continue?handoff(history,b.topic):{text:'',omitted:[]}
-  const desktopSeats:string[]=[...(b.continue?last?.desktopSeats||[]:[])]
-  if(!desktopSeats.includes('sonnet')&&(/(?:桌面.{0,40})?(?:Claude|克劳|Cloud|Sonnet)|五方会谈|五发会谈/i.test(b.topic)||b.five))desktopSeats.push('sonnet')
-  if(!desktopSeats.includes('neon')&&/(?:桌面.{0,50})?(?:Gemini|吉米|积木|Jam\b)/i.test(b.topic))desktopSeats.push('neon')
+  const desktopSeats=b.desktopEnabled?[...seats]:[]
+  for(const k of desktopSeats)people.push({id:ports[k].id,name:ports[k].name})
+  if(new Set(people.map((x:any)=>x.id)).size!==people.length)throw Error('channel')
   const now=Date.now()
-  const t:any={desktop:!!desktopSeats.length,desktopSeats,action:b.action,estimated:b.continue?last?.estimated||0:0,memberState:{},coordinator,id:b.id,topic:b.topic,context:carry.text,omittedBefore:carry.omitted,people,posts:[],state:'讨论中',stage:-1,at:now,updatedAt:now,previous:last?.id,focus:b.focus,pins:[],ops:{},usage:{},sourceMessage:b.sourceMessage,lesson:b.lesson||'',project:b.project||'',continuityVersion:1}
+  const t:any={desktop:!!desktopSeats.length,desktopSeats,action:b.action,estimated:b.continue?last?.estimated||0:0,memberState:{},coordinator,id:b.id,topic:b.topic,context:carry.text,omittedBefore:carry.omitted,people,posts:[],state:'讨论中',stage:-1,at:now,updatedAt:now,previous:last?.id,focus:b.focus,pins:[],ops:{},usage:{},sourceMessage:b.sourceMessage,lesson:b.lesson||'',project:b.project||'',continuityVersion:2}
   history.push(t)
   save('opened',{round:t.id,previous:last?.id})
   return start(t,gate)

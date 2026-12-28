@@ -50,9 +50,9 @@ export async function summon(input:any,context:any){
  if(fs.realpathSync(base)!==base)return
  fs.mkdirSync(dest,{mode:0o700})
  const title='会谈 · '+new Date().toLocaleString('zh-CN',{hour12:false})
- const goal='先独立提案，集中互评，保留不同意见，最后由本人拍板。'
+ const goal='每人解决一个不同的问题。分工收齐后一起讨论，保留分歧，最后由本人拍板。'
  atomic(path.join(dest,'.会谈进度.json'),{room,stage:'正在分工',state:'准备中',events:[],seats:[],updated:now})
- atomic(path.join(dest,'.会议准备.json'),{topic,room,at:now})
+ atomic(path.join(dest,'.会议准备.json'),{topicHash:sha(topic),room,at:now})
  atomic(path.join(dest,'.任务.json'),{task:room,host:crypto.randomUUID(),host_source:'alma',sourceHash:sha(thread),title,goal,started:now})
  atomic(file,{hash,room,at:now})
  return room
@@ -69,7 +69,7 @@ export function mirror(room:string,t:any){
   }
  }
  const events=t.imported?[]:[...(t.brief?[{i:-1,text:t.brief,at:t.at,stage:-1}]:[]),...t.posts.filter((p:any)=>!p.private&&!p.privateNote&&p.visibility!=='private')]
- const stage=['首稿','交叉讨论','回应','汇总复盘','制作','返工'][t.stage]||'分工'
+ const stage=['分头实作','汇合讨论','定向回应','汇总复盘','制作','返工'][t.stage]||'分工'
  const seats=[...t.people.map((p:any,i:number)=>({key:'worker'+i,name:p.name,state:t.memberState?.[i]||(t.state==='讨论中'?(t.stage<0?'等待分工':t.stage===3?'已回应':t.posts.some((m:any)=>m.i===i&&m.stage===t.stage)?'已回稿':stage):t.posts.some((m:any)=>m.i===i)?'已回稿':'未回稿'),duty:t.plan?.roles?.[i]||jobs[i]})),{key:'chair',name:t.coordinator.name,state:t.state==='讨论中'?stage:t.state,duty:'分工与复盘'}]
  const final=t.state==='待你决定'&&!t.stale
  const vote=t.vote||{question:'这次的讨论，接下来怎么处理？',options:['采纳整理建议','保留异议，继续讨论','暂不采用']}

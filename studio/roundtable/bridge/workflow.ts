@@ -45,7 +45,7 @@ export function steer(input:any,output:any){
  if(!i||typeof input.systemPrompt!=='string'||!output)return
  const instruction=i.kind==='local'
   ?'本次在当前聊天直接完成，不另开会或派发。'+(policy[i.focus]||policy.general)
-  :'多方讨论的建群、收发与汇总由 HUD 处理。请只给自己的独立判断，基于可验证回执报告进度，不另开会或重复派单，不替用户拍板。'
+  :'多方讨论的建群、收发与汇总由 HUD 处理。请只简短说明可在当前聊天或 HUD 查看分工与拍板，避免重复解同一道题、重复派单或代替他人作答。不要声称已送达或已完成。'
  if(!input.systemPrompt.includes(instruction))output.systemPrompt=input.systemPrompt+'\n\n'+instruction
  if(i.events.at(-1)?.type!=='prepared'){
    if(i.events.length<eventLimit)i.events.push({type:'prepared',at:Date.now(),model:sum(String(input.model||''))})

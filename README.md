@@ -1,50 +1,67 @@
-![Alma × HUD 2.1.2 · 一场讨论如何长成一张协作图](studio/images/212/cover.jpg)
+<p align="center"><img src="studio/images/212/preview.png" width="88" alt="Alma × HUD 四彩标志"></p>
 
-<div align="center">
+<h1 align="center">Alma × HUD Community</h1>
 
-# Alma × HUD · Mac 协作工作台
-
-**从一句话开会，到在聊天里做决定。**
-
-[**↓ 下载 2.1.2 · Apple 芯片 Mac**](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip)　 ·　 [先试离线决策页](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip)　 ·　 [看 29 秒演示](studio/images/community-21.mp4)
-
-[安装与回退](README-native.md)　 /　 [校验值](studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip.sha256)　 /　 [本次实测](studio/roundtable/verification.md)　 /　 [读源码](studio/roundtable)
-
-</div>
-
-> **macOS 15+ · Apple Silicon**　解压后打开安装器，点「开始安装」。安装器约 27 MiB，首次安装从这个仓库下载约 298 MiB 底包，核对更新后装入完整的 2.1.2 客户端。内置运行环境。采用本地临时签名，未经 Apple 公证，系统可能拦截首次启动。请先看[安装说明](README-native.md)。[上一版 2.1.1 DMG](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.1) 仍可单独下载。
-
-## 开会之后，你最先看到什么？
-
-假设你在做一款阅读工具，想改掉用户总是找不到的入口。在 Alma 聊天里说一句话就可以开始。
-
-> 开个会，帮我比较两种阅读侧栏。小窗口要看得完，草稿和阅读位置都要保留。给我一份能逐项核对的方案。
-
-HUD 从当前消息提取目标，自动创建任务群、安排分工。成员各自先给方案，再读同伴的公开发言。有争议时可以点名追问。DeepSeek Flash 负责分工、整理意见和复盘。你可以从聊天里直接选，也可以保留分歧。
+<p align="center"><strong>在 Mac 上开一场 AI 会谈。看见谁拿出了证据，谁因此改了主意。</strong></p>
 
 <p align="center">
-<img src="studio/images/212/chat-choice.png" width="71%" alt="原生会话内的两条建议与继续讨论按钮">
-<img src="studio/images/212/chat-dark.png" width="26%" alt="窄窗深色模式，选项文字自然换行">
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-Community-2.1.2-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.2</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.2">版本说明</a>　 ·
+  <a href="README-native.md">安装、设置与回退</a>　 ·
+  <a href="studio/roundtable/verification.md">实测记录</a>
 </p>
 
-**多人协作默认关闭。** 第一次使用请在 HUD 插件设置中启用多人协作，并连接自己的模型。启动多人讨论会将本轮议题与必要的公开回稿发给已配置的参与者，可能消耗订阅和 DeepSeek 余额。普通任务留在原会话。模型账号、订阅以及桌面应用的额外授权不随客户端分发。
+![四位成员先分工、再互评，最后由本人决定](studio/images/212/meeting-cover.png)
 
-## 分歧怎么来的，点回去看
+**Apple 芯片 Mac · macOS 15 或更高版本。** 打开 DMG，把应用拖到「应用程序」。约 **328 MiB**，已包含应用、运行环境、工作台、主题和演示数据。安装时无需另找旧版本或安装开发工具。
 
-![离线决策页展示分歧、公开理由和独立私注](studio/images/212/decision.png)
+> 社区版采用本机临时签名，未经 Apple 公证。首次打开可能受系统限制。[安全说明与 SHA-256](README-native.md)　·　[看工作台影片](studio/images/community-21.mp4)
 
-有人先赞成大表格，看到窄窗实测后改用一题一卡。你能同时找到首稿、互评和修订，分清**谁改了主意，为什么改**。
+## 同一个目标，四个值得单独做的问题
 
-| 你遇到的情况 | 工作台如何处理 |
-| --- | --- |
-| 讨论很长，摘要漏掉一句反对意见 | 按成员、词语或原文编号找回，长消息可以接着读。 |
-| 一份回稿晚到 | 在原轮标注补收，保留当时已经做出的决定。 |
-| 你撤回了一条依据 | 依赖它的结论提示复核，保留原文和变动记录。 |
-| 连接中断后不确定是否送达 | 保留原单，先核实状态，避免同一动作再执行一次。 |
-| 只同意整理方式 | 记录为采纳整理，方案仍可未决。 |
-| 要把讨论交给同事 | 生成离线复核页、Markdown 和证据索引。离线页的私注不进入公开导出。 |
+打开本机聊天，说出想解决的问题。下面的例子来自一场协作实验。
 
-**不用账号也能试。** [下载离线示例](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip)，解压后打开 `Open-me.html`。选一条建议，写一条私注，再查一位作者并导出。导出仍包括全部公开原文，私注留在当前页面。示例不会连接模型，也不会改动任何真实会谈。
+> 开个会。四份结果分别要等 12、36、95 和 150 秒。我想在 45 秒内先做点有用的事，又怕漏掉后来的结果。怎么设计，怎么验证？
+
+| 谁来解决 | 它负责回答什么 | 这件事为什么重要 |
+| --- | --- | --- |
+| Codex | 做一个可以实际运行的首版，换几种条件计时。 | 有了独立完成的基准，才知道后面的讨论改进了什么。 |
+| DeepSeek Flash | 计算并行任务的时间余量。哪个假设一改，算法就得重算？ | 两份同时开始，较慢的一份用 36 秒，留给核验和显示的时间只有 9 秒。 |
+| 桌面 Claude | 在回稿到达和正文保存之间打断流程，追查哪一步会漏。 | 断线后直接重发，可能让同一件事执行两次。 |
+| 桌面 Gemini | 换一种组织方式，让晚到的证据能修正已经展示的内容。 | 先看到一条可查的线索，完整结论仍等全员到齐。 |
+
+这些分工随题目变化。成员可以自己查资料、做实验、反驳提问的前提。有人先交了稿，就能在聊天里展开看。**收齐首稿后，所有人才读同一批公开成果并开始互评。** 只有被追问的人需要补答。
+
+![四个不同的问题。先到的成果可以展开，未回的任务仍保留状态](studio/images/212/questions.png)
+
+*上图是实际工作台加载公开示例后的画面。示例文案经过改写，不含私人聊天。*
+
+## 一条反驳，怎样改变最后的方案？
+
+最初有人把 12 秒和 36 秒相加，觉得 45 秒内拿不到两份结果。同伴指出，任务同时开始就要取较慢的时间。进一步实测又发现，即便第一份先到，如果核验卡住，等待两份的界面依然会空着。
+
+![原稿与互评可以同时展开，对照每个人为什么修改了判断](studio/images/212/debate.png)
+
+[**下载 45 秒离线实验**](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-45s-Demo.zip)　解压打开 `Open-me.html`，让 A 先到、核验变慢。将时间停在第 45 秒，切换「逐份展示」和「等两份」，看看 B 的线索何时才会出现。使用本机实验数据回放，无需账号，不调用模型。
+
+[![四人协作的时间预算，可以调整显示规则和到达顺序](studio/images/212/timing.png)](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-45s-Demo.zip)
+
+## 最后一个决定留给你
+
+讨论结束，DeepSeek 整理决定依据、反对意见、验证缺口和下次能复用的做法。需要交付时，Codex 根据材料制作成品。**选择题直接回到原聊天。** 可以选方案，也可以选「都不选，继续讨论」。以后撤回某条依据，依赖它的结论会提示复核。
+
+<p align="center"><img src="studio/images/212/chat-choice.png" width="72%" alt="聊天里的选择题"><img src="studio/images/212/reading.png" width="25%" alt="窄窗原文就地展开"></p>
+
+[离线复核示例](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip)支持按人、关键词和原文编号查找，能导出 Markdown 与 JSON。公开导出保留完整的发言记录，私人批注留在本地。
+
+## 从一句话开始
+
+1. **第一次打开就能试**　进入 HUD 工作台 → 思维流 → 时间回溯 → 试用示例，拖动时间线，查看任务是怎样一层层派发出去的。
+2. **准备真实会谈**　使用自己的模型账号与额度，按[接入说明](README-native.md)配置成员。社区版的多人会谈、桌面接入默认关闭，两者可分开开启。
+3. **回到聊天**　说「开个会，……」。普通聊天不会主动拉进其他成员。要追问就说「继续会谈，……」，停止后续派发就说「停止会谈」。
+
+只有开通了相应服务并准备好授权的专用窗口，桌面 Claude 和 Gemini 才能自动参加。应用不会附送订阅、密钥或系统权限。桌面应用更新、未登录、额度不足或有人正在使用该窗口时，自动收发可能暂停。
+
 
 ## 任务怎样从一个人传到一群人
 
@@ -68,15 +85,16 @@ HUD 从当前消息提取目标，自动创建任务群、安排分工。成员�
 | :---: | :---: | :--- |
 | <img src="studio/images/212/preview.png" width="100" alt="四彩应用图标"> | <img src="studio/images/212/dock.gif" width="100" alt="没有文字底条的状态动画"> | 界面默认 14 号字，长文用 Charter，代码用 Menlo。中文由 macOS 字体回退显示。可在工作台应用作者同款外观，也能恢复之前的设置。 |
 
-## 2.1.2 有哪些变化
+## 从 2.1.1 到 2.1.2
 
-| 2.1.1 | 2.1.2 |
+| 日常动作 | 这一版的变化 |
 | --- | --- |
-| 以本地会话、任务群和工作台为主 | 可以在原生聊天发起多人讨论，在聊天里收取选择题。 |
-| 读一组消息 | 能按编号回查、核验原件、区分迟到与已撤回内容。 |
-| 手动找工具入口 | 讨论按阶段组织，能够单独复核交付物。原来的独立军团页签已移除。 |
-| 作者同款外观 | 延续书页主题与字体，加入四彩应用图标和无字 Dock 状态。 |
+| 发起讨论 | 从本机一条聊天提取议题，生成不同问题，先独立、后汇合，再把决定送回原聊天。 |
+| 等待回稿 | 在分工卡上方先看已到的原文。有人提出反例时，可以并排读他的质疑和被质疑的首稿。 |
+| 定位原文 | 能按编号回查、核验原件、区分迟到与撤回。阶段性结果、正式成品和你的选择各自保存。 |
+| 看进展 | 保留桌面工作台、迷你会话、按需展开的群聊索引和双模式日历。独立军团页签并入会谈流程。 |
+| 换机 | 完整磁盘镜像一次安装，保留同款主题、四彩图标与无文字的 Dock 状态动效。 |
 
-社区版集成 [Alma 0.4.3155](https://github.com/yetone/alma/commit/33f2be8e8e49b757c16cc49e7852f2dab109e00c)。这是独立的非官方 Mac 客户端。图中示例使用公开演示数据，影片含后期运镜。真实协作能力取决于各自配置，桌面 Claude 和 Gemini 需要单独的桌面接力条件，安装包不会自动接管其他应用。
+基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3) 的独立社区版本。展示素材使用公开示例，影片部分画面含后期运镜。个人账号、历史会谈和第三方应用不随客户端分发。
 
-[协作流程与适用范围](studio/roundtable/README.md)　 ·　 [可复核的测试记录](studio/roundtable/verification.md)　 ·　 [来源与许可](docs/attribution.md)　 ·　 [历史版本](https://github.com/ouhanjun-wq/alma-hud-community/releases)
+[会谈实现](studio/roundtable/README.md)　 ·　 [本地实验与适用条件](studio/roundtable/verification.md)　 ·　 [源码包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-2.1.2-source.zip)　 ·　 [来源与许可](docs/attribution.md)　 ·　 [历史版本](https://github.com/ouhanjun-wq/alma-hud-community/releases)

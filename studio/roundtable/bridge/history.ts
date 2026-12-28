@@ -149,7 +149,17 @@ export function ledger(room:string){
   }
   return hits
  }
- return {load,save,verify,lookup}
+ // Only a completed, provider-reported output limit can repair an earlier
+ // version's missing Flash text. A timeout is never proof of non-delivery.
+ function finishedShort(round:string,stage:number,i:number,key:string){
+   verify()
+   return indexFiles(dir).some(n=>{
+     const e=event(dir,room,n),a=e.idx.at(-1)?.ops?.[key]
+     return e.round===round&&e.kind==='incomplete'&&e.info?.reason==='long'&&e.info.i===i&&e.info.stage===stage&&
+       a?.state==='invalid'&&a.stage===stage&&a.i===i&&a.model==='deepseek:deepseek-flash'&&a.tokens>=12288&&a.ended>=a.at
+   })
+ }
+ return {load,save,verify,lookup,finishedShort}
 }
 export function reconcile(t:any){
  const uncertain:string[]=[]
