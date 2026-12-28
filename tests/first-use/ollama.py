@@ -6,5 +6,5 @@ p=subprocess.Popen([str(next(pathlib.Path('engine').rglob('ollama.exe')).resolve
 for _ in range(60):
  try:print(call('version'));break
  except Exception:time.sleep(1)
-for model in ['qwen2.5:0.5b','smollm2:135m']:
+for model in ['qwen2.5:0.5b','qwen2.5:1.5b']:
  print(model,call('pull',{'model':model,'stream':False})['status'])

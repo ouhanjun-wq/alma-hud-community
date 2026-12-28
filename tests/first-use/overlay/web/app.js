@@ -291,7 +291,54 @@
 
   // focusedId is for display and can be the newest session. Only the host
   // supplies currentThreadId. A task never inherits an unrelated active chat.
+  let localGoal='',planBusy=false
+  const planner=b=>transport.api('/api/natural-plan',{method:'POST',body:JSON.stringify(b)})
+  async function updatePlans(){
+    if(planBusy||document.hidden||!state.data||!state.token)return
+    const c=goalContext()
+    if(!c.threadId&&!c.scope.startsWith('task:local-'))return
+    planBusy=true
+    try{
+      const r=await planner({...c,op:'list'})
+      if(r.enabled)window.HUDGoals?.importPlans?.(c,r.entries)
+    }catch(e){console.warn('目标同步暂不可用')}
+    finally{planBusy=false}
+  }
+  setInterval(()=>{if(state.view==='goals')updatePlans()},3500)
+  window.addEventListener('message',e=>{
+    if(e.source!==document.getElementById('hudchatFrame')?.contentWindow||e.origin!==state.baseOrigin||!/^task:local-[0-9a-f]{32}$/.test(e.data?.goalRoom||''))return
+    localGoal=e.data.goalRoom;goalSignature=''
+    if(e.data.openGoals){pushPosition();setView('goals')}
+    mountGoals();updatePlans()
+  })
+  function helperButton(field){
+    if(field.dataset.assisted||field.disabled||field.readOnly)return
+    field.dataset.assisted='1'
+    const btn=document.createElement('button')
+    btn.type='button';btn.className='ls-btn';btn.textContent='AI 填写'
+    btn.title='使用本机模型生成草稿，已有内容保留'
+    field.after(btn)
+    btn.onclick=async e=>{
+      e.preventDefault()
+      const context=goalContext(),before=field.value
+      const snap=window.HUDGoals?.snapshot(context)
+      const seed=before.trim()||document.querySelector('#dmPrompt')?.value?.trim()||snap?.title||state.data?.tasks?.find(t=>t.id===context.scope)?.title
+      if(!seed){btn.textContent='先写一句要求再点这里';return}
+      btn.disabled=true;btn.textContent='整理中…'
+      try{
+        const r=await planner({op:'fill',field:field.getAttribute('aria-label')||field.placeholder||field.parentNode.textContent.slice(0,30),seed})
+        if(!field.isConnected||before!==field.value||JSON.stringify(goalContext())!==JSON.stringify(context))return
+        if(!r.value){btn.textContent=r.error||'请检查本地模型';return}
+        if(before&& !confirm('采用这份 AI 草稿？取消可保留原文。\n\n'+r.value))return
+        field.value=r.value.slice(0,field.maxLength>0?field.maxLength:3000);field.dispatchEvent(new Event('input',{bubbles:true}))
+      }catch{btn.textContent='模型未就绪，重试'}
+      finally{btn.disabled=false;if(btn.textContent==='整理中…')btn.textContent='AI 填写'}
+    }
+  }
+  const wireInputs=()=>document.querySelectorAll('#pane-goals textarea,#pane-goals input:not([type]),#pane-legion textarea,#dispatchBackdrop textarea,#dmTitle').forEach(helperButton)
+  new MutationObserver(wireInputs).observe(document.body,{childList:true,subtree:true})
   function goalContext() {
+    if(localGoal&&state.view==='goals')return {scope:localGoal,threadId:''}
     const scope = state.scope;
     const data = state.data;
     const thread = data?.currentThreadId;
@@ -315,7 +362,7 @@
     goalSignature = signature;
     window.HUDWorkbook?.mount(document.getElementById('hud-workbook'), context);
     if (!window.HUDGoals?.mount) { host.textContent = '目标组件暂不可用，请刷新工作台。'; return; }
-    window.HUDGoals.mount(host, context);
+    window.HUDGoals.mount(host, context);void updatePlans();
     const subscription = JSON.stringify([scope, threadId]);
     if (transport.isPanel && goalSubscription !== subscription) {
       goalSubscription = subscription;
@@ -4457,7 +4504,8 @@
         </div>
       </div>
       <div class="pop-section">
-        <div class="pop-row"><strong>协作技能</strong><button type="button" id="dutyDemo" class="ls-btn" ${dutyDemoBusy?'disabled':''}>${dutyDemoBusy?'演练中…':'离线演练'}</button></div>
+        <div style="margin-bottom:12px"><strong>目标板 · 每次发送后</strong><select id="autoPlanner" aria-label="目标自动整理" style="margin-left:8px;max-width:60%"><option>读取中…</option></select><div class="pop-sub" style="white-space:normal">默认本机提取。选择 Ollama 后，任务句会交给该本地模型整理，建议单列。未开启云端代填。</div></div>
+        <div class="pop-row"><strong>协作技能</strong><button type="button" class="ls-btn" id="learnKit">学习室</button><button type="button" id="dutyDemo" class="ls-btn" ${dutyDemoBusy?'disabled':''}>${dutyDemoBusy?'演练中…':'离线演练'}</button></div>
         <div class="pop-sub" role="status" style="white-space:normal;line-height:1.6">${esc(dutyDemoText)}</div>
         <details style="font-size:12px;line-height:1.7;margin-top:6px"><summary>在聊天中试试</summary>用任务分工列出验收项，先不派发。<br>独立复核这份方案，找一个反例。<br>核对这次派发的回执，避免重复。<br>像第一次使用那样检查窄屏和返回。<br>整理一份脱敏的接续说明。</details>
       </div>
@@ -4476,6 +4524,28 @@
         <div class="status-row"><span>Computer Use 权限</span><span class="status-badge ${ds?.cuReady ? 'st-done">已就绪' : 'st-blocked">' + esc(ds?.cuMessage || '待授权')}</span></div>
       </div>
     `;
+    pop.querySelector('#learnKit').onclick=async()=>{
+      try{
+        const {html}=await transport.api('/api/hud-lessons')
+        const box=document.createElement('dialog'),inside=document.createElement('iframe'),back=document.createElement('button')
+        box.style.cssText='width:min(930px,94vw);height:88vh;padding:12px;border-radius:18px;background:var(--paper);color:inherit;border:1px solid var(--line)'
+        inside.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
+        inside.setAttribute('referrerpolicy','no-referrer');inside.title='暮景学习室';inside.srcdoc=html
+        inside.style.cssText='width:100%;height:calc(100% - 40px);border:0;border-radius:12px'
+        back.className='ls-btn';back.textContent='关闭学习室';back.onclick=()=>box.close()
+        box.onclose=()=>box.remove();box.append(back,inside);document.body.append(box);box.showModal()
+      }catch{dutyDemoText='学习室未加载，请检查本版安装文件。';renderSettingsPopover()}
+    }
+    const sel=pop.querySelector('#autoPlanner')
+    planner({op:'settings'}).then(cfg=>{
+      sel.replaceChildren(new Option('关闭','-'),new Option('本机规则',''))
+      for(const m of new Set([...cfg.models,cfg.model]))if(m)sel.add(new Option('AI · '+m,m))
+      sel.value=cfg.enabled?cfg.model:'-'
+      sel.onchange=async()=>{
+        try{const r=await planner({op:'set',enabled:sel.value!=='-',model:sel.value==='-'?'':sel.value});if(!r.ok)throw Error()}
+        catch{sel.replaceChildren(new Option('未保存，请重开设置',''))}
+      }
+    }).catch(()=>sel.replaceChildren(new Option('暂不可用','')))
     pop.querySelector('#dutyDemo').onclick=async()=>{
       if(dutyDemoBusy)return;
       dutyDemoBusy=true;dutyDemoText='正在临时数据库中核对任务状态…';renderSettingsPopover();
@@ -4656,6 +4726,7 @@
       autoOpened=true;
       if (typeof msg.id !== 'string' || !msg.id) return;
       state.scopeChosen = true;
+      localGoal=/^task:local-[a-f0-9]{32}$/.test(msg.id)?msg.id:'';
       state.selectedSession=msg.isTask ? '' : msg.id;
       const matches=state.data?.tasks?.filter(t=>msg.isTask?t.id===msg.id:t.sources?.includes(msg.id));
       const id=msg.isTask&&validFlowTask(msg.id)?msg.id:matches?.length===1 ? matches[0].id : 'live';

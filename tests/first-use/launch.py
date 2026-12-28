@@ -19,7 +19,7 @@ def start():
 for stage in ['first','restart']:
  p,url=start()
  try:
-  subprocess.run(['node',sys.argv[1],stage],env=dict(os.environ,HUD_TEST_URL=url),check=True,timeout=195)
+  subprocess.run(['node',sys.argv[1],stage],env=dict(os.environ,HUD_TEST_URL=url),check=True,timeout=365)
  finally:
   subprocess.run(['taskkill','/F','/T','/PID',str(p.pid)])
   time.sleep(2)

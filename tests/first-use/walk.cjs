@@ -22,9 +22,7 @@ if(stage==='first'){
 }
 await f.locator('#threads .room').filter({hasText:name}).first().click()
 await p.waitForTimeout(600);await shot('opened')
-await f.locator('.foldKey').click()
-await f.locator('.folioRail button[aria-label="更多工具"]').click()
-await f.locator('.folioExtra button[aria-label="一起讨论"]').click()
+await f.getByRole('button',{name:'开会与回稿'}).click()
 await f.locator('#round[open]').waitFor()
 await p.waitForTimeout(700);await shot('meeting')
 console.log('meeting', (await f.locator('#round').innerText()).slice(0,370))
@@ -38,8 +36,11 @@ if(stage==='first'){
  await shot('checks')
  if(process.env.AI_TEST==='yes'){
  await f.getByLabel('派单方式').selectOption('ollama')
+ p.once('dialog',d=>d.accept())
+ await f.getByText('用本机模型自动整理目标板',{exact:false}).first().click()
+ await p.waitForTimeout(1500)
  await topic.fill('Review this plan for first time users: ship the app without an install guide. Give one risk and a concrete check in one short English sentence.')
- await f.locator('#round input[type=checkbox]').last().check()
+ await f.locator('#round #shareRound').last().check()
  await f.getByRole('button',{name:'确认派单'}).click()
  await f.locator('#round .agent').filter({hasText:'互评已回'}).nth(1).waitFor({timeout:155000})
  await shot('reviews')
@@ -50,7 +51,27 @@ console.log('RECEIPTS',await f.locator('#round .agent').allTextContents())
 if(process.env.AI_TEST==='yes')assert.equal(await f.locator('#round .agent').filter({hasText:'互评已回'}).count(),2)
 await p.setViewportSize({width:390,height:770})
 await shot('narrow')
-console.log('errors',errors)
+await p.setViewportSize({width:1240,height:800})
+await f.getByText('军团与 Herdr 蜂群',{exact:true}).click()
+await p.waitForTimeout(1100);await shot('teams')
+console.log('squads',await f.locator('#round details select option').allTextContents())
+await f.getByRole('button',{name:'本群目标板'}).click()
+await p.waitForTimeout(1000);await shot('goals')
+console.log('goals',(await p.locator('#pane-goals').innerText()).slice(0,280))
+assert((await p.locator('#pane-goals').innerText()).includes('访客'))
+if(process.env.AI_TEST==='yes'){
+ await p.getByText(/AI · |模型未就绪/).first().waitFor({timeout:85000})
+ console.log('planner', (await p.locator('#pane-goals').innerText()).match(/(AI · [^\n]+|模型未就绪[^\n]*)/)?.[0])
+}
+await p.getByRole('button',{name:'新增子目标'}).first().click()
+await p.locator('#pane-goals textarea').first().fill('核对 Windows 发布包')
+if(process.env.AI_TEST==='yes'&&stage==='first'){
+ p.once('dialog',d=>d.accept())
+ await p.locator('#pane-goals').getByRole('button',{name:'AI 填写'}).first().click()
+ await p.waitForFunction(()=>document.querySelector('#pane-goals textarea').value!=='核对 Windows 发布包',null,{timeout:80000})
+ console.log('AI fill ready')
+}
+await shot('edit');console.log('errors',errors)
 } catch(e){await shot('problem');console.log((await p.frameLocator('#hudchatFrame').locator('#round').innerText({timeout:1500}).catch(()=>'' )).slice(0,490));console.log(String(e).replace(/token=[^&\s]+/g,'redacted').slice(0,450));process.exitCode=1}
 finally{await browser.close()}
 })()

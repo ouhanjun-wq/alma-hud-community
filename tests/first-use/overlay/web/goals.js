@@ -943,8 +943,14 @@
       const controls = line(button('追加指令', appendView), button('待核 ' + pending + ' · 收件区 ' + inbox, inboxView));
       if (weights.size) controls.append(button('汇总分工草案', () => batchView(weights)));
       body.append(controls);
+      if(data.lastPlan){
+        const p=data.lastPlan
+        body.append(note(p.source+' · '+p.route+' · 仅记录，不自动派发'))
+        if(p.question)body.append(note('待澄清 · '+p.question))
+        if(p.suggestion)body.append(note('AI 建议 · '+p.suggestion))
+      }
       if (!items.size) {
-        body.append(el('h3', '', '先写下主目标'), note('再拆分可验收的子目标，关联依赖与需要保留的内容。仅在本机保存，不会自动派单。'),
+        body.append(el('h3', '', '发送一句任务，目标会在这里更新'), note('也可以手动建立目标。本机提取只生成待复核项。'),
           button('新增主目标', () => editor('main'), 'primary'));
         return;
       }
@@ -1030,6 +1036,35 @@
     return { root, key, scope, threadId, sync, heading, locate: showLocated, busy: () => !['tree','history'].includes(mode) };
   }
 
+  // Only import immutable extracts; never turn a plan into execution evidence.
+  function importPlans(context,entries){
+    const ctx=identify(context)
+    if(!ctx||!activeContext(ctx)||!entries.length||[...panels.values()].some(p=>p.key===ctx.key&&p.busy()))return
+    const {data,items}=read(ctx.key)
+    const seen=new Set(data.autoSeen||[])
+    let dirty=false
+    for(const e of entries){
+      if(seen.has(e.key))continue
+      seen.add(e.key);dirty=true
+      const head=Array.from(items.values()).find(x=>x.kind==='main')
+      data.lastPlan={route:e.route,source:e.source,suggestion:safeName(e.suggestion,''),question:e.action==='question'?safeName(e.main,''):''}
+      if(e.action==='question')continue
+      function add(kind,value,replace){
+        const text=safeName(value,'')
+        if(!text||Array.from(items.values()).some(i=>i.text===text))return
+        const id=replace?.id||newId()
+        const change=revise(data,items,{id,kind,text,state:'review',deps:replace?.deps||[]},replace?'更新自动目标':'提取'+kinds[kind],e.source)
+        data.autoVersions??={};data.autoVersions[id]=change.v
+      }
+      if(!head)add('main',e.main)
+      else if(e.action==='revise'&&head.v===data.autoVersions?.[head.id]&&head.state==='review')add('main',e.main,head)
+      else add('child',e.main)
+      for(const x of e.children)add('child',x)
+      for(const x of e.keep)add('keep',x)
+    }
+    if(dirty){data.autoSeen=[...seen].slice(-300);write(ctx.key,data);refresh(ctx.key)}
+  }
+
   function mount(host, context = {}) {
     if (!host?.replaceChildren) return;
     for (const node of panels.keys()) if (node !== host && !node.isConnected) panels.delete(node);
@@ -1055,5 +1090,5 @@
     next.locate();
   }
 
-  window.HUDGoals = Object.freeze({ mount, snapshot, addSuggestion, locate, ingest: input => ingest(input) });
+  window.HUDGoals = Object.freeze({ mount, importPlans, snapshot, addSuggestion, locate, ingest: input => ingest(input) });
 })();

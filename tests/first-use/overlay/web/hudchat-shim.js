@@ -2284,7 +2284,7 @@ const note=(p,s)=>el(p,'div',s,'muted'),row=p=>el(p,'div','','rr')
 function input(root,hint,value=''){const t=el(root,'textarea');t.placeholder=hint;t.setAttribute('aria-label',hint);t.rows=3;t.maxLength=12000;t.value=value;return t}
 function option(s,k,v){const o=el(s,'option',v);o.value=k;return o}
 async function groupPanel(){
- const gen=clear(),key=room
+ const gen=clear(),key=room; parent.postMessage({goalRoom:key},location.origin)
  const send=async(op,more={})=>{
   const res=await fetch('/api/group-checks',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify({room:key,op,...more})})
   const data=await res.json()
@@ -2303,7 +2303,7 @@ async function groupPanel(){
  const hint=note(form,''),pick=row(form),draft=input(form,'本轮公开议题')
  draft.maxLength=3000;draft.style.width='100%';draft.id='groupTopic'
  const consent=el(form,'label'),agree=el(consent,'input')
- agree.type='checkbox';consent.append(document.createTextNode(' 允许向所选成员发送本轮议题和首稿，自动收回互评'))
+ agree.type='checkbox';agree.id='shareRound';consent.append(document.createTextNode(' 允许向所选成员发送本轮议题和首稿，自动收回互评'))
  const actions=row(form),members=[]
  const launch=button(actions,'开始检查',async()=>{
   if(draft.value.trim().length<3)throw Error('请先填写至少三个字的议题')
@@ -2311,6 +2311,71 @@ async function groupPanel(){
   const data=await send('dispatch',{id:crypto.randomUUID(),previous:prior,confirm:true,topic:draft.value.trim(),mode:mode.value,members:members.map(m=>m.value)})
   draft.value='';agree.checked=false;warn.textContent='';paint(data.records);main.scrollTop=0
  })
+ const help=el(form,'div','','rr')
+ const auto=el(form,'label')
+ const enable=el(auto,'input');enable.type='checkbox'
+ auto.append(document.createTextNode(' 用本机模型自动整理目标板'))
+ auto.hidden=!cfg.models.length
+ const status=el(auto,'small')
+ const configure=async body=>{
+   const res=await fetch('/api/natural-plan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify(body)})
+   return res.json()
+ }
+ if(cfg.models.length) {
+   const settings=await configure({op:'settings'})
+   enable.checked=!!settings.model&&settings.enabled
+   enable.onchange=async()=>{
+    const model=members[0]?.value||cfg.models[0]
+    if(enable.checked&&!confirm('对今后普通会话和本群的任务句启用本机模型 '+model+'？只在这台设备处理，隐私会话跳过。可在外观与通道里关闭。')){enable.checked=false;return}
+    try{const r=await configure({op:'set',model:enable.checked?model:'',enabled:true});if(!r.ok)throw Error();status.textContent=enable.checked?' · '+model:' · 本机规则'}catch{enable.checked=!enable.checked;status.textContent='未保存'}
+   }
+ }
+ 
+ button(help,'AI 填写议题',async()=>{
+  const seed=draft.value.trim()||title
+  const res=await fetch('/api/natural-plan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify({op:'fill',field:'会议议题与验收要求',seed})})
+  const r=await res.json()
+  if(!valid()||generation!==gen||!draft.isConnected||(draft.value.trim()||title)!==seed)return
+  if(!r.value)throw Error(r.error||'本地模型不可用')
+  if(!draft.value||confirm('是否采用草稿？\n'+r.value))draft.value=r.value.slice(0,3000)
+ })
+ button(help,'本群目标板',()=>{modal.close();parent.postMessage({goalRoom:key,openGoals:true},location.origin)})
+ const teams=disclosure(form,'军团与 Herdr 蜂群')
+ const teamList=el(teams,'div')
+ teams.ontoggle=async()=>{
+  if(!teams.open)return
+  teamList.replaceChildren();note(teamList,'读取本机可用队伍…')
+  try{
+   const roster=await request('resources')
+   if(!valid()||gen!==generation)return
+   teamList.replaceChildren()
+   const select=el(teamList,'select');select.setAttribute('aria-label','队伍或蜂群');select.style.maxWidth='100%'
+   const entries=[]
+   for(const s of roster.squads||[])if(s?.name&&!s.active)entries.push({type:'deploy',key:s.name,label:'军团 · '+s.name})
+   for(const s of roster.swarms||[])if(s?.id)entries.push({type:'post',key:s.id,label:'Herdr 蜂群 · '+(s.name||s.id)})
+   if(!entries.length){select.remove();note(teamList,'没有可用队伍。先在 Alma 配置军团或启动 Herdr 蜂群。');return}
+   entries.forEach((x,i)=>option(select,String(i),x.label))
+   const result=note(teamList,'沿用上方公开议题。军团会启动行动，蜂群将收到一条消息。可能使用已配置服务和额度。')
+   button(teamList,'核对并发送',async()=>{
+    const text=draft.value.trim(),e=entries[Number(select.value)]
+    if(!text)throw Error('请先填写上方议题')
+    if(!confirm('请确认接收方、内容与可能的模型费用。\n'+e.label+'\n'+text))return
+    const r=await request(e.type,{target:e.key,text,confirm:true,id:'group-'+key})
+    result.textContent=r.result+' · 实际完成情况请按原单核对'
+   })
+   button(teamList,'查看进展',async()=>{
+    const e=entries[Number(select.value)]
+    if(e.type==='post'){
+     const r=await request('board',{target:e.key})
+     result.textContent=(r.posts||[]).slice(-5).map(p=>p.agent+' · '+p.text).join('\n')||'尚无回稿'
+    }else{
+     const r=await request('resources')
+     result.textContent=(r.ops||[]).map(o=>o.id+' · '+o.state).join('\n')||'没有进行中的行动。请在原任务查看历史。'
+    }
+   })
+  }catch{teamList.replaceChildren();note(teamList,'读取失败，收起后可重试。')}
+ }
+
  function prepare(){
   const local=mode.value==='checks',desk=mode.value==='desktop'
   consent.hidden=local;agree.checked=false;members.length=0;pick.replaceChildren()
@@ -2333,7 +2398,7 @@ async function groupPanel(){
    if(t){
     for(const [i,item] of [...records].reverse().entries()){
      const wrap=i?disclosure(recent,'第 '+(records.length-i)+' 轮 · '+item.topic.slice(0,30)):recent
-     el(wrap,'h3',item.topic)
+     el(wrap,'h3',item.topic);note(wrap,'回稿待你核验 · 不代表已采纳')
      if(item.interrupted)note(wrap,'运行中断。请核对原单，不会自动补发。')
      for(const x of item.rows){
       const card=el(wrap,'div','','duty');el(card,'strong',x.name+' · '+x.state,'agent');note(card,x.job)
@@ -2961,6 +3026,18 @@ modal.onclose=()=>{stopClock();snapshot=null;layout?.abort();clearTimeout(timer)
 const protect=()=>new MutationObserver(()=>{if(modal.open&&!valid())modal.close()}).observe(document.body,{attributes:true,attributeFilter:['class']})
 if(document.body)protect();else document.addEventListener('DOMContentLoaded',protect,{once:true})
 function setupLens(){
+ const openKey=document.createElement('button')
+ openKey.type='button';openKey.className='note-action';openKey.textContent='开会与回稿'
+ openKey.style.cssText='display:inline-flex!important;align-items:center;color:var(--accent);background:var(--wash);font-size:12px;padding:4px 9px;border-radius:12px;flex:none;white-space:nowrap'
+ openKey.onclick=()=>{if(current?.group)window.openRound(current)}
+ const header=document.querySelector('#heading')
+ const updateKey=()=>{
+  if(current?.group&&/^task:local-[0-9a-f]{32}$/.test(current.id)&&!document.body.matches('.protected,.locked')&&header.querySelector('#round-open')){
+   if(!openKey.isConnected)header.after(openKey)
+  }else openKey.remove()
+ }
+ if(header){new MutationObserver(updateKey).observe(header,{subtree:true,childList:true});updateKey()}
+
  const attach=()=>{
   const anchor=document.querySelector('#round-open')
   if(anchor&&!anchor.parentNode.querySelector('.lensOpen')){
@@ -3712,4 +3789,30 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(e.target.closest('.olioDrop'))requestAnimationFrame(()=>{document.querySelectorAll('.olioMenu:not([hidden]) .oArt button').forEach((n,i)=>n.animate([{opacity:0,transform:'perspective(620px) translateY(9px) rotateX(12deg)'},{opacity:1,transform:'none'}],{duration:310,delay:65+i*30,fill:'backwards',easing:'cubic-bezier(.16,.78,.26,1)'}))})
  },true)
 } if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindMotion,{once:true});else bindMotion()
+})()
+
+;(()=>{
+ const seen=new WeakSet()
+ function wire(){
+  for(const field of document.querySelectorAll('.note-editor textarea,.note-editor input[aria-label="群聊名称"],#round textarea:not(#groupTopic)')){
+   if(seen.has(field)||field.disabled||field.readOnly||field.type==='search')continue
+   seen.add(field)
+   const btn=document.createElement('button');btn.type='button';btn.textContent='AI 填写';field.after(btn)
+   btn.onclick=async()=>{
+    const original=field.value,context=field.closest('form,dialog'),key=document.querySelector('#heading b')?.textContent
+    const seed=original.trim()||context?.querySelector('textarea')?.value?.trim()||key
+    if(!seed){btn.textContent='先输入关键词，再点此整理';return}
+    btn.disabled=true
+    try{
+     const r=await fetch('/api/natural-plan',{method:'POST',headers:{Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token,'Content-Type':'application/json'},body:JSON.stringify({op:'fill',field:field.placeholder,seed})})
+     const x=await r.json()
+     if(!field.isConnected||field.value!==original||key!==document.querySelector('#heading b')?.textContent)return
+     if(!x.value){btn.textContent=x.error||'重试';return}
+     if(original&&!confirm('是否采用本机模型草稿？\n'+x.value))return
+     field.value=x.value.slice(0,field.maxLength>0?field.maxLength:2000);field.dispatchEvent(new Event('input',{bubbles:true}))
+    }catch{btn.textContent='填写失败，重试'}finally{btn.disabled=false}
+   }
+  }
+ }
+ new MutationObserver(wire).observe(document.documentElement,{subtree:true,childList:true})
 })()
