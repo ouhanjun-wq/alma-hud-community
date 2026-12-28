@@ -1,0 +1,209 @@
+--- a/bridge/hud_worker.py
++++ b/bridge/hud_worker.py
+@@ -306,7 +306,7 @@
+     os.umask(0o077)
+     # Drain complete frames before selecting again, including pipelined requests.
+     buf=bytearray()
+-    while select.select([0],[],[],120)[0]:
++    while os.name=="nt" or select.select([0],[],[],120)[0]:
+         data=os.read(0,65536)
+         if not data:break
+         buf.extend(data)
+--- a/bridge/hudchat_full.py
++++ b/bridge/hudchat_full.py
+@@ -1074,7 +1074,7 @@
+     if op == "--tasknote":
+         tasknotes_py = HUDCHAT_DIR / "tasknotes.py"
+         proc = subprocess.run(
+-            ["/usr/bin/python3", "-IB", str(tasknotes_py)],
++            [sys.executable, "-IB", str(tasknotes_py)],
+             input=sys.stdin.buffer.read(),
+             stdout=subprocess.PIPE,
+             stderr=subprocess.DEVNULL,
+--- a/bridge/roomArchive.py
++++ b/bridge/roomArchive.py
+@@ -1,6 +1,10 @@
+ """Make the same initial, empty sharing scope used by the owner's board helper.
+ No desktop control, message reading from other tasks or remote calls.
+ """
++import sys
++from pathlib import Path
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++import winlock as fcntl
+ import sys, os, re, json, fcntl
+ from pathlib import Path
+ def start(room):
+--- a/bridge/vendor_hudchat/Discussion/board.py
++++ b/bridge/vendor_hudchat/Discussion/board.py
+@@ -1,6 +1,9 @@
+ """An opt-in task board, drawn from public HUD replies. No API keys or model calls."""
++import sys
+ from pathlib import Path
+-import argparse,subprocess,datetime,time,fcntl,hashlib,json,os,re,sys,tempfile
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++import winlock as fcntl
++import argparse,subprocess,datetime,time,hashlib,json,os,re,sys,tempfile
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ import threadkit as kit
+ BASE=Path.home()/'AI-Collab'/'群聊'
+@@ -222,7 +225,7 @@
+ def stage_file(p,folder):
+     sha=digest(p.read_text())
+     helper=Path.home()/'.codex/gemini-route/share_materials.py'
+-    out=json.loads(subprocess.check_output(['/usr/bin/python3','-IB',str(helper),folder,str(p)]))
++    out=json.loads(subprocess.check_output([sys.executable,'-IB',str(helper),folder,str(p)]))
+     if digest((Path(folder).expanduser()/out['directory']/p.name).read_text())!=sha:
+         raise ValueError('交接副本版本不匹配，不发送')
+     print(json.dumps(out,ensure_ascii=False))
+--- /dev/null
++++ b/bridge/vendor_hudchat/Discussion/winlock.py
+@@ -0,0 +1,5 @@
++import msvcrt,os
++LOCK_EX=1
++def flock(f,mode):
++    fd=f if isinstance(f,int) else f.fileno()
++    pos=os.lseek(fd,0,1);os.lseek(fd,0,0);msvcrt.locking(fd,msvcrt.LK_LOCK,1);os.lseek(fd,pos,0)
+--- a/bridge/vendor_hudchat/feedback.py
++++ b/bridge/vendor_hudchat/feedback.py
+@@ -1,6 +1,9 @@
+ """Task-bound public annotations. Only the originating Codex thread may relay them."""
++import sys
+ from pathlib import Path
+-import os,sys,re,time,json,fcntl,subprocess,contextlib
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++import winlock as fcntl
++import os,sys,re,time,json,subprocess,contextlib
+ sys.path.insert(0,str(Path(__file__).resolve().parent/'Discussion'))
+ import board as B
+ 
+--- a/bridge/vendor_hudchat/room_index.py
++++ b/bridge/vendor_hudchat/room_index.py
+@@ -10,6 +10,7 @@
+         return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+     except OSError:return None
+ def folder():
++    if os.name=="nt":raise OSError("no POSIX cache")
+     ROOT.mkdir(parents=True,exist_ok=True,mode=0o700)
+     s=ROOT.lstat()
+     if ROOT.resolve()!=ROOT or not stat.S_ISDIR(s.st_mode) or s.st_uid!=os.getuid() or s.st_mode&0o077:raise OSError()
+--- a/bridge/vendor_hudchat/tasknotes.py
++++ b/bridge/vendor_hudchat/tasknotes.py
+@@ -1,6 +1,9 @@
+ """Task-local annotations and read-only projections of approved HUD discussions."""
++import sys
+ from pathlib import Path
+-import os, sys, json, re, time, fcntl, hashlib
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++import winlock as fcntl
++import os, sys, json, re, time, hashlib
+ sys.path.insert(0,str(Path(__file__).resolve().parent/'Discussion'))
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ import board as B
+--- a/bridge/vendor_hudchat/tasks.py
++++ b/bridge/vendor_hudchat/tasks.py
+@@ -387,7 +387,7 @@
+     if not re.fullmatch('task:(?:list|[a-f0-9]{18}|split:[a-f0-9]{18}|(?:join|add):[a-f0-9]{18}:[a-f0-9]{18})',key):
+         return dict(error='任务编号无效。')
+     if key.startswith(('task:join:','task:split:','task:add:')):
+-        import fcntl
++        import winlock as fcntl
+         ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
+         with open(ROOT/'groups.lock','a') as lock:
+             fcntl.flock(lock,fcntl.LOCK_EX)
+--- /dev/null
++++ b/bridge/vendor_hudchat/winlock.py
+@@ -0,0 +1,5 @@
++import msvcrt,os
++LOCK_EX=1
++def flock(f,mode):
++    fd=f if isinstance(f,int) else f.fileno()
++    pos=os.lseek(fd,0,1);os.lseek(fd,0,0);msvcrt.locking(fd,msvcrt.LK_LOCK,1);os.lseek(fd,pos,0)
+--- /dev/null
++++ b/bridge/winlock.py
+@@ -0,0 +1,5 @@
++import msvcrt,os
++LOCK_EX=1
++def flock(f,mode):
++    fd=f if isinstance(f,int) else f.fileno()
++    pos=os.lseek(fd,0,1);os.lseek(fd,0,0);msvcrt.locking(fd,msvcrt.LK_LOCK,1);os.lseek(fd,pos,0)
+--- a/main.mjs
++++ b/main.mjs
+@@ -320,7 +320,7 @@
+   if (!/^task:[a-f0-9]{18}$/.test(room) || !path2.isAbsolute(folder || "") || !fs2.existsSync(path2.join(HOME, ".ai-collab", "board.py"))) return;
+   const helper = path2.join(folder, "bridge/roomArchive.py");
+   if (!fs2.existsSync(helper) || fs2.realpathSync(helper) !== helper) return;
+-  execFile("/usr/bin/python3", ["-IB", helper, room], { timeout: 2e4, maxBuffer: 256e3 }, () => {
++  execFile(process.env.ALMA_HUD_PYTHON, ["-IB", helper, room], { timeout: 2e4, maxBuffer: 256e3 }, () => {
+   });
+ }
+ function readOnly(p) {
+@@ -3589,7 +3589,7 @@
+   pending = /* @__PURE__ */ new Map();
+   connect() {
+     if (this.worker) return this.worker;
+-    const child = spawn3(PYTHON_BIN, ["-IBu", path15.join(path15.dirname(HUDCHAT_ADAPTER), "hud_worker.py")], { stdio: ["pipe", "pipe", "pipe"] });
++    const child = spawn3(PYTHON_BIN, ["-X","utf8","-IBu", path15.join(path15.dirname(HUDCHAT_ADAPTER), "hud_worker.py")], { stdio: ["pipe", "pipe", "pipe"] });
+     this.worker = child;
+     child.stderr.resume();
+     const fail = () => {
+@@ -3643,7 +3643,7 @@
+   runPython(args, timeoutMs = 15e3, stdinText) {
+     if (this.disposed) return Promise.reject(new Error("HudChatClient disposed"));
+     return new Promise((resolve, reject2) => {
+-      const proc = spawn3(PYTHON_BIN, args, { stdio: ["pipe", "pipe", "pipe"] });
++      const proc = spawn3(PYTHON_BIN, ["-X","utf8",...args], {windowsHide:true, stdio: ["pipe", "pipe", "pipe"] });
+       this.activeProcs.add(proc);
+       const chunks = [];
+       let errText = "";
+@@ -4289,6 +4289,12 @@
+   onAC = void 0;
+   powerAt = 0;
+   readPower() {
++    if (process.platform === "win32" && Date.now() - this.powerAt >= 60000) {
++      this.powerAt=Date.now();
++      execFile3(process.env.ALMA_HUD_PYTHON,["-IB","-c","import ctypes as c; a=c.create_string_buffer(12);print(a.raw[0] if c.windll.kernel32.GetSystemPowerStatus(a) else 255)"],{timeout:3500,windowsHide:true},(err,out)=>{
++        if(this.disposed)return;const ac=!err&&out.trim()==="1";if(this.onAC!==ac){this.onAC=ac;this.schedulePublish()}
++      });return;
++    }
+     if (process.platform !== "darwin" || Date.now() - this.powerAt < 6e4) return;
+     this.powerAt = Date.now();
+     execFile3("/usr/bin/pmset", ["-g", "batt"], { timeout: 1200 }, (err, stdout) => {
+@@ -6310,7 +6316,9 @@
+       this.mini = void 0;
+       return false;
+     }
+-    const child = spawn4(path17.join(this.opts.webDir, "../bridge/HUDReader.app/Contents/MacOS/HUDInbox"), [], { stdio: ["pipe", "pipe", "ignore"] });
++    const child = spawn4(path17.resolve(this.opts.webDir, "../../../Alma.exe"), ["--hud-reader"], { stdio: ["pipe", "pipe", "ignore"] });
++    child.stdin?.on("error",()=>{});
++    child.stdin?.write(this.getBaseUrl()+"/hudchat/?mini=1&token="+encodeURIComponent(this.token)+"\n");
+     this.mini = child;
+     const clear = () => {
+       if (this.mini === child) this.mini = void 0;
+@@ -6538,6 +6546,18 @@
+       return;
+     }
+     try {
++      if (url.pathname === "/api/duty-demo") {
++        if (req.method !== "POST" || req.headers.authorization !== "Bearer " + this.token || (req.headers.origin && req.headers.origin !== this.getBaseUrl()) || !req.headers["content-type"]?.startsWith("application/json")) return this.sendJson(res,403,{ok:false});
++        if(this.demoBusy)return this.sendJson(res,409,{ok:false});
++        this.demoBusy=true;
++        const file=path17.resolve(this.opts.webDir,"../../../alma-server/resources/bundled-skills/alma-duty/demo.py");
++        execFile3(process.env.ALMA_HUD_PYTHON,["-IB",file],{windowsHide:true,timeout:10000,maxBuffer:32768},(err,out)=>{
++          this.demoBusy=false;
++          const ok=!err&&out.includes("PASS")&&out.includes("archive");
++          this.sendJson(res,ok?200:503,{ok,steps:ok?out.trim().split("\n").length-1:0});
++        });
++        return;
++      }
+       if (url.pathname === "/api/roundtable") {
+         if (req.method !== "POST" || req.headers.authorization !== "Bearer " + this.token || req.headers.origin && req.headers.origin !== this.getBaseUrl() || !req.headers["content-type"]?.startsWith("application/json")) return this.sendJson(res, 403, { ok: false });
+         try {
+@@ -6555,7 +6575,7 @@
+             this.sendJson(res, 200, { ok: true });
+             return;
+           }
+-          const child = spawn4(path17.join(this.opts.webDir, "../bridge/IndexWindow"), [], { stdio: ["pipe", "ignore", "ignore"] });
++          const child = spawn4(path17.resolve(this.opts.webDir, "../../../Alma.exe"), ["--hud-index"], { stdio: ["pipe", "ignore", "ignore"] });
+           this.indexChild = child;
+           const clear = () => {
+             if (this.indexChild === child) this.indexChild = void 0;

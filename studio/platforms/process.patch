@@ -1,0 +1,25 @@
+--- a/internal/hud/hud.go
++++ b/internal/hud/hud.go
+@@ -8,7 +8,6 @@
+ 	"os"
+ 	"path/filepath"
+ 	"sync"
+-	"syscall"
+ 	"time"
+ )
+ 
+@@ -34,14 +33,6 @@
+ 			Label: "待连接",
+ 		},
+ 	}
+-}
+-
+-func processAlive(pid int) bool {
+-	if pid <= 0 {
+-		return false
+-	}
+-	err := syscall.Kill(pid, 0)
+-	return err == nil || err == syscall.EPERM
+ }
+ 
+ // Discover reads and health-checks ~/.config/alma/plugin-runtime/hud-suite.json.

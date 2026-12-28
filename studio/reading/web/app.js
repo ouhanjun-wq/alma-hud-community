@@ -4423,6 +4423,7 @@
   }
 
   /* ---------------- 设置弹窗（底色 + 深浅 + 动效 + 自动路由 + 桌面通道） ---------------- */
+  let dutyDemoBusy=false,dutyDemoText='模拟一次分工、回稿、独立复核和归档。无需账号，不调用模型。';
   let lookNotice='米纸 · 书页排版 · Charter 正文 · Menlo 代码';
   function renderSettingsPopover() {
     const pop = document.getElementById('settingsPopover');
@@ -4436,7 +4437,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.1.3 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.1.4 · 纸墨统一风格</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -4456,6 +4457,11 @@
         </div>
       </div>
       <div class="pop-section">
+        <div class="pop-row"><strong>协作技能</strong><button type="button" id="dutyDemo" class="ls-btn" ${dutyDemoBusy?'disabled':''}>${dutyDemoBusy?'演练中…':'离线演练'}</button></div>
+        <div class="pop-sub" role="status" style="white-space:normal;line-height:1.6">${esc(dutyDemoText)}</div>
+        <details style="font-size:12px;line-height:1.7;margin-top:6px"><summary>在聊天中试试</summary>用任务分工列出验收项，先不派发。<br>独立复核这份方案，找一个反例。<br>核对这次派发的回执，避免重复。<br>像第一次使用那样检查窄屏和返回。<br>整理一份脱敏的接续说明。</details>
+      </div>
+      <div class="pop-section">
         <div style="font-size:11.5px;font-weight:640;color:var(--second)">自动额度选模路由</div>
         ${(r?.candidates || []).map((c) => `
           <div class="status-row">
@@ -4470,6 +4476,16 @@
         <div class="status-row"><span>Computer Use 权限</span><span class="status-badge ${ds?.cuReady ? 'st-done">已就绪' : 'st-blocked">' + esc(ds?.cuMessage || '待授权')}</span></div>
       </div>
     `;
+    pop.querySelector('#dutyDemo').onclick=async()=>{
+      if(dutyDemoBusy)return;
+      dutyDemoBusy=true;dutyDemoText='正在临时数据库中核对任务状态…';renderSettingsPopover();
+      try{
+        const result=await transport.api('/api/duty-demo',{method:'POST',body:'{}'});
+        if(!result.ok)throw Error();
+        dutyDemoText='演练通过 · '+result.steps+' 步。研究员回稿，另一位复核后归档。没有发送消息或产生模型费用。';
+      }catch{dutyDemoText='演练未完成。请确认客户端资源完整后重试。'}
+      finally{dutyDemoBusy=false;if(state.settingsOpen)renderSettingsPopover()}
+    };
     studio?.prefs(pop);
     pop.scrollTop=savedTop;
     if(focusKey)pop.querySelector('['+focusKey+'="'+previousFocus.getAttribute(focusKey)+'"]')?.focus({preventScroll:true});
@@ -4674,7 +4690,7 @@
 
   document.addEventListener('click', (e) => {
     const pop = document.getElementById('settingsPopover');
-    if (state.settingsOpen && pop && !e.composedPath().includes(pop) && !e.target.closest('#settingsBtn')) {
+    if (state.settingsOpen && pop && !e.composedPath().includes(pop) && !e.composedPath().some(el=>el.matches?.('#settingsBtn,.folioTool[aria-label="外观与通道"]'))) {
       state.settingsOpen = false; pop.hidden = true;
     }
   });
@@ -5272,7 +5288,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.1.3':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.1.4':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 

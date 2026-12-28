@@ -2,19 +2,27 @@
 
 <h1 align="center">Alma × HUD Community</h1>
 
-<p align="center"><strong>3.1.3 · 暮景</strong>　把画布留给正在做的事。</p>
+<p align="center"><strong>3.1.4 · 暮景</strong>　把画布留给正在做的事。</p>
 
 <p align="center">
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Alma-HUD-Community-3.1.3-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Olio.html">试用离线小样</a>　 ·
-  <a href="studio/olio/">浏览 3.1</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Showcase.html">下载图文介绍</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-Windows-x64.zip"><strong>Windows x64 预览版</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Olio.html">试用离线小样</a>　 ·
+  <a href="studio/olio/">浏览 3.1</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Showcase.html">下载图文介绍</a>　 ·
   <a href="README-native.md">安装与升级</a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.3">版本说明</a>
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.4">版本说明</a>
 </p>
 
 [![在星轨中筛选待核事项，切换布局，再回到决定发生的时刻](studio/olio/images/tour.gif)](studio/olio/)
 
-**Apple 芯片 Mac · macOS 15+ · 约 352 MiB**　镜像包含完整客户端、运行环境与工作台。临时签名，未获 Apple 公证。[核对 SHA-256](studio/reading/SHA256.txt)
+Mac 适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 为未签名预览版，需 WebView2。请保留系统安全保护。[核对 SHA-256](studio/reading/SHA256.txt)
+
+## 3.1.4 · 一次离线演练
+
+在 HUD 工作台打开「思维流」，展开右上角工具，选择「外观与通道 → 协作技能 → 离线演练」。用模拟任务试一遍分工、回稿、独立复核与归档，全程不调用模型。
+
+Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHUD 目录里的 Alma.exe。保留同级文件夹，升级时退出旧版并解压到新目录。资料保存在 %LOCALAPPDATA%\AlmaHUDCommunity\profile。
+
+[五项内置技能](studio/skills/) · [系统差异与安装](README-native.md) · [两端校验值](studio/reading/SHA256.txt)
 
 ## 3.1.3 · 桌面图标与旧聊天
 
@@ -22,7 +30,7 @@
 
 在全景画布或星轨里打开旧聊天，连线完成后仍有流光沿箭头前进，落点随成员节奏明灭。流光表示已有交接关系，任务状态以文字为准。接电、窗口聚焦且允许动态效果时显示。
 
-[观看旧聊天切换与流光演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/pulse.mp4)
+[观看旧聊天切换与流光演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/pulse.mp4)
 
 ![暮景星轨中的模型头像与方向](studio/olio/images/orbit313.jpg)
 
@@ -38,7 +46,7 @@
 
 分派沿消息关系指向接收方，回传跟随回稿方。Codex 的双束收拢，Gemini Neon 的星芒旋转，Carbon 的棱线折返，Claude 的丝带起伏，DeepSeek 的双波回声和豆特的光环舒展，让不同参与者的连线在运动中也能区分。箭头抵达只表示回放走到了该节点，任务状态以消息记录为准。
 
-[六路慢放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/score.mp4) · [全景与星轨实录](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/motion.mp4) · [离线回放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Alma-Orbit.html)
+[六路慢放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/score.mp4) · [全景与星轨实录](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/motion.mp4) · [离线回放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-Orbit.html)
 
 演示使用模拟数据。日用增强动效需要接入电源并允许运动。原版视角和静态显示继续保留。
 
@@ -46,7 +54,7 @@
 
 桌面上有一篇初稿和两条待核的意见。点「思维流」旁的圆钮，选择「待核」。切到全景画布，看看这两条意见影响了谁。再打开时间回溯，找到分歧出现的那一步。
 
-上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
+上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
 
 | 读一段长文 | 选一幅背景 |
 | --- | --- |
@@ -79,7 +87,7 @@
 
 右上角的圆钮向左展开工具栏，图标保持原比例。窄屏把放不下的操作收进「更多工具」。电池供电、关闭增强或系统减少动态时，状态仍有文字可读。
 
-[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [3.1.3 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
+[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [3.1.4 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
 
 ## 2.1.3 · 群聊可以像一页文章那样读
 
@@ -174,7 +182,8 @@
 | 2.1.4 | 用量状态连续形变、圆钮展开、混排与断行优化。 |
 | 2.1.5 | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
 | 3.0.0 | 暮景油画、贯通窗口的玻璃背景、专注阅读、收纳式筛选与时间回溯、紧凑工具栏。 |
-| **3.1.3** | 桌面版头像、宽屏定位修复、旧聊天目录补全与常驻流光。 |
+| **3.1.4** | Windows x64 客户端预览、双平台内置五项技能和离线派单演练。 |
+| 3.1.3 | 桌面版头像、宽屏定位修复、旧聊天目录补全与常驻流光。 |
 | 3.1.1 | 全景与星轨跟随分支，六种模型交接动效，支持手动接管镜头。 |
 | 3.1.0 | 油画玻璃四格图标、Dock 状态、模型星图、卡组与群聊附件样式。 |
 

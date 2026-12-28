@@ -1,0 +1,19 @@
+{
+  "version":"1.0.1",
+  "roles":{"intake":"Alma","research":["Neon","Flash"],"build":"Codex","design":"Sonnet","verify":"Carbon","night":"follow"},
+  "seats":["Codex","Neon","Carbon","Sonnet","DeepSeek"],
+  "models":{
+    "neon":["Neon","neon-verify","agy","gemini-4-neon-high"],
+    "neonMac":["Neon","","desktop-gemini","gemini-4-neon"],
+    "flash":["DeepSeek","ds-flash","alma","deepseek:deepseek-flash"],
+    "astra":["Codex","codex-astra","codex","gpt-6.3-astra"],
+    "sonnet":["Sonnet","","desktop-claude","sonnet-5.6-medium"],
+    "carbon":["Carbon","carbon-audit","agy","gemini-4-carbon-high"]
+  },
+  "choices":{
+    "research":["neon","neonMac"], "chinese":["flash","neon","neonMac"],
+    "build":["astra"], "design":["sonnet"], "implement":["sonnet"],
+    "verify":["carbon","neon","sonnet","astra"]
+  },
+  "thresholds":[50,80,100]
+}

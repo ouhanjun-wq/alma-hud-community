@@ -1,6 +1,20 @@
-# 在 Mac 上安装 Alma × HUD Community 3.1.3
+# Mac 与 Windows 安装指南
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Alma-HUD-Community-3.1.3-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.3/Alma-HUD-Community-3.1.3-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Showcase.html)
+
+Mac 适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 为未签名预览版，需 WebView2。请保留系统安全保护。
+
+## Windows x64 预览版
+
+Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHUD 目录里的 Alma.exe。保留同级文件夹，升级时退出旧版并解压到新目录。资料保存在 %LOCALAPPDATA%\AlmaHUDCommunity\profile。
+
+Windows Server 2022 上已验证原生窗口、内置后端、工作台读数与模拟分工。未覆盖个人电脑的全部显卡、输入法、缩放与真实模型授权。Mac 专属桌面接力仍有差异。
+
+在 HUD 工作台打开「思维流」，展开右上角工具，选择「外观与通道 → 协作技能 → 离线演练」。用模拟任务试一遍分工、回稿、独立复核与归档，全程不调用模型。 [技能说明](studio/skills/) · [平台源码](studio/platforms/)
+
+# 在 Mac 上安装 Alma × HUD Community 3.1.4
+
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
 
 ## 第一次看思维流
 
@@ -20,11 +34,11 @@
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-3.1.3-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-3.1.4-macOS-arm64.dmg
 ```
 
 ```text
-ea3b0857725710da4a45ebe93f626153c1a57a541a003e35ee6f03ad2cd41901
+3c5dc2a534211e3546f93dd88f2104a51aa8f5add6f14e3105b03b02684e8836
 ```
 
 ## 换机与升级
@@ -65,7 +79,7 @@ ea3b0857725710da4a45ebe93f626153c1a57a541a003e35ee6f03ad2cd41901
 
 ## 版本号
 
-社区发行版 **3.1.3** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达显示社区版 3.1.3，构建号 3103。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.3)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **3.1.4** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达显示社区版 3.1.4，构建号 3104。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.4)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---
