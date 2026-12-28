@@ -2295,10 +2295,11 @@ async function groupPanel(){
  note(main,'正在核对本机成员…')
  const cfg=await send('options')
  main.replaceChildren()
+ const board=workbench(main);board.board.hidden=true
  const recent=el(main,'section'),form=el(main,'section')
  const mode=el(row(form),'select');mode.setAttribute('aria-label','派单方式')
  option(mode,'checks','本机规则检查 · 不调用 AI')
- option(mode,'ollama','Ollama · 两个本机模型')
+ option(mode,'ollama','Ollama · 本机模型')
  option(mode,'desktop','桌面 Claude 与 Gemini')
  const hint=note(form,''),pick=row(form),draft=input(form,'本轮公开议题')
  draft.maxLength=3000;draft.style.width='100%';draft.id='groupTopic'
@@ -2381,9 +2382,16 @@ async function groupPanel(){
   consent.hidden=local;agree.checked=false;members.length=0;pick.replaceChildren()
   launch.disabled=desk?!cfg.desktop:!local&&cfg.models.length<2
   launch.textContent=local?'开始检查':'确认派单'
-  hint.textContent=local?'分两项检查交付要求和风险关键词，结果只存本群。':desk?(cfg.platform!=='darwin'?'当前桌面接力依赖 macOS 辅助功能。Windows 可选 Ollama。':cfg.desktop?'请准备 Claude Sonnet 5.6 中等与 Gemini Neon 的独立空白窗口。使用已登录服务，可能消耗额度。':'请先在插件设置中同时开启多人协作和桌面接力。'):(cfg.models.length<2?'请先启动 Ollama 并安装两个不同的本地聊天模型，再点「最新一轮」刷新。':'两个模型先独立作答，再交换首稿。仅连接本机 Ollama。')
-  if(!local&&!desk&&cfg.models.length>=2)for(let i=0;i<2;i++){
+  hint.textContent=local?'分两项检查交付要求和风险关键词，结果只存本群。':desk?(cfg.platform!=='darwin'?'当前桌面接力依赖 macOS 辅助功能。Windows 可选 Ollama。':cfg.desktop?'请准备 Claude Sonnet 5.6 中等与 Gemini Neon 的独立空白窗口。使用已登录服务，可能消耗额度。':'请先在插件设置中同时开启多人协作和桌面接力。'):(cfg.models.length<2?'请先启动 Ollama 并安装两个不同的本地聊天模型，再点「最新一轮」刷新。':'成员先独立作答，再交换首稿。仅连接本机 Ollama。')
+  if(!local&&!desk&&cfg.models.length>=2){
+   function more(){const i=members.length
    const s=el(pick,'select');s.setAttribute('aria-label',i?'风险复核模型':'交付方案模型');s.style.maxWidth='100%';cfg.models.forEach(n=>option(s,n,n));s.selectedIndex=i;members.push(s)
+   }
+   more();more()
+   if(cfg.models.length>2){
+    button(pick,'增加成员',()=>{if(members.length<cfg.models.length)more()})
+    button(pick,'移除末位',()=>{if(members.length>2)members.pop().remove()})
+   }
   }
  }
  mode.onchange=prepare;prepare()
@@ -2391,6 +2399,8 @@ async function groupPanel(){
  function paint(records){
   if(!valid()||gen!==generation)return
   const t=records.at(-1)
+  board.board.hidden=!t
+  if(t)board.update(t.id,t.rows.map((r,i)=>({id:r.name,name:r.name,state:t.interrupted?'需核对原单':r.state,active:t.running&&['处理中','互评中'].includes(r.state),steps:[{key:0,name:'独立检查',detail:r.job,done:!!r.draft},...(t.mode==='checks'?[]:[{key:1,name:'交叉复核',detail:'核对同伴首稿，给出反例',done:!!r.review}])]})))
   prior=t?.id||'';form.hidden=!!t?.running
   const stamp=JSON.stringify(records)
   if(previous!==stamp){
@@ -2401,6 +2411,7 @@ async function groupPanel(){
      el(wrap,'h3',item.topic);note(wrap,'回稿待你核验 · 不代表已采纳')
      if(item.interrupted)note(wrap,'运行中断。请核对原单，不会自动补发。')
      for(const x of item.rows){
+      if(!x.draft&&!x.review)continue
       const card=el(wrap,'div','','duty');el(card,'strong',x.name+' · '+x.state,'agent');note(card,x.job)
       if(x.draft)el(card,'div',x.draft,'text')
       if(x.review){el(card,'strong','交叉复核','agent');el(card,'div',x.review,'text')}
@@ -2410,11 +2421,106 @@ async function groupPanel(){
     else el(recent,'h3','再开一轮')
    }else el(recent,'h3','给这个群分工')
   }
-  if(t?.running)timer=setTimeout(async()=>{try{paint((await send('view')).records)}catch{if(valid()&&gen===generation)warn.textContent='连接中断，请点最新一轮查原单。'}},1200)
+  if(t?.running)timer=setTimeout(async()=>{try{paint((await send('view')).records)}catch{if(valid()&&gen===generation)warn.textContent='连接中断，请点最新一轮查原单。'}},850)
  }
  paint(cfg.records)
 }
 
+// Workbench progress is derived from observable receipts, never elapsed time.
+function workbench(rootNode){
+ const add=(p,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;p.append(e);return e}
+ const board=add(rootNode,'section','orbitDesk'),header=add(board,'div','odHeader')
+ board.setAttribute('aria-label','成员工作板')
+ const title=add(header,'strong','','协作进度'),meter=add(header,'span','odTotal')
+ meter.setAttribute('role','status')
+ const toggle=add(header,'button','odToggle','收起')
+ toggle.type='button';toggle.setAttribute('aria-expanded','true')
+ const grid=add(board,'div','odGrid'),archive=add(board,'details','odArchive')
+ const summary=add(archive,'summary','','已收步骤'),past=add(archive,'div','odPast')
+ toggle.onclick=()=>{grid.hidden=!grid.hidden;toggle.textContent=grid.hidden?'展开':'收起';toggle.setAttribute('aria-expanded',String(!grid.hidden))}
+ const voices=[
+ [/neon|gemini(?!.*carbon)/i,'#70d8eb','#096789','星','2 6','rotate(3deg) translateY(-19px) scale(.83)'],
+ [/carbon/i,'#cda6ff','#7141a3','棱','10 4 3 5','perspective(450px) rotateX(-64deg) scale(.9)'],
+ [/claude|sonnet|opus/i,'#ffb397','#99422c','绢','27 7','translateX(20px) skewX(-7deg) scaleX(.82)'],
+ [/deepseek|flash/i,'#9fc1ff','#315bb3','波','5 4 5 12','scale(1.055) translateY(-3px)'],
+ [/豆特|\bdot\b/i,'#f3cb81','#88530c','环','3 3 12 5','scale(.58) rotate(-4deg)'],
+ [/codex|gpt|astra/i,'#82dfc4','#146c56','束','17 3 4 5','translateX(-22px) scaleX(.62)']]
+ const cards=new Map();let lastRound='',lastArchive=''
+ const enabled=()=>!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&document.body.dataset.power==='ac'&&!grid.hidden
+ function update(round,participants){
+  if(lastRound!==round){grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
+  const logs=[],keys=new Set();let total=0,count=0
+  participants.forEach((p,i)=>{
+   const key=p.id+'-'+i;keys.add(key)
+   const index=voices.findIndex(v=>v[0].test(p.name+' '+p.id))
+   const idx=index<0?(i+2)%voices.length:index
+   const [,night,day,sign,dash,exit]=voices[idx]
+   const done=p.steps.filter(x=>x.done),next=p.steps.find(x=>!x.done)
+   total+=p.steps.length;count+=done.length
+   for(const step of done)logs.push([p.name,step.name,step.detail])
+   let c=cards.get(key)
+   if(!c){
+    const box=add(grid,'article','odMember'),top=add(box,'div','odTop'),ring=add(top,'span','odRing')
+    box.style.cssText='--night:'+night+';--day:'+day+';--pace:'+(1.6+idx*.23)+'s;--lane:'+idx
+    ring.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" opacity=".17"/><circle class="odReceipt" cx="22" cy="22" r="19" pathLength="100" transform="rotate(-90 22 22)"/><circle class="odSpin" cx="22" cy="22" r="16" pathLength="100" stroke-dasharray="'+dash+'"/></svg>'
+    const badge=add(ring,'b','',p.name.replace(/^(桌面|本机)\s*/,'').slice(0,1).toUpperCase()||sign)
+    const info=add(top,'div','odInfo'),name=add(info,'strong','',p.name),state=add(info,'span','odState')
+    name.title=p.name
+    const amount=add(top,'span','odCount'),track=add(box,'div','odTrack'),fill=add(track,'i','')
+    const list=add(box,'div','odList')
+    c={box,list,amount,fill,state,ring:ring.querySelector('.odReceipt'),tasks:new Map()};cards.set(key,c)
+   }
+   c.box.dataset.active=p.active&&next?'1':'0'
+   c.box.dataset.done=next?'0':'1'
+   c.amount.textContent=done.length+' / '+p.steps.length
+   const pct=100*done.length/p.steps.length
+   c.ring.setAttribute('stroke-dasharray',pct+' 100')
+   c.fill.style.width=pct+'%'
+   c.state.textContent=next?(p.state||'等待中'):'已收齐 · 待核验'
+   const pending=new Set(p.steps.filter(x=>!x.done).map(x=>x.key))
+   for(const [id,el] of c.tasks)if(!pending.has(id)){
+    c.tasks.delete(id)
+    if(enabled()&&el.animate&&p.steps.some(x=>x.key===id&&x.done)){
+     el.classList.add('odOut')
+     const h=el.offsetHeight
+     const effect=el.animate([{opacity:1,transform:'none',height:h+'px'},{opacity:1,background:night+'30',transform:'scale(.985)',height:h+'px',offset:.22},{opacity:0,transform:exit,height:h+'px',offset:.7},{opacity:0,transform:exit,height:'0px',marginTop:'0px',paddingBlock:'0px'}],{duration:480+idx*30,easing:'cubic-bezier(.25,.75,.25,1)',fill:'forwards'})
+     effect.onfinish=effect.oncancel=()=>el.remove()
+    }else el.remove()
+   }
+   for(const step of p.steps)if(!step.done){
+    let el=c.tasks.get(step.key)
+    if(!el){el=add(c.list,'div','odTask');add(el,'strong','');add(el,'span','');c.tasks.set(step.key,el)}
+    el.dataset.current=step===next?'1':'0'
+    el.firstChild.textContent=step.name;el.lastChild.textContent=step.detail
+   }
+  })
+  for(const [k,c] of cards)if(!keys.has(k)){c.box.remove();cards.delete(k)}
+  title.textContent='协作进度 · '+participants.length+' 位'
+  const label='已收 '+count+' / '+total+' 步'
+  if(meter.textContent!==label)meter.textContent=label
+  archive.hidden=!logs.length
+  if(lastArchive!==JSON.stringify(logs)){
+   lastArchive=JSON.stringify(logs);summary.textContent='已收步骤 · '+count
+   past.replaceChildren();for(const [name,step,detail] of logs)add(past,'div','',name+'　✓ '+step+' · '+detail)
+  }
+ }
+ return {board,update}
+}
+function updateNativeDesk(desk,v){
+ const posts=(v.posts||[]).filter(x=>!x.private&&!x.privateNote&&!x.outdated&&!x.withdrawn&&x.visibility!=='private')
+ const active=v.state==='讨论中'
+ const members=v.people.map((p,i)=>{
+  const status=v.memberState?.[i]||'等待分工',job=v.plan?.units?.[i],ops=Object.values(v.ops||{}).filter(x=>x.i===i)
+  const steps=[{key:0,name:'独立首稿',detail:job?.question||v.plan?.roles?.[i]||'等待分工'},{key:1,name:'交叉复核',detail:v.agenda?.ask?.find(x=>x.i===i)?.question||'各方首稿收齐后开始'}]
+  if(ops.some(o=>o.stage===2)||posts.some(x=>x.i===i&&x.stage===2))steps.push({key:2,name:'定向回应',detail:'回答本轮追问'})
+  for(const x of steps)x.done=posts.some(o=>o.i===i&&o.stage===x.key)
+  return {id:p.id,name:p.name,state:active?status:v.state,active:active&&ops.some(x=>['sent','submitted','waiting'].includes(x.state)),steps}
+ })
+ if(v.coordinator&&!v.people.some(x=>x.id===v.coordinator.id))members.push({id:v.coordinator.id,name:v.coordinator.name||'协调员',state:active?v.memberState?.[-1]||'等待汇合':v.state,active:active&&[-1,3].includes(v.stage),steps:[{key:0,name:'拆分问题',detail:'明确共同目标',done:!!v.plan},{key:1,name:'汇总',detail:'保留不同意见',done:posts.some(p=>p.stage===3)}]})
+ desk.update(v.id,members)
+}
+
+styles.textContent+=".orbitDesk{--odDim:var(--dim,#c9c2b7);color:inherit;font-size:13px;line-height:1.55;text-align:left;margin:14px 0 18px;container-type:inline-size}\n.odHeader,.odTop{display:flex;align-items:center;gap:10px}\n.odHeader{margin-bottom:11px}.odHeader strong{font-size:14px}.odTotal,.odCount{font-variant-numeric:tabular-nums;color:var(--odDim);font-size:12px}\n.odHeader .odToggle{margin-left:auto;border:0;font-size:12px;border-radius:20px;background:#8882;color:inherit;padding:4px 12px;cursor:pointer}\n.odGrid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;align-items:start}\n.odMember{--tone:var(--day);border:1px solid color-mix(in srgb,var(--tone) 17%,transparent);background:linear-gradient(126deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 75%),#8881;border-radius:17px;min-width:0;padding:13px;box-shadow:inset 0 1px #fff1;overflow:hidden}\nbody:is(.dark,[data-theme=dark],[data-olio]) .odMember{--tone:var(--night)}\n.odRing{width:42px;height:42px;position:relative;display:grid;place-items:center;color:var(--tone);flex:none}.odRing b{font:600 17px Georgia,serif}.odRing svg{width:100%;height:100%;position:absolute;inset:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}\n.odSpin{stroke-width:1;transform-origin:center;opacity:0}\n.odInfo{flex:1;min-width:0}.odInfo strong,.odState{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.odInfo strong{font-size:14px}.odState{color:var(--odDim);font-size:12px}\n.odCount{color:var(--tone)}.odTrack{height:3px;position:relative;border-radius:4px;overflow:hidden;background:#8883;margin-top:11px}.odTrack i{height:100%;background:var(--tone);display:block}\n.odTask{overflow:hidden;display:grid;gap:4px;padding:10px 12px;margin-top:9px;border-radius:11px;background:#8881;overflow-wrap:anywhere;box-sizing:border-box}.odTask strong{font-size:12px;color:var(--tone)}.odTask span{font-size:13px}.odTask[data-current=\"0\"]{color:var(--odDim);background:transparent;padding-block:4px;display:flex;gap:10px;flex-wrap:wrap}.odTask[data-current=\"0\"] strong{color:inherit}.odArchive{margin-top:8px}.odPast{padding:8px;overflow-wrap:anywhere}.odPast div{margin-bottom:7px}.odArchive summary{cursor:pointer;color:var(--odDim)}.odMember[data-done=\"1\"]{padding-block:8px}.odMember[data-done=\"1\"] .odTrack{display:none}\n@keyframes odSpin{to{transform:rotate(360deg)}}@keyframes odFlow{from{transform:translateX(-110%)}to{transform:translateX(410%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSpin{opacity:.9;animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odTrack:after{content:'';position:absolute;top:0;left:0;width:26%;height:100%;background:linear-gradient(90deg,transparent,var(--tone),transparent);animation:odFlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odTrack i{transition:width .4s ease-out}\nbody[data-power=ac] .odReceipt{transition:stroke-dasharray .4s ease-out}}\n@container(max-width:490px){.odGrid:not([hidden]){grid-template-columns:1fr}.odHeader{gap:6px}.odTotal{font-size:11px}.odMember{padding:10px}}\n";
 async function compose(){
  if(/^task:local-[a-f0-9]{32}$/.test(room))return groupPanel()
  clear()
@@ -2820,11 +2926,12 @@ async function render(id){
  const ordered=r.items.findIndex(x=>x.id===t.id)+1
  const breakpoint=matchMedia('(max-width:530px)')
  const state=el(head,'div','','by'),progress=el(el(head,'div','','track'),'div')
+ const memberDesk=workbench(head)
  const early=el(head,'section','','early')
  early.setAttribute('aria-label','阶段回稿')
  const lineup=el(head,'div','','rr')
  const dutyGrid=el(head,'div','','duty-grid')
- const bridge=el(head,'div','','duty-meet')
+ const bridge=el(head,'div','','duty-meet'); dutyGrid.style.display='none'
  let grouped=false
  
  const details=disclosure(head,'分工与共同依据')
@@ -2840,6 +2947,8 @@ async function render(id){
    const changed=snapshot?.posts?.length!==v.posts.length
    snapshot=v
    if(changed&&viewTab&&!lens.querySelector('details[open]')&&!lens.contains(document.activeElement))lensTab(viewTab)
+   updateNativeDesk(memberDesk,v)
+   progress.parentElement.hidden=true
    lineup.replaceChildren()
    v.people.forEach((m,i)=>{
     const tag=el(lineup,'span',m.name.split(' · ')[0]+' · '+(v.memberState?.[i]||'准备中'),'seat')
@@ -3022,7 +3131,7 @@ window.openRound=(g,startTab=0)=>{
  lensTab(viewTab,true)
  render().catch(e=>warn.textContent=e.message)
 }
-modal.onclose=()=>{stopClock();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
+modal.onclose=()=>{if(room.startsWith('task:local-'))window.hudSignal?.();stopClock();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
 const protect=()=>new MutationObserver(()=>{if(modal.open&&!valid())modal.close()}).observe(document.body,{attributes:true,attributeFilter:['class']})
 if(document.body)protect();else document.addEventListener('DOMContentLoaded',protect,{once:true})
 function setupLens(){

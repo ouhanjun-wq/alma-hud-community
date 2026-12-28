@@ -329,6 +329,7 @@
         const r=await planner({op:'fill',field:field.getAttribute('aria-label')||field.placeholder||field.parentNode.textContent.slice(0,30),seed})
         if(!field.isConnected||before!==field.value||JSON.stringify(goalContext())!==JSON.stringify(context))return
         if(!r.value){btn.textContent=r.error||'请检查本地模型';return}
+        if(r.value.trim()===before.trim()){btn.textContent='模型建议保留原文';return}
         if(before&& !confirm('采用这份 AI 草稿？取消可保留原文。\n\n'+r.value))return
         field.value=r.value.slice(0,field.maxLength>0?field.maxLength:3000);field.dispatchEvent(new Event('input',{bubbles:true}))
       }catch{btn.textContent='模型未就绪，重试'}

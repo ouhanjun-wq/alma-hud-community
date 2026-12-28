@@ -1054,6 +1054,7 @@
         if(!text||Array.from(items.values()).some(i=>i.text===text))return
         const id=replace?.id||newId()
         const change=revise(data,items,{id,kind,text,state:'review',deps:replace?.deps||[]},replace?'更新自动目标':'提取'+kinds[kind],e.source)
+        apply(items,change)
         data.autoVersions??={};data.autoVersions[id]=change.v
       }
       if(!head)add('main',e.main)

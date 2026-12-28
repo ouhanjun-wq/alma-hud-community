@@ -42,8 +42,13 @@ if(stage==='first'){
  await topic.fill('Review this plan for first time users: ship the app without an install guide. Give one risk and a concrete check in one short English sentence.')
  await f.locator('#round #shareRound').last().check()
  await f.getByRole('button',{name:'确认派单'}).click()
+ await f.locator('.odMember[data-active="1"]').first().waitFor({timeout:4000}).catch(()=>{})
+ await shot('active')
  await f.locator('#round .agent').filter({hasText:'互评已回'}).nth(1).waitFor({timeout:155000})
  await shot('reviews')
+ await f.locator('.odArchive summary').first().click()
+ assert.equal(await f.locator('.odPast div').count(),4)
+ await f.locator('.odArchive summary').first().click()
  }
 }
 await f.getByText(/交付检查 · 规则 · 首稿已回/).waitFor({state:'attached'})
@@ -66,9 +71,10 @@ if(process.env.AI_TEST==='yes'){
 await p.getByRole('button',{name:'新增子目标'}).first().click()
 await p.locator('#pane-goals textarea').first().fill('核对 Windows 发布包')
 if(process.env.AI_TEST==='yes'&&stage==='first'){
+ p.on('response',async r=>{if(r.url().includes('/api/natural-plan')&&r.request().postDataJSON()?.op==='fill')console.log('fill result',r.status(),Object.keys(await r.json()))})
  p.once('dialog',d=>d.accept())
  await p.locator('#pane-goals').getByRole('button',{name:'AI 填写'}).first().click()
- await p.waitForFunction(()=>document.querySelector('#pane-goals textarea').value!=='核对 Windows 发布包',null,{timeout:80000})
+ await p.waitForFunction(()=>document.querySelector('#pane-goals textarea').value!=='核对 Windows 发布包'||document.querySelector('#pane-goals textarea + button').textContent.includes('保留原文'),null,{timeout:81000})
  console.log('AI fill ready')
 }
 await shot('edit');console.log('errors',errors)
