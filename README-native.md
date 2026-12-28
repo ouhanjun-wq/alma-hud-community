@@ -1,26 +1,26 @@
-# 在 Mac 上安装 Alma × HUD Community 2.1.2
+# 在 Mac 上安装 Alma × HUD Community 2.1.3
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-Community-2.1.2-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-Community-2.1.2-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/roundtable/verification.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.3/Alma-HUD-Community-2.1.3-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.3/Alma-HUD-Community-2.1.3-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
 
 ## 从零开始
 
-1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 328 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
+1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 341 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
 2. 打开 DMG，将 **Alma HUD Community** 拖到 **Applications**。若已装过，请先看下方的升级说明。个人安装也可以用你自己的 `~/Applications/`。
 3. 推出磁盘镜像，从安装位置打开应用。首次启动可以跳过音效介绍、稍后配置模型和系统权限。工作台内置所需运行环境，无需安装旧版、Homebrew、Xcode、Node 或 Python。
 4. 点击 **HUD 工作台 → 思维流 → 时间回溯 → 试用示例**。先看一次回放，再去 **HUD 会话** 试本地群聊。没有任何账号也能体验这两处。
 
-**请先确认来源。** 本版采用临时签名，没有 Apple Developer ID 公证。系统可能阻止首次打开。请核对来源与校验值，按 [Apple 安全打开第三方 App 的说明](https://support.apple.com/zh-cn/102445)自行判断。不要关闭系统保护。程序声明支持 macOS 15+，本次实测机型、系统和未测场景见[验收记录](studio/roundtable/verification.md)。
+**请先确认来源。** 本版采用临时签名，没有 Apple Developer ID 公证。系统可能阻止首次打开。请核对来源与校验值，按 [Apple 安全打开第三方 App 的说明](https://support.apple.com/zh-cn/102445)自行判断。不要关闭系统保护。程序声明支持 macOS 15+，本次实测机型、系统和未测场景见[验收记录](studio/reading/README.md)。
 
 ### 可选的下载核对
 
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-2.1.2-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-2.1.3-macOS-arm64.dmg
 ```
 
 ```text
-99dd5ace695ede19c9cb5cea28f9044877e25ea0e7f0f26c8540529200cd5518
+664673d39d15687559162dd14624f7c5eaeb6700600ae9c2cbff282502ab5510
 ```
 
 ## 换机与升级
@@ -61,7 +61,7 @@ shasum -a 256 Alma-HUD-Community-2.1.2-macOS-arm64.dmg
 
 ## 版本号
 
-社区发行版 **2.1.2** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达可能显示底层版本号。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.2)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **2.1.3** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达可能显示底层版本号。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.3)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---

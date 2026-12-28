@@ -8,7 +8,7 @@
   <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.3/Alma-HUD-Community-2.1.3-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.3</strong></a>　 ·
   <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.3">版本说明</a>　 ·
   <a href="README-native.md">安装、设置与回退</a>　 ·
-  <a href="studio/roundtable/verification.md">实测记录</a>
+  <a href="studio/reading/README.md">实测记录</a>
 </p>
 
 ![四位成员先分工、再互评，最后由本人决定](studio/images/212/meeting-cover.png)
@@ -35,11 +35,13 @@
 
 ![同一页里看见多位作者的正文和表格，采用合成内容演示](studio/reading/reading.png)
 
+*图为离线排版小样，使用虚构对话。「看旧版」仅用于小样对照。*
+
 点作者查看原话和前后各两条发言，读完回到刚才那一行。工具收在右上角，需要时可以固定。把两条发言放在一起，分清正文引用、指定互评和时间先后。临时隐藏一条依据，检查剩下的内容还能支持什么判断，原始记录保持不变。
 
 [下载新旧排版对照小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/demo.html) · [本次界面源码](studio/reading/) · [2.1.3 安装包校验值](studio/reading/SHA256.txt)
 
-从最早的任务群聊和迷你阅读窗，到按项目整理的待确认事项，再到能记录目标、权重和版本变化的工作簿，工作台让每一次讨论都可以接着做。日常用它找记录、查用量，需要交叉验证时再开会。
+**同样的字号，多读一段。** 在 710 × 770 的本机 Chromium 对照中，同一篇展开长文从同一行开始，一屏可读字符从 719 增加到 895。结果随文字、字体和窗口而变。[查看测试条件和安装包核对记录](studio/reading/README.md)
 
 ## 同一个目标，四个值得单独做的问题
 
@@ -109,7 +111,18 @@
 | :---: | :---: | :--- |
 | <img src="studio/images/212/preview.png" width="100" alt="四彩应用图标"> | <img src="studio/images/212/dock.gif" width="100" alt="没有文字底条的状态动画"> | 界面默认 14 号字，长文用 Charter，代码用 Menlo。中文由 macOS 字体回退显示。可在工作台应用作者同款外观，也能恢复之前的设置。 |
 
-## 从 2.1.1 到 2.1.2
+## 从第一版到今天，工作台多做了什么？
+
+| 版本 | 你能完成的事 |
+| --- | --- |
+| 1.0.0 | 把分散的会话收进同一个任务群，开着迷你阅读窗继续做手上的工作。 |
+| 1.0.2–1.0.3 | 查会话用量和速率，按项目归档，把待确认事项标出来，在任务与原话间往返。 |
+| 2.0 | 在目标工作簿里记录子目标、权重、保留项和追加要求，回看版本变化。 |
+| 2.1–2.1.1 | 星轨与画布回放派发过程。用星图、网格、双模式日历和索引找会话，选择米纸或其他主题。 |
+| 2.1.2 | 分题实作、交叉互评、定向补答，在原聊天拍板。原文、成品与决定分别留档。 |
+| **2.1.3** | 阅读长回复时少翻几屏。作者、原文、前后文和引用关系都能从正在读的位置进入。 |
+
+## 会谈功能速查
 
 | 日常动作 | 这一版的变化 |
 | --- | --- |
