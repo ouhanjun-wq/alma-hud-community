@@ -3,7 +3,7 @@ import CryptoKit
 import AppKit
 import SwiftUI
 
-private let finalDigest = "7a611fe8edfe10c701e2a6215b9218df07603de9d0877f8150f3f865386becd6"
+private let finalDigest = "969856d788e214e327a043a169be368acd400f9e1e3cdacca6f32c951e5bb97f"
 private let baseDigest = "f4ae301cbe8349edf355aa43a7e0b4ac8bc2a229eaaa81c5e1af2b553d6e7378"
 private let sourceURL = "https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg"
 private let fileName = "Alma HUD Community.app"

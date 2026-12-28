@@ -11,10 +11,10 @@
  {
   "path": "Contents/MacOS/Alma",
   "old": "26a4749f2647badad66f92430c68db564e91971b7976946ae04a7d4a8c1bd392",
-  "new": "0e67676d6437acefe41c0acaad33f0e10ef862b8825979da478222e558923451",
+  "new": "960ae683b63563edf43429771c4b6f682db83349de322556e6e61b275e51ffed",
   "asset": "001.bin",
   "algorithm": "diff",
-  "sha": "a9024cf0b694c013a6eddfa825ffae41d3450e67dda087cbccfdeec9c6d972b8",
+  "sha": "7b2b76c23370513ff4f8479e9f1335e7ad18bc0961ab3787afa87abbded9fe18",
   "mode": 448
  },
  {
@@ -245,10 +245,10 @@
  {
   "path": "Contents/Resources/plugins/hud-suite/bridge/automation.ts",
   "old": null,
-  "new": "4d8c810466e959f4a8f873db5f13549c3a76b2351db0e69d440926dd0b926522",
+  "new": "8a675112555e60f7e5547a44d0fbb008e95e47ea290ba496d351c7071d9b8d83",
   "asset": "027.bin",
   "algorithm": "copy",
-  "sha": "4d8c810466e959f4a8f873db5f13549c3a76b2351db0e69d440926dd0b926522",
+  "sha": "8a675112555e60f7e5547a44d0fbb008e95e47ea290ba496d351c7071d9b8d83",
   "mode": 420
  },
  {
@@ -344,10 +344,10 @@
  {
   "path": "Contents/Resources/plugins/hud-suite/bridge/mission.ts",
   "old": null,
-  "new": "4d4595c88fc45a9f326bdd668c63d40178da2313941648f11e2fc5cb48fa4f1c",
+  "new": "98197534b5b1b3ef4dc24e32d0e978957778b3a0491e54aab833bf6f4f5653b2",
   "asset": "038.bin",
   "algorithm": "copy",
-  "sha": "4d4595c88fc45a9f326bdd668c63d40178da2313941648f11e2fc5cb48fa4f1c",
+  "sha": "98197534b5b1b3ef4dc24e32d0e978957778b3a0491e54aab833bf6f4f5653b2",
   "mode": 420
  },
  {
@@ -452,10 +452,10 @@
  {
   "path": "Contents/Resources/plugins/hud-suite/main.mjs",
   "old": "ff2e672f10c535fba5dfba4c701a2f80775344f8858db2ff2a6a1339fdf71a51",
-  "new": "b4ee714fd1ed40f7d4894e538b91366dc790f4089d808e27847cba2fc951a023",
+  "new": "8426e860b53c29efe0b2f930f4b629ef4e3866f65a651b261f91fb25afed4428",
   "asset": "050.bin",
   "algorithm": "diff",
-  "sha": "0af96d66be4aae3a194f2d2719e9840898bf22c4e6bac2e700f493d56fbd04bc",
+  "sha": "9525e098c2f03e9e1a841b130025845e14c77a16a4df5a34f960b2ebaf95a677",
   "mode": 420
  },
  {
@@ -533,10 +533,10 @@
  {
   "path": "Contents/_CodeSignature/CodeResources",
   "old": "cd87cca4e3c9a55e74c4e78a03fa2ace0eaea25f6779c3a8935ed6d58f10bace",
-  "new": "b449680731f5d625a1e222bf441f14b7c08a7490be768bff2703b3f32055b451",
+  "new": "881bfa698d83a7fdf7586dbcc9b0d5b8395245e1e482ea4efdadae0a54917ff7",
   "asset": "059.bin",
   "algorithm": "diff",
-  "sha": "4dd493aa9fe01572800c3b624e34d9a1c2e499d41d9b58b8274733a3ebea63f0",
+  "sha": "f07b3d03a462f1260f3ec51d3763ac82fb57a30d29fb41902950ded9df9584d4",
   "mode": 420
  }
 ]

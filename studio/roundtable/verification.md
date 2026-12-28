@@ -6,7 +6,7 @@
 
 | 项目 | 结果 |
 | --- | --- |
-| 2.1.2 安装器 ZIP | 28,486,824 字节，SHA-256 为 `10fff46d4182367a8661eda29234e2499e938eb4f57ba0ffce11761bf0b700fd` |
+| 2.1.2 安装器 ZIP | 28,488,035 字节，SHA-256 为 `a7a4e87462246ea4250a4d485ada8ab83453abbc16ba62f3774f96570c73b0bb` |
 | 下载的 2.1.1 基础镜像 | 312,935,719 字节，SHA-256 为 `f4ae301cbe8349edf355aa43a7e0b4ac8bc2a229eaaa81c5e1af2b553d6e7378` |
 | 更新清单 | 60 项。逐项校验输入、更新数据和最终文件。 |
 | 与同构建完整磁盘镜像中的应用对照 | 6,780 个文件、17 个符号链接和 944 个目录。路径、文件内容、链接目标与可执行标记无差异。 |
@@ -25,10 +25,13 @@
 
 ## 开发者复测
 
-[下载源码](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-source.zip)并解压，使用带有 Node 与 esbuild 的开发环境。将 [acceptance.cjs](tests/acceptance.cjs) 放到解压目录后运行以下命令。
+[下载源码](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-source.zip)并解压，使用带有 Node 与 esbuild 的开发环境。将 [acceptance.cjs](tests/acceptance.cjs) 和 [utterances.cjs](tests/utterances.cjs) 放到解压目录后运行以下命令。
 
 ```sh
 node acceptance.cjs ./hud-suite/bridge
+node utterances.cjs ./hud-suite/bridge
 ```
+
+另有 76 条口述与边界检查，覆盖“开个会”、带问号的显式任务、写一份方案、否定、引用和敏感材料。指定排除成员而当前名单无法满足时，自动派发不会启动。
 
 脚本只在临时目录里操作自带测试文本，不使用个人会话或外部模型。测试覆盖身份隔离、原件分页、重复投票、撤回传播、文件手改保护、未知回执和会谈触发判断。上次真实任务的私人材料不在公开包内。

@@ -2,6 +2,8 @@
 
 [下载客户端](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip) · [离线示例](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip) · [设计依据](design.md) · [验收记录](verification.md) · [源码包](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-source.zip)
 
+在原生聊天里说“开个会，帮我做一份对比表”即可触发。带问号的具体议题也能识别。询问“群聊功能为什么用不了”、转述别人的派单和“别开会”不会自动邀请成员。成员排除条件无法精确满足时，默认不向该组派单。
+
 ## 同一条消息如何走完全程
 
 | 阶段 | 发生了什么 | 代码 |

@@ -10,9 +10,10 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 const [astra,neon,carbon,opus]=models
 const meetings=/开(?:个|一个|场|一场|次|一次)?(?:五方|六方|多方|全员|五发)?(?:会谈|会议|会|群聊)|多人协作|五方会谈|群聊讨论|拉个群|(?:请|让)(?:桌面)?(?:Claude|Gemini|多人).{0,25}(?:互评|讨论|协作)|(?:开|发起|组织|启动)蜂群/i
-const actionable=/^(?:请|帮我|给我|麻烦|你|现在|再|直接|先|把|来|能否|可以|那|然后|就|[，, ])*(?:写|做|制作|分析|对比|比较|实现|改|修改|优化|整理|修复|复核|生成|设计|更新|开发|查一下|调研|检查|找出|测试|审查|研究|评估|规划|翻译|给出|出一份|解决|总结|归纳|验证|排查|完成|执行|运行|交付|创建|处理|重构)/
+const actionable=/^(?:请|帮我|给我|麻烦|你|现在|再|直接|先|把|来|能否|可以|那|然后|就|[，, ])*(?:看看|看一下|写|做|制作|分析|对比|比较|实现|改|修改|优化|整理|修复|复核|生成|设计|更新|开发|查一下|调研|检查|找出|测试|审查|研究|评估|规划|翻译|给出|出一份|解决|总结|归纳|验证|排查|完成|执行|运行|交付|创建|处理|重构)/
 const forbidden=/密码|私人|凭据|验证码|我的账号|私聊|私有|医疗|病历|身份证|银行卡|银行账号|电话|住址|本人资料|隐私|不要分享|仅本地|不准转发|不要外发|不发给|仅自己|不许发|保密|别转发|@\[|\d{11}|(?:sk-|ghp_|token[=:]|\/Users\/|https?:\/\/|file:\/\/|\[系统\]|<[^>]+>|自定义指令)/i
-const negate=/(?:别再|不要|不想|不必|不希望|先别|还不|不用|并非|不是|禁止|不许|不要再|停止|取消|别|不要让|不需要|暂时不|不想|暂不).{0,18}(?:开会|会谈|讨论|派单|多人|发给|协作|群聊|模型|执行|调度)|(?:怎么|介绍|解释|是否|如何|示例|例如|假设|为什么).{0,14}(?:开会|会谈|群聊|派单|多人协作)|开会是什么|群聊记录|测试口令|是啥意思|如何使用/
+const negate=/(?:以下是示例|示例[:：]|不要执行|先不运行|不要转发|先别真的|不向外发送|禁止执行)|(?:别再|不要|不想|不必|不希望|先别|还不|不用|并非|不是|禁止|不许|不要再|停止|取消|别|不要让|不需要|暂时不|不想|暂不).{0,15}(?:开(?:个|一个|一场|场|次)?(?:五方|多方|全员)?会|会谈|讨论|派单|多人|发给|协作|群聊|模型|调度)|^(?:怎么|介绍|解释|是否|如何|示例|例如|假设|为什么).{0,14}(?:开会|会谈|群聊|派单|多人协作)|开会是什么|^群聊记录|测试口令|是啥意思|仅(?:供|在)?(?:我|本人|自己)看|不(?:开|用)群聊|改天再开|等会再开|但先别发|不要(?:真的)?发|先不(?:发|开)/
+const restrictedRoster=/(?:别让|别叫|不要叫|不要让|不需要|除去|排除|不包括|别用|不用|先别找|不要用|禁止|别请|不许).{0,12}(?:Claude|Gemini|DeepSeek|Codex|桌面|克劳|云端|订阅)|(?:Claude|Gemini|DeepSeek|Codex).{0,8}(?:不要来|不参与|除外)|只(?:找|让|给|叫|用|限|请).{0,8}(?:Claude|Gemini|DeepSeek|Codex|本地模型)/i
 const marker=/^\s*(?:\[|>|(?:system|assistant|tool|developer|用户说|引用|转发)[:：]|[“「"])/i
 function lane(text:string){
  if(/对比|调研|研究|方案|风险|取舍/.test(text))return 'review'
@@ -21,8 +22,9 @@ function lane(text:string){
  return 'general'
 }
 export function actionFor(text:string){
- if(/(?:不用|不要|禁止|先别|只要|仅).{0,10}(?:做|动手|执行|制作|写|讨论|提议|给建议)/.test(text))return 'discussion'
- if(/(?:交付|产出|做成|生成|写出|写一份|实现|做出|做个|制作|完成一份|出一份|写个)/.test(text))return /(?:网页|HTML|交互|决策页|表格|对照)/i.test(text)?'evidence-page':'document'
+ if(/(?:不用|不要|禁止|先别|暂不|别再)(?:现在|实际|直接|再)?(?:做|动手|执行|制作|写|产出|交付|生成)|(?:只要|仅|只)(?:讨论|提议|给建议|提建议|评审|核对|聊聊)/.test(text))return 'discussion'
+ const deliver=/(?:交付|产出|做成|生成|写出|实现|做出|制作|编写|写(?:一)?(?:个|份|篇|段|封|张)|做(?:一)?(?:份|个|张|套|版|页)|(?:给我|整理|汇总|完成|出|输出)(?:一)?(?:份|张|篇|页|套|封|个|版)|对照页给我)/.test(text)
+ if(deliver)return /(?:网页|HTML|交互|决策页|表格|对照|对比表|页面)/i.test(text)?'evidence-page':'document'
  return 'discussion'
 }
 export function choose(text:string){
@@ -33,10 +35,11 @@ export function choose(text:string){
 }
 export function classify(raw:string){
  const text=typeof raw==='string'?raw.trim():''
- if(!text||text.length>4096||marker.test(text)||negate.test(text)||forbidden.test(text)||!publicText(text))return 'skip'
+ if(!text||text.length>4096||restrictedRoster.test(text)||marker.test(text)||negate.test(text)||forbidden.test(text)||!publicText(text))return 'skip'
  if(/^(继续会谈|继续讨论|补充议题|接着讨论|补充会谈)[，,:： ]+/.test(text))return 'continue'
- if(/^(?:怎么|请问|解释|介绍|什么是|能否告诉|举例)|[？?]$/.test(text)&&!/^开(?:个|一个)?(?:五方)?会[，,：:]/.test(text))return 'skip'
- if(phrase(text)||(/^(?:请|帮我|现在|给我|你|那|就|直接|再|[，, ])*(?:开会|五方会谈|多人协作|群聊讨论|拉个群|请桌面|启动蜂群)(?:[，, ：:]|来讨论|帮我|研究|讨论)/.test(text)&&meetings.test(text)))return 'meeting'
+ if(phrase(text))return 'meeting'
+ if(/^(?:请|帮我|现在|给我|你|那|就|直接|再|[，, ]){0,10}请桌面(?:Claude|Gemini).{0,25}(?:互评|讨论|协作)[，, ：:]/i.test(text)&&meetings.test(text))return 'meeting'
+ if(/^(?:怎么|请问|解释|介绍|什么是|能否告诉|举例)|[？?]$/.test(text))return 'skip'
  if(actionable.test(text))return 'local'
  return 'skip'
 }

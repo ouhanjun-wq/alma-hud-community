@@ -20,7 +20,7 @@ shasum -a 256 Alma-HUD-2.1.2-macOS-arm64.zip
 ```
 
 ```text
-10fff46d4182367a8661eda29234e2499e938eb4f57ba0ffce11761bf0b700fd
+a7a4e87462246ea4250a4d485ada8ab83453abbc16ba62f3774f96570c73b0bb
 ```
 
 安装器会核对原镜像的 SHA-256、每一项变更的输入与输出，以及最终客户端的代码签名。发布底包、网络或系统工具不可用时会停止安装。可核对[安装逻辑](studio/roundtable/installer/Installer.swift)和[文件清单](studio/roundtable/installer/files.json)。完整客户端约 837 MiB，内置 Node、Python、Go 后台和工作台资源。无需预装开发环境。

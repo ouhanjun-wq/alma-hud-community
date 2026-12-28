@@ -21,10 +21,16 @@ export function seed(room:string){
  if(!d)return
  try{return JSON.parse(fs.readFileSync(path.join(d,'.会议准备.json'),'utf8'))}catch{}
 }
+// Match direct meeting imperatives only at the start of a native human turn.
+// A question about the feature, an example, and a task framed as a question differ.
 export function phrase(s:string){
- if(typeof s!=='string'||s.length>1000||safeText(s)!==s||/[<>\n]|https?:|\/Users\/|密钥|密码|验证码|令牌|私密|不要开|别开|取消|先不开/.test(s))return
- if(/(不需要|不想|不用|不要|别|禁止|暂停|取消|暂不|能不能|怎么|如何|假如|是否|示例|例如|测试口令).{0,9}(开会|会谈|群聊|协作)|^(转发|引用)|[\u0000-\u0008]|(?:sk-|ghp_|password|token=|手机号|家庭地址)/i.test(s))return
- return s.trim().match(/^(?:(?:那|好|现在|请|帮我|你|直接|就|来|再|给我|一下|先|[，, ]))*(?:(?:开|发起|召集|召开|启动|组织)(?:一下|一场|一个|个|次)?(?:五方|五发|多方|六方|全员)?(?:会谈|会议|群聊|多人协作|多方讨论)|开会|多人协作|五方会谈|发起群聊|群聊讨论|群聊)(?:吧|试试吧|试试)?(?:[：:，,。！!\s]+|(?=讨论|分析|解决|帮我|研究|设计|看看)|$)(.*)$/u)
+ if(typeof s!=='string'||s.length>4096||safeText(s)!==s||/[<>]|https?:|\/Users\/|密钥|密码|验证码|令牌|私密|[\u0000-\u0008]|(?:sk-|ghp_|password|token=|手机号|家庭地址)/i.test(s))return
+ const text=s.trim()
+ if(/^(?:引用|转发|示例|假如|请问|如何|怎么|[“「"]|>|例子)|(?:^|\n)\s*(?:[>“「"]|(?:assistant|system|developer|tool|用户说|引用|转发)[:：])/i.test(text))return
+ const result=text.match(/^(?:那|好|然后|我想让你|我想请你|我需要你|我希望你|现在|请|麻烦|帮我|你|直接|就|来|再|给我|一下|先|[，, \t]){0,16}(?:(?:开|发起|召集|召开|启动|组织)(?:一下|一场|一个|一次|场|个|次)?(?:五方|五发|多方|六方|全员)?(?:会谈|会议|会|群聊|多人协作|多方讨论)|多人协作|五方会谈|发起群聊|群聊讨论|群聊|拉个群|启动蜂群)(?:吧|试试吧|试试)?(?:[：:，,。！!\s]+|(?=讨论|分析|解决|帮我|研究|设计|看看|让他们|比较|评审|对比|给我|帮忙|检查|审查|优化|做|写|产出)|$)([\s\S]*)$/u)
+ if(!result)return
+ if(/^(?:是(?:否|什么)|怎么(?:用|开|设置|收费|关)|如何(?:使用|开启|设置|关闭)|为什么不|是什么意思|这个功能|有没有用|举例|是什么)/.test(result[1]))return
+ return result
 }
 export async function summon(input:any,context:any){
  const thread=input?.threadId
