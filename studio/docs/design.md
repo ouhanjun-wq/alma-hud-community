@@ -1,3 +1,9 @@
+# 3.0 · 从工作台到专注阅读
+
+同一画作分别生成原生和 WebKit 使用的柔化背景，窗口外沿只保留系统圆角。原生顶栏容纳返回、边缘 HUD、迷你会话和外观。左侧筛选按钮展开时，画布坐标不变。收起面板后筛选条件仍在。
+
+[图文介绍](../olio/) · [交互小样](../olio/Olio.html)
+
 # 设计依据与交互参考
 
 公开演示使用合成记录、自制符号和本地主题，不包含原站代码和原站图片。各项是观察及转化建议，非第三方背书。列出 47 份探索记录，另有 [Inspo archive](https://claude.ai/artifact/9e5hp17Dxu6Any8GVEXsWB) 的卡片重排与 [Starlings](https://claude.ai/artifact/N7MJ111aMbFudWgi7XGvEk) 的局部联动。

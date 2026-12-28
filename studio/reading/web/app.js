@@ -105,6 +105,7 @@
     return `$${x.toFixed(2)}`;
   }
   function isDark() {
+    if(document.body?.hasAttribute('data-olio'))return true;
     if (state.theme === 'dark') return true;
     if (state.theme === 'light') return false;
     return Boolean(sysDarkMQ?.matches);
@@ -171,6 +172,7 @@
     parseConsoleInfo(state.consoleUrl);
   }
 
+  document.body.addEventListener('olio-appearance',()=>{document.body.dataset.theme=isDark()?'dark':'light'})
   function applyPrefs() {
     studio?.refresh();
     document.body.dataset.palette = state.palette;
@@ -891,7 +893,7 @@
       <aside class="floating-popover" id="settingsPopover" hidden></aside>
       <div class="dispatch-modal-backdrop" id="dispatchBackdrop" hidden></div>
 
-      <button type="button" id="navBack" hidden>← 返回原处</button>
+      <button type="button" id="navBack" hidden>返回原处</button>
       <main class="main-views">
         <section class="view-pane" id="pane-hudchat">
           <div class="hudchat-fallback" id="hudchatFallback">
@@ -1427,7 +1429,7 @@
     #timeLens .tlDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
     #timeLens .tlStat{font-variant-numeric:tabular-nums;color:var(--accent)}
     </style>
-    <header><strong>时间回溯</strong>${sample?'<span class="tlStat">模拟数据</span>':'<button id="tlDemo">试用示例</button>'}<button class="tlRight" id="tlExit">${sample?'退出示例':'返回现场 ↗'}</button></header>
+    <header><strong>时间回溯</strong>${sample?'<span class="tlStat">模拟数据</span>':'<button id="tlDemo">试用示例</button>'}<button class="tlRight" id="tlExit">${sample?'退出示例':'返回现场'}</button></header>
     <div class="tlMain"><div class="tlNote">${esc(g.title)} · 已加载记录${rows.length>events.length?' · '+(rows.length-events.length)+' 条缺时间未排入':''}</div>
     <div id="tlFocus"></div>
     <details open><summary>成员与分支</summary><div class="tlBar"><select aria-label="模拟移除成员"></select><button id="tlReset">还原</button></div>
@@ -1529,7 +1531,7 @@
       if(sample)return
       if(state.view==='flow'&&currentGraph().scope===g.scope){
         if(scroll?.isConnected)scroll.scrollTop=top
-        document.getElementById('timeLensBtn')?.focus({preventScroll:true})
+        ;(document.getElementById('flowFilterKey')||document.getElementById('timeLensBtn'))?.focus({preventScroll:true})
       }
     }
     window.addEventListener('keydown',keydown,true);document.addEventListener('visibilitychange',visibility)
@@ -2187,7 +2189,7 @@
         card.classList.toggle('is-expanded', will);
         card.classList.toggle('is-selected', will);
         const hint = card.querySelector('.vnode-expand-hint');
-        if (hint) hint.textContent = will ? '收起 ▴' : '展开 ▾';
+        if (hint) hint.textContent = will ? '收起' : '展开';
         const section=card.querySelector('.vnode-expand');
         requestAnimationFrame(()=>{
           if(!section||!section.getAnimations?.().length)draw();
@@ -2246,7 +2248,7 @@
               <span class="node-tok num" data-live-node="${esc(n.id)}" data-fallback-text="${esc(tokText)}">${esc(tokText)}</span>
               <span data-live-node="${esc(n.id)}" data-fallback-text="${esc(spdText)}" class="node-spd num${n.speed?.live ? ' is-live' : spdEmpty ? ' is-empty' : ''}">${esc(spdText)}</span>
             </div>
-            <span class="vnode-expand-hint">${exp ? '收起 ▴' : '展开 ▾'}</span>
+            <span class="vnode-expand-hint">${exp ? '收起' : '展开'}</span>
           </div>
         </button>
         <div class="vnode-expand"><div class="vnode-expand-inner"><div class="vnode-detail-pad">
@@ -2256,8 +2258,8 @@
           <div class="detail-foot">
             <span class="artifact-chip">${esc(n.artifact)}</span>
             <div style="display:flex;gap:5px">
-              <button type="button" class="jump-link-btn" data-open-tree="${esc(n.id)}">时间树 →</button>
-              <button type="button" class="jump-link-btn" data-open-chat="${esc(n.id)}">原对话 ↗</button>
+              <button type="button" class="jump-link-btn" data-open-tree="${esc(n.id)}">时间树</button>
+              <button type="button" class="jump-link-btn" data-open-chat="${esc(n.id)}">原对话</button>
             </div>
           </div>
         </div></div></div>
@@ -2661,8 +2663,8 @@
       <ul class="detail-list">${(n.details || []).map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
       <div class="artifact-chip">产物：${esc(n.artifact)}</div>
       <div class="insp-actions">
-        <button type="button" class="insp-cta" id="inspJumpChat">在原版 HUD 会话中打开 ↗</button>
-        <button type="button" class="insp-cta secondary" id="inspJumpTree">在时间树中定位 →</button>
+        <button type="button" class="insp-cta" id="inspJumpChat">在原版 HUD 会话中打开</button>
+        <button type="button" class="insp-cta secondary" id="inspJumpTree">在时间树中定位</button>
       </div>
     `;
     liveNodes=document.querySelectorAll('[data-live-node]');
@@ -3531,7 +3533,7 @@
                       <div class="detail-foot">
                         <span class="artifact-chip">${esc(e.id)}</span>
                         <div style="display:flex;gap:5px">
-                          <button type="button" class="jump-link-btn" data-jump-chat-ex="${esc(e.id)}">在 HUD 会话打开 ↗</button>
+                          <button type="button" class="jump-link-btn" data-jump-chat-ex="${esc(e.id)}">在 HUD 会话打开</button>
                         </div>
                       </div>
   `}
@@ -3541,14 +3543,14 @@
                     <div class="detail-foot">
                       <span class="artifact-chip">${esc(n.artifact)}</span>
                       <div style="display:flex;gap:5px">
-                        <button type="button" class="jump-link-btn" data-jump-flow="${esc(n.id)}">思维流定位 ↗</button>
-                        <button type="button" class="jump-link-btn" data-jump-chat-n="${esc(n.id)}">原对话 ↗</button>
+                        <button type="button" class="jump-link-btn" data-jump-flow="${esc(n.id)}">思维流定位</button>
+                        <button type="button" class="jump-link-btn" data-jump-chat-n="${esc(n.id)}">原对话</button>
                       </div>
                     </div>
 `}
     const e=it.event;
     return `${stamp(e.at)} · ${esc(e.title)}${e.duration!=null?' · '+esc(e.duration)+' ms':''}${e.total!=null?' · '+fmtNum(e.total)+' tok':''}
-              ${e.session?`<br>来源 · ${esc(e.source)} · ${esc(e.session)}<br>${e.usage?'输入 '+fmtNum(e.usage.input||0)+' · 输出 '+fmtNum(e.usage.output||0)+' · 缓存 '+fmtNum(e.usage.read||0):'无用量明细'}<button class="jump-link-btn" data-index="${esc(e.session)}">原会话 ↗</button>`:!model.nodes.has('alma:'+e.threadId)?'':`<button class="jump-link-btn" data-jump-flow="${esc('alma:'+e.threadId)}">思维流定位 ↗</button>` }`;
+              ${e.session?`<br>来源 · ${esc(e.source)} · ${esc(e.session)}<br>${e.usage?'输入 '+fmtNum(e.usage.input||0)+' · 输出 '+fmtNum(e.usage.output||0)+' · 缓存 '+fmtNum(e.usage.read||0):'无用量明细'}<button class="jump-link-btn" data-index="${esc(e.session)}">原会话</button>`:!model.nodes.has('alma:'+e.threadId)?'':`<button class="jump-link-btn" data-jump-flow="${esc('alma:'+e.threadId)}">思维流定位</button>` }`;
   }
   function renderTree(live=false) {
     if(state.data&&!archive.started&&!archive.error)moreHistory();
@@ -3698,7 +3700,7 @@
       const hint=!root&&!x.parent&&!x.owner?.known?'关系待核':
         n&&parentTag?(x.parents.length>1?'汇合 '+x.parents.length+' 路':(x.edge==='reply'?'回复 ':'派自 ')+parentTag):'';
       const isReturn=e?.replyTo||x.edge==='reply';
-      const loc=q&&i&&model.hit.has(x.id)?'<button class="tt-locate" data-locate="'+id+'">返回原位置 ↗</button>':'';
+      const loc=q&&i&&model.hit.has(x.id)?'<button class="tt-locate" data-locate="'+id+'">返回原位置</button>':'';
       const sub=root?'':'<div class="tt-desc">'+esc(title)+'</div><div class="tt-info">'+
         '<time title="'+esc(stamp(i.tsMs))+'">'+when+'</time>'+
         (summary?'<span>'+esc(summary)+'</span>':'')+(metrics?'<span title="节点记录，顶部显示当前聊天累计">'+(x.parent?'':'节点 ')+metrics+'</span>':'')+
@@ -3759,10 +3761,10 @@
     <div class="tt-stats" data-key="stats"><select id="ttFilter" aria-label="筛选记录">${modes.map(([m,l,num])=>`<option value="${m}" data-tm="${m}">${l} ${num}</option>`).join('')}</select>
     <button data-tm="running" aria-pressed="${mode==='running'}">◉ 执行中 ${runTotal}</button>
     <button data-tm="attention" aria-pressed="${mode==='attention'}">△ 待处理 ${count}</button>
-    <button id="ttUsage" aria-expanded="${!!host.querySelector('#ttTotals:not([hidden])')}">用量⌄</button></div>
+    <button id="ttUsage" aria-expanded="${!!host.querySelector('#ttTotals:not([hidden])')}">用量</button></div>
     <div id="ttTotals" data-key="totals" ${host.querySelector('#ttTotals:not([hidden])')?'':'hidden'}>任务总计 ${fmtNum(g.totalTokens)} tok · 峰值 ${esc((scope==='live'?state.data?.liveTelemetry?.peakTokPerSec:g.peakSpeed)??'—')} tok/s · 已完成 ${doneTotal}
     ${[...bar].map(([name,v])=>`<div>${esc(name)}　${fmtNum(v)} tok</div>`).join('')}</div>
-    <div class="tt-history" data-key="history">${archive.busy?'载入中…':archive.error||archive.next?`<button data-older>${archive.error?'重试读取':'载入更早记录 ↑'}</button>`:'已到最早记录'}${q?' · 命中 '+model.hit.size+' 条':''}</div>
+    <div class="tt-history" data-key="history">${archive.busy?'载入中…':archive.error||archive.next?`<button data-older>${archive.error?'重试读取':'载入更早记录'}</button>`:'已到最早记录'}${q?' · 命中 '+model.hit.size+' 条':''}</div>
     <div role="tree" aria-label="任务、分工与记录" data-key="tree">${groups.map((t,j)=>draw(t,1,j+1,groups.length,true)).join('')||'<p>没有匹配记录</p>'}</div>`;
     studio?.tree(filtered,[scope,mode,q].join("|"),live);
     timePatch(host,tmp);
@@ -4074,7 +4076,7 @@
               </div>
               <div class="msc-detail-bar">
                 <span class="msc-detail-hint">${esc([q?.statusText, q?.resetText].filter(Boolean).join(' · ') || '实时快照')}</span>
-                <button type="button" class="msc-more" data-qdetail="${esc(p.id)}" aria-expanded="${open}" aria-label="展开 ${esc(p.name)} 额度详情">${open ? '收起 ▴' : '额度详情 ▾'}</button>
+                <button type="button" class="msc-more" data-qdetail="${esc(p.id)}" aria-expanded="${open}" aria-label="展开 ${esc(p.name)} 额度详情">${open ? '收起' : '额度详情'}</button>
               </div>
               <div class="msc-detail"${open ? '' : ' hidden'}>
                 <div class="msc-d-row"><span>口径</span><b>${esc(q?.sub || '—')}</b></div>
@@ -4274,7 +4276,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 2.1.5 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.0.0 · 纸墨统一风格</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -4892,7 +4894,7 @@
           }
         }
         if(latest){
-          news.hidden=false;news.textContent=unread+' 条新进展 ↑';
+          news.hidden=false;news.textContent=unread+' 条新进展';
           news.onclick=()=>{reset();pushPosition();jumpToTree(latest.id)};
         }
       }
@@ -4930,7 +4932,7 @@
       if(!data||typeof data.id!=='string'||data.id===lastId||data.mini===!!BOOT.mini)return;
       if(!/^[a-zA-Z0-9:_-]{1,110}$/.test(data.id))return;
       const id=data.id;
-      link.textContent=BOOT.mini?'查看主窗所选 ↗':'查看小窗所选 ↗';link.hidden=false;
+      link.textContent=BOOT.mini?'查看主窗所选':'查看小窗所选';link.hidden=false;
       link.onclick=()=>{link.hidden=true;lastId=id;jumpToHudChat(id.startsWith('task:')?{taskId:id}:{sessionId:id})};
     };
     window.addEventListener('pagehide',()=>share?.close());
@@ -5109,7 +5111,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'2.1.5':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.0.0':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 
@@ -5351,4 +5353,370 @@ function hudDial(button,select,enabled){
  if(pinned)requestAnimationFrame(()=>open())
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
+})()
+
+
+/* Olio / local appearance. Do not replace the host's controls or message DOM. */
+;(()=>{
+let ready=false
+function mount(){
+ if(ready)return
+ const d=document,b=d.body,group=!!window.__HUDCHAT_SHIM__,q=s=>d.querySelector(s)
+ if(!b||b.classList.contains('mini')||!q('.foldKey'))return
+ ready=true
+ let parentHost=null
+ try{if(group&&parent!==window&&parent.document.querySelector('.app-shell'))parentHost=parent.document.body}catch{}
+ const read=k=>{try{return localStorage.getItem('olio2-'+k)}catch{}}
+ const put=(k,v)=>{try{localStorage.setItem('olio2-'+k,v)}catch{}}
+ const hostTheme=()=>Array.isArray(window.__olioHost)&&window.__olioHost.length===3
+ let mode=read('mode')||'oil',pic=Number(read('pic'))||0,depth=Number(read('depth'))||49
+ const make=(tag,cls,label)=>{const e=d.createElement(tag);e.className=cls;if(tag==='button')e.type='button';if(label)e.textContent=label;return e}
+ const key=make('button','olioDrop'),menu=make('section','olioMenu')
+ key.title='工作台外观';key.setAttribute('aria-label',key.title);key.setAttribute('aria-expanded','false')
+ key.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="9" r="1.4"/><path d="m4 17 5-4 3 2 4-5 5 6"/></svg>'
+ if(!parentHost){
+  if(group)q('.foldKey').before(key)
+  else q('.topbar-right').before(key)
+  menu.hidden=true;menu.setAttribute('aria-label','工作台外观');b.append(menu)
+ }
+ if(!group){
+  const bar=q('.topbar'),nav=q('#mainSeg'),left=q('.topbar-left')
+  const btn=make('button','oNav'),caption=make('span','oCaption'),deck=make('div','oBacking')
+  const paths=['M4 5h16v12H9l-5 4Z','M3 12h6l3-8 3 16 2-8h4','M5 5v14m0-7h15m-8-7v7m7 0v7','M4 20V9m8 11V4m8 16v-7','M20 12a8 8 0 1 1-8-8m0 8 9-9m-4 0v4h4']
+  const svg=p=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke-width="1.55" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>'
+  btn.innerHTML=svg('M5 3.5h3.5Q10 3.5 10 5v3.5Q10 10 8.5 10H5Q3.5 10 3.5 8.5V5Q3.5 3.5 5 3.5ZM15.5 3.5H19q1.5 0 1.5 1.5v3.5Q20.5 10 19 10h-3.5Q14 10 14 8.5V5q0-1.5 1.5-1.5ZM5 14h3.5q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5H5q-1.5 0-1.5-1.5v-3.5Q3.5 14 5 14ZM15.5 14H19q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5h-3.5Q14 20.5 14 19v-3.5q0-1.5 1.5-1.5Z')
+  caption.addEventListener('click',()=>btn.click())
+  btn.title='工作台侧栏';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-controls','mainSeg')
+  bar.prepend(btn,deck);nav.after(caption)
+  let opened=false,closing=[]
+  const tiny=()=>innerHeight/(bar.currentCSSZoom||1)<420
+  function reveal(show,keyboard=false){
+    for(const z of closing)z.cancel()
+    closing=[]
+    const leave=opened&&!show&&b.hasAttribute('data-olio')&&fx()
+    opened=show
+    if(leave){
+      for(const node of [deck,nav,left]){
+        const z=node.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-11px) scale(.975)'}],{duration:158,easing:'cubic-bezier(.36,0,.84,.47)',fill:'forwards'})
+        closing.push(z)
+      }
+      closing[0].onfinish=()=>{if(!opened){b.classList.remove('oOpen');for(const z of closing)z.cancel();closing=[]}}
+    }else b.classList.toggle('oOpen',show)
+    btn.setAttribute('aria-expanded',String(show))
+    if(show&&keyboard)nav.querySelector('.is-active')?.focus({preventScroll:true})
+    if(!show&&keyboard)btn.focus({preventScroll:true})
+  }
+  function sync(){
+    const now=nav.querySelector('.seg-btn.is-active')||nav.querySelector('.seg-btn')
+    caption.textContent=now?.querySelector('.seg-full')?.textContent||'工作台'
+    for(const [i,n] of [...nav.querySelectorAll('.seg-btn')].entries()){
+      if(!n.querySelector('svg'))n.insertAdjacentHTML('afterbegin',svg(paths[i%paths.length]))
+    }
+    if(!b.hasAttribute('data-olio')&&opened)reveal(false)
+  }
+  sync();reveal(false)
+  new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['data-view','data-olio']})
+  btn.onclick=e=>{reveal(!opened,!e.detail)}
+  nav.addEventListener('click',e=>{if(e.target.closest('button')&&opened){sync();reveal(false,!e.detail)}})
+  nav.addEventListener('keydown',e=>{
+   if(!opened||!['ArrowDown','ArrowUp'].includes(e.key))return
+   const xs=[...nav.querySelectorAll('button:not(:disabled)')].filter(n=>n.offsetWidth)
+   e.stopImmediatePropagation();e.preventDefault();xs[(xs.indexOf(e.target)+(e.key==='ArrowUp'?-1:1)+xs.length)%xs.length]?.focus()
+  },true)
+  d.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'&&!q('.qh-preview:not([hidden])')){e.preventDefault();e.stopImmediatePropagation();reveal(false,true)}},true)
+  d.addEventListener('pointerdown',e=>{if(opened&&!e.target.closest('.oNav,.oBacking,#mainSeg,.topbar-left,.qh-preview'))reveal(false)},true)
+  left.addEventListener('click',e=>{if(opened&&e.target.closest('button'))reveal(false)})
+  window.addEventListener('blur',()=>{if(opened)reveal(false)})
+  function fx(){return b.classList.contains('st2')&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!d.hidden}
+  let anims=[]
+  const update=()=>{
+   for(const x of anims)x.cancel()
+   anims=[]
+   if(!fx()||!b.hasAttribute('data-olio'))return
+   if(opened){
+     for(const n of [deck,left,nav])anims.push(n.animate([{opacity:0,transform:'translateX(-12px) scale(.97)'},{opacity:1,transform:'none'}],{duration:tiny()?165:265,easing:'cubic-bezier(.18,.82,.19,1)'}))
+   }else anims.push(btn.animate([{transform:'scale(.91)'},{transform:'none'}],{duration:160}))
+  }
+  new MutationObserver(update).observe(btn,{attributes:true,attributeFilter:['aria-expanded']})
+ }
+ if(parentHost){
+  const handle=make('button','oFocus')
+  handle.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.65"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M8 10h8m-8 4h6"/></svg>'
+  q('#heading').after(handle)
+  let prior=false
+  function focus(on){
+    if(on&&!parentHost.classList.contains('oRead')){
+     prior=!b.classList.contains('noside')
+     if(prior)q('#collapse')?.click()
+    }
+    if(!on&&prior&&parentHost.classList.contains('oRead')&&b.classList.contains('noside'))q('#collapse')?.click()
+    parentHost.classList.toggle('oRead',on);b.classList.toggle('oReading',on)
+    handle.title=on?'退出专注阅读':'专注阅读'
+    handle.setAttribute('aria-label',handle.title);handle.setAttribute('aria-pressed',on)
+    if(on&&b.dataset.power==='ac'&&readMotion()&&!matchMedia('(prefers-reduced-motion:reduce)').matches)handle.animate([{transform:'scale(.84)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:230})
+  }
+  function readMotion(){try{return localStorage.getItem('studio-v2-live')!=='off'}catch{return false}}
+  focus(false)
+  handle.onclick=()=>focus(!parentHost.classList.contains('oRead'))
+  d.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&parentHost.classList.contains('oRead')&&!b.classList.contains('folioOpen')&&!q('dialog[open]')&&!e.target.closest('textarea,input,[contenteditable=true]'))focus(false)})
+  addEventListener('pagehide',()=>parentHost.classList.remove('oRead'),{once:true})
+ }
+ // Use one weight, one optical box and one hit target. Keep the real actions.
+ const stamps=[
+ ['.oFocus','M4 9V6a2 2 0 0 1 2-2h3m6 0h3a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-3m-6 0H6a2 2 0 0 1-2-2v-3'],
+ ['.quickRead','M5.8 4.5h12.4A2.8 2.8 0 0 1 21 7.3v9.4a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 16.7V7.3a2.8 2.8 0 0 1 2.8-2.8ZM12 4.5v15M6.4 9.5h2.3m-2.3 4h2.3m6.6-4h2.3m-2.3 4h2.3'],
+ ['.foldKey','M4 7.5h4m4.8 0H20M4 16.5h7.2m4.8 0h4M12.5 7.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Zm3.5 9a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Z'],
+ ['#collapse','M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5ZM9 5v14M6 8.5h.2m-.2 3.5h.2']
+ ]
+ for(const [sel,path] of stamps){
+   const x=q(sel);if(!x)continue
+   const base=x.innerHTML
+   const stamp='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+   const updateMark=()=>{x.innerHTML=b.hasAttribute('data-olio')?stamp:base}
+   updateMark();new MutationObserver(updateMark).observe(b,{attributes:true,attributeFilter:['data-olio']})
+ }
+ let prev,active=false
+ window.addEventListener('olio-host',()=>{if(hostTheme())apply()})
+ function apply(){
+  if(hostTheme()){
+   const [oil,art,frost]=window.__olioHost
+   mode=oil?'oil':'original';pic=art;depth=frost
+   d.documentElement.classList.toggle('olioHost',oil);key.hidden=true;key.style.setProperty('display','none','important')
+   if(!oil){range.value=depth;val.textContent=depth+'%'}
+  }
+  const on=mode==='oil',sc=q('#scroll'),edge=sc?.getBoundingClientRect().top
+  const line=sc&&[...sc.querySelectorAll('article.msg .prose>*,article.msg .meta')].find(el=>el.getBoundingClientRect().bottom>edge+2)
+  const y=line?.getBoundingClientRect().top
+  b.style.setProperty('--o-depth',Math.min(87,Math.max(37,depth))/100)
+  if(on)b.dataset.olio=String(pic);else{delete b.dataset.olio;parentHost?.classList.remove('oRead');b.classList.remove('oReading')}
+  if(!group)b.dispatchEvent(new Event('olio-appearance'))
+  else b.dispatchEvent(new Event('olio-reader'))
+  if(parentHost)b.classList.add('olioInner')
+  if(group&&on!==active&&!b.matches('.locked,.protected')){
+   if(on){prev=b.classList.contains('noside');b.classList.add('noside')}
+   else if(prev!=null)b.classList.toggle('noside',prev)
+  }
+  active=on
+  if(line?.isConnected)sc.scrollTop+=line.getBoundingClientRect().top-y
+  if(!group&&location.origin!=='null'){q('#hudchatFrame')?.contentWindow?.postMessage({olioStyle:[mode,pic,depth]},location.origin)}
+  for(const el of menu.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===mode)
+  for(const el of menu.querySelectorAll('[data-pic]'))el.setAttribute('aria-pressed',on&&Number(el.dataset.pic)===pic)
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
+ }
+ function close(focus){menu.hidden=true;key.setAttribute('aria-expanded','false');if(focus)key.focus({preventScroll:true})}
+ function set(k,v){put(k,v);apply()}
+ const line=make('div','oChoice')
+ for(const [id,label] of [['oil','暮景'],['original','原主题']]){
+  const x=make('button','',label);x.dataset.mode=id;x.onclick=()=>{mode=id;set('mode',mode)};line.append(x)
+ }
+ const cards=make('div','oArt')
+ ;['雨后暮光','卡茨基尔','乔治湖','安第斯'].forEach((name,i)=>{
+  const x=make('button','',name);x.dataset.pic=i;x.onclick=()=>{pic=i;mode='oil';put('mode',mode);set('pic',i)};cards.append(x)
+ })
+ const depthLabel=make('label','oRange','正文玻璃'),val=make('output','',depth+'%'),range=make('input','')
+ range.type='range';range.min=37;range.max=87;range.value=depth
+ range.oninput=()=>{depth=Number(range.value);val.textContent=depth+'%';b.style.setProperty('--o-depth',depth/100);if(!group&&location.origin!=='null')q('#hudchatFrame')?.contentWindow?.postMessage({olioDepth:depth},location.origin)}
+ range.onchange=()=>set('depth',depth)
+ depthLabel.append(range,val);menu.append(line,cards,depthLabel)
+ key.onclick=()=>{
+  if(!menu.hidden)return close(true)
+  menu.hidden=false;key.setAttribute('aria-expanded','true')
+  const rect=key.getBoundingClientRect(),z=key.currentCSSZoom||1
+  menu.style.right=Math.max(6,(innerWidth-rect.right)/z)+'px';menu.style.top=(rect.bottom/z+7)+'px'
+  if(b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?localStorage.getItem('studio-v2-live')!=='off':b.classList.contains('st2')))
+   menu.animate([{opacity:.1,transform:'translateY(-6px) scale(.95)',clipPath:'inset(0 0 83% 65% round 18px)'},{opacity:1,transform:'none',clipPath:'inset(0 round 18px)'}],{duration:285,easing:'cubic-bezier(.18,.78,.22,1)'})
+  line.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+ }
+ d.addEventListener('pointerdown',e=>{if(!menu.hidden&&!key.contains(e.target)&&!menu.contains(e.target))close(false)},true)
+ d.addEventListener('keydown',e=>{if(!menu.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close(true)}},true)
+ window.addEventListener('blur',()=>{if(!menu.hidden)close(false)})
+ if(parentHost)window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin)return
+  if(Array.isArray(e.data?.olioStyle)){[mode,pic,depth]=e.data.olioStyle;apply()}
+  if(Number.isFinite(e.data?.olioDepth))b.style.setProperty('--o-depth',e.data.olioDepth/100)
+ })
+ window.addEventListener('storage',e=>{if(e.key?.startsWith('olio2-')){mode=read('mode')||'oil';pic=Number(read('pic'))||0;depth=Number(read('depth'))||49;range.value=depth;val.textContent=depth+'%';apply()}})
+ q('#hudchatFrame')?.addEventListener('load',()=>{if(hostTheme())apply()})
+ apply()
+}
+function start(){mount();if(!ready){setTimeout(mount,100);setTimeout(mount,500)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()
+})()
+
+;(()=>{
+function setup(){
+ const doc=document,b=doc.body,bar=doc.querySelector('.topbar'),sub=doc.getElementById('flowSubbar')
+ if(!bar||!sub||b.classList.contains('mini'))return
+ const place=doc.createComment('Flow controls');sub.before(place)
+ const key=doc.createElement('button')
+ key.type='button';key.id='flowFilterKey';key.title='筛选与时间回溯';key.setAttribute('aria-label',key.title);key.setAttribute('aria-controls','flowFilterSheet')
+ key.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 6h17M6.5 12h11M10 18h4"/></svg>'
+ const motion=()=>b.dataset.power==='ac'&&b.classList.contains('st2')&&!doc.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const panel=()=>sub.querySelector('.map-filters')
+ let open=false,anim=null
+ function sync(){
+  const sheet=panel()
+  if(!sheet)return
+  sheet.id='flowFilterSheet';sheet.setAttribute('role','group');sheet.setAttribute('aria-label',key.title)
+  const active=!!(sub.querySelector('#mapModel')?.value||sub.querySelector('#mapStatus')?.value&&sub.querySelector('#mapStatus').value!=='all')
+  key.classList.toggle('hasFilter',active)
+  key.title=active?'筛选与时间回溯 · 已筛选':'筛选与时间回溯'
+  key.setAttribute('aria-expanded',String(open));sub.classList.toggle('filterOpen',open)
+ }
+ function show(on,focus=false){
+  const sheet=panel();if(!on&&!open)return
+  const leave=open&&!on&&sheet&&motion()
+  anim?.cancel();open=!!(on&&sheet);sync()
+  if(leave){
+   sub.classList.add('filterOpen');sheet.inert=true
+   const z=sheet.animate([{opacity:1,clipPath:'inset(0 round 17px)'},{opacity:0,clipPath:'inset(0 75% 90% 0 round 17px)',transform:'translateY(-7px) scale(.94)'}],{duration:165,easing:'cubic-bezier(.42,0,.77,.27)'})
+   anim=z;z.onfinish=()=>{sheet.inert=false;if(!open)sub.classList.remove('filterOpen')}
+  }else if(sheet)sheet.inert=false
+  if(open){
+    if(motion())anim=sheet.animate([{opacity:.1,transform:'translateY(-5px) scale(.96)',clipPath:'inset(0 64% 83% 0 round 16px)'},{opacity:1,transform:'none',clipPath:'inset(0 round 17px)'}],{duration:230,easing:'cubic-bezier(.2,.8,.2,1)'})
+    if(focus)sheet.querySelector('select')?.focus({preventScroll:true})
+  }else if(focus)key.focus({preventScroll:true})
+ }
+ function position(){
+  const oil=b.hasAttribute('data-olio'),want=oil&&b.dataset.view==='flow'
+  if(!want&&open)show(false)
+  if(oil&&sub.parentElement!==bar){
+   const target=bar.querySelector('.olioDrop')||bar.querySelector('.topbar-right')
+   target.before(key,sub)
+  }else if(!oil&&sub.parentElement===bar){key.remove();place.after(sub)}
+  key.hidden=!want;sync()
+ }
+ key.onclick=e=>show(!open,!e.detail)
+ sub.addEventListener('click',e=>{if(!open)return;if(e.target.closest('#timeLensBtn'))show(false);else if(!e.target.closest('.map-filters'))show(false)},true)
+ sub.addEventListener('change',e=>{if(e.target.id==='mapStage')show(false,true);queueMicrotask(sync)},true)
+ doc.addEventListener('pointerdown',e=>{if(open&&!key.contains(e.target)&&!panel()?.contains(e.target))show(false)},true)
+ doc.addEventListener('keydown',e=>{if(open&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();show(false,true)}},true)
+ doc.addEventListener('focusin',e=>{if(open&&!key.contains(e.target)&&!panel()?.contains(e.target))show(false)},true)
+ window.addEventListener('blur',()=>{if(open)show(false)})
+ new MutationObserver(sync).observe(sub,{childList:true})
+ new MutationObserver(position).observe(b,{attributes:true,attributeFilter:['data-olio','data-view']})
+ position()
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup()
+})()
+
+;(()=>{
+const d=document,b=d.body
+const animate=()=>!d.hidden&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&localStorage.getItem('studio-v2-live')!=='off')
+const ease='cubic-bezier(.16,.81,.22,1)'
+const fx=(el,frames,ms=290)=>animate()&&el?.animate(frames,{duration:ms,easing:ease})
+const svg=(s)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+s+'</svg>'
+const clock=svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v1m9 8h-1m-8 9v-1m-9-8h1"/><path class="sHand" d="M12 7v5l3 2"/>')
+function init(){
+ const root=d.getElementById('flowSubbar'),top=d.querySelector('.topbar')
+ const btn=d.querySelector('#flowFilterKey')
+ if(!root||!btn||!top)return
+ btn.innerHTML=svg('<g class="sSlats"><path d="M4 6h16"/><path d="M6 12h12"/><path d="M9 18h6"/></g><g class="sPins"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="12" cy="18" r="1.8"/></g>')
+ let current=null
+ function closeList(focus){
+  if(!current)return
+  const {key,items}=current;current=null;items.remove();key.setAttribute('aria-expanded','false')
+  if(focus&&key.isConnected)key.focus({preventScroll:true})
+ }
+ function picker(sel,key){
+  if(current?.key===key){closeList(true);return}
+  closeList(false)
+  const items=d.createElement('div')
+  items.className='sOptions';items.setAttribute('role','listbox');items.setAttribute('aria-label',sel.getAttribute('aria-label')||'选择')
+  for(const [i,opt] of [...sel.options].entries()){
+   const v=d.createElement('button');v.type='button';v.setAttribute('role','option')
+   v.setAttribute('aria-selected',String(i===sel.selectedIndex));v.textContent=opt.text;v.disabled=opt.disabled;v.tabIndex=-1
+   v.onclick=()=>{closeList(true);if(i!==sel.selectedIndex){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));mount();const newer=d.getElementById(sel.id)?.nextElementSibling;if(newer?.matches('.sPicker')&&newer.offsetWidth)newer.focus({preventScroll:true})}}
+   items.append(v)
+  }
+  const sheet=sel.closest('.map-filters')
+  if(sheet)sheet.append(items);else root.append(items)
+  current={key,items};key.setAttribute('aria-expanded','true')
+  if(!sheet){
+    const z=key.currentCSSZoom||1
+    items.style.left=Math.max(0,Math.min(top.clientWidth-items.offsetWidth,(key.getBoundingClientRect().left-top.getBoundingClientRect().left)/z))+'px'
+  }
+  const now=items.querySelector('[aria-selected=true]')||items.firstElementChild
+  now?.focus({preventScroll:true});now?.scrollIntoView({block:'nearest'})
+  fx(items,[{opacity:.25,clipPath:'inset(0 0 93% 0 round 13px)'},{opacity:1,clipPath:'inset(0 round 12px)'}],235)
+  items.onkeydown=e=>{
+    const all=[...items.querySelectorAll('button:not(:disabled)')],i=all.indexOf(d.activeElement)
+    let j={Home:0,End:all.length-1,ArrowDown:i+1,ArrowUp:i-1}[e.key]
+    if(j==null&&e.key.length===1&&e.key!==' ')j=all.findIndex(x=>x.textContent.toLowerCase().startsWith(e.key.toLowerCase()))
+    if(j!=null){e.preventDefault();e.stopPropagation();all[(j+all.length)%all.length]?.focus()}
+  }
+ }
+ function mount(){
+  if(current&&!current.key.isConnected)closeList(false)
+  for(const sel of root.querySelectorAll('select')){
+   let key=sel.nextElementSibling
+   if(!key?.matches('.sPicker')){
+    key=d.createElement('button');key.type='button';key.className='sPicker'
+    key.dataset.for=sel.id;key.setAttribute('aria-haspopup','listbox');key.setAttribute('aria-expanded','false')
+    key.innerHTML='<span></span>'+svg('<path d="M12 5v14M5 12h14"/>')
+    sel.after(key);key.onclick=()=>picker(sel,key)
+    key.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();picker(sel,key)}}
+   }
+   const title=sel.selectedOptions[0]?.text||sel.getAttribute('aria-label')
+   key.firstChild.textContent=title;key.title=sel.getAttribute('aria-label')+' · '+title;key.setAttribute('aria-label',key.title)
+   key.disabled=sel.disabled
+  }
+  const dial=d.getElementById('timeLensBtn')
+  if(dial&&!dial.querySelector('svg'))dial.insertAdjacentHTML('afterbegin',clock)
+  const status=d.querySelector('#mapStatus'),model=d.querySelector('#mapModel')
+  const active=[status?.value!=='all'&&status?.selectedOptions[0]?.text,model?.value].filter(Boolean)
+  btn.title=active.length?'已筛选 · '+active.join(' · '):'筛选与时间回溯'
+  btn.setAttribute('aria-label',btn.title)
+ }
+ let oldPos
+ root.addEventListener('click',e=>{
+  const el=e.target.closest('[data-layout]')
+  if(el){const a=root.querySelector('.layout-switch .is-active');if(a&&a!==el)oldPos=a.getBoundingClientRect()}
+ },true)
+ function glide(){
+  const active=root.querySelector('.layout-switch .is-active')
+  if(!oldPos||!active)return
+  const old=oldPos;oldPos=null
+  if(!animate())return
+  const r=active.getBoundingClientRect(),z=active.currentCSSZoom||1
+  active.classList.add('sGlide')
+  const pill=d.createElement('span');pill.className='sGlider';active.prepend(pill)
+  const dx=(old.x-r.x)/z
+  const a=fx(pill,[{transform:'translateX('+dx+'px)'},{transform:'translateX('+(-Math.sign(dx)*1.8)+'px)',offset:.81},{transform:'none'}],335)
+  const clean=()=>{pill.remove();active.classList.remove('sGlide')}
+  if(a)a.onfinish=a.oncancel=clean;else clean()
+ }
+ new MutationObserver(()=>{mount();glide()}).observe(root,{childList:true})
+ new MutationObserver(()=>{if(btn.getAttribute('aria-expanded')==='false'&&current?.key.closest('.map-filters'))closeList(false)}).observe(btn,{attributes:true,attributeFilter:['aria-expanded']})
+ root.addEventListener('change',()=>queueMicrotask(mount))
+ d.addEventListener('pointerdown',e=>{if(current&&!current.key.contains(e.target)&&!current.items.contains(e.target))closeList(false)},true)
+ d.addEventListener('focusin',e=>{if(current&&!current.key.contains(e.target)&&!current.items.contains(e.target))closeList(false)},true)
+ window.addEventListener('keydown',e=>{if(current&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();closeList(true)}},true)
+ window.addEventListener('blur',()=>closeList(false))
+ new MutationObserver(()=>closeList(false)).observe(b,{attributes:true,attributeFilter:['data-olio','data-view']})
+ mount()
+}
+if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:true});else init()
+})()
+
+;(()=>{function bindMotion(){
+ const b=document.body
+ const fx=()=>!document.hidden&&b.hasAttribute('data-olio')&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&localStorage.getItem('studio-v2-live')!=='off')
+ const nav=document.querySelector('.oNav')
+ if(nav)new MutationObserver(()=>{
+   if(!fx()||nav.getAttribute('aria-expanded')!=='true')return
+   const panel=document.querySelector('.oBacking')
+   panel?.animate([{clipPath:'inset(0 86% 3% 0 round 22px)'},{clipPath:'inset(0 round 18px)'}],{duration:315,easing:'cubic-bezier(.16,.84,.22,1)'})
+   document.querySelectorAll('#mainSeg .seg-btn').forEach((n,i)=>{
+    for(const a of n.getAnimations())if(a.id==='olio-deck')a.cancel()
+    n.animate([{transform:'perspective(620px) translate3d(-9px,-5px,-24px) rotateY(-9deg)',opacity:0},{transform:'none',opacity:1}],{id:'olio-deck',delay:32+i*22,duration:260,fill:'backwards',easing:'cubic-bezier(.18,.8,.19,1)'})
+   })
+ }).observe(nav,{attributes:true,attributeFilter:['aria-expanded']})
+ document.addEventListener('click',e=>{
+  if(!fx())return
+  const tile=e.target.closest('.oArt button,.frJump,.frGo,.jump-link-btn,.msc-detail-hint,.vnode-expand-hint')
+  if(tile)tile.animate([{scale:'.94',translate:'0 2px'},{scale:'1.012',translate:'0 -1px',offset:.65},{scale:'1',translate:'none'}],{duration:240,easing:'ease-out'})
+  if(e.target.closest('.olioDrop'))requestAnimationFrame(()=>{document.querySelectorAll('.olioMenu:not([hidden]) .oArt button').forEach((n,i)=>n.animate([{opacity:0,transform:'perspective(620px) translateY(9px) rotateX(12deg)'},{opacity:1,transform:'none'}],{duration:310,delay:65+i*30,fill:'backwards',easing:'cubic-bezier(.16,.78,.26,1)'}))})
+ },true)
+} if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindMotion,{once:true});else bindMotion()
 })()

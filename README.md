@@ -2,20 +2,30 @@
 
 <h1 align="center">Alma × HUD Community</h1>
 
-<p align="center"><strong>让 AI 各自做一遍，再坐下来互相挑错。最后，你带着证据拍板。</strong></p>
+<p align="center"><strong>3.0 · 暮景</strong>　把画布留给正在做的事。</p>
 
 <p align="center">
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/Alma-HUD-Community-2.1.5-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.5</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.5">版本说明</a>　 ·
-  <a href="README-native.md">安装、设置与回退</a>　 ·
-  <a href="studio/reading/README.md">实测记录</a>
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Olio.html">试用离线小样</a>　 ·
+  <a href="studio/olio/">浏览 3.0</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Showcase.html">下载图文介绍</a>　 ·
+  <a href="README-native.md">安装与升级</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.0.0">版本说明</a>
 </p>
 
-![四位成员先分工、再互评，最后由本人决定](studio/images/212/meeting-cover.png)
+[![在星轨中筛选待核事项，切换布局，再回到决定发生的时刻](studio/olio/images/tour.gif)](studio/olio/)
 
-**Apple 芯片 Mac · macOS 15 或更高版本。** 打开 DMG，把应用拖到「应用程序」。约 **328 MiB**，已包含应用、运行环境、工作台、主题和演示数据。安装时无需另找旧版本或安装开发工具。
+**Apple 芯片 Mac · macOS 15+ · 约 332 MiB**　镜像包含完整客户端、运行环境与工作台。临时签名，未获 Apple 公证。[核对 SHA-256](studio/reading/SHA256.txt)
 
-> 社区版采用本机临时签名，未经 Apple 公证。首次打开可能受系统限制。[安装与安全说明](README-native.md)　·　[看工作台影片](studio/images/community-21.mp4)
+## 从一段文字开始
+
+桌面上有一篇初稿和两条待核的意见。点「思维流」旁的圆钮，选择「待核」。切到全景画布，看看这两条意见影响了谁。再打开时间回溯，找到分歧出现的那一步。
+
+上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
+
+| 读一段长文 | 选一幅背景 |
+| --- | --- |
+| ![专注阅读](studio/olio/images/focus.png) | ![在 Alma 中选择四幅画和玻璃深度](studio/olio/images/appearance.png) |
+| 专注时收起导航、时间戳和辅助工具，保留退出入口。 | 右上角画框中切换四幅风景画、调节正文玻璃或恢复原主题。 |
 
 ## 一次会谈，留下可以复查的全过程
 
@@ -31,9 +41,9 @@
 
 **先试一个会让直觉出错的问题。** [下载离线实验](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-45s-Demo.zip)，把时钟停在第 45 秒。第一份已经收到，却还没核验完。第二份能不能先给你看？切换展示规则，亲自验证。
 
-## 2.1.5 · 拖动预览，松手切换
+## 四视图 · 拖动预览，松手切换
 
-拖动左上角的四色按钮，在星图、网格、日历和索引间预览。松手打开选中的视图，按 Esc 取消。顶部导航支持左右方向键、Home 和 End。「更多工具」按用途分组，按 Esc 可以逐层退回上一个按钮。
+展开左上角四格导航，拖动里面的四色按钮，在星图、网格、日历和索引间预览。松手打开选中的视图，按 Esc 取消。顶部导航支持左右方向键、Home 和 End。「更多工具」按用途分组，按 Esc 可以逐层退回上一个按钮。
 
 [下载四视图离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/views.html) · 在浏览器里打开，用模拟会话试试拖动、工具分组和明暗切换。
 
@@ -43,7 +53,7 @@
 
 右上角的圆钮向左展开工具栏，图标保持原比例。窄屏把放不下的操作收进「更多工具」。电池供电、关闭增强或系统减少动态时，状态仍有文字可读。
 
-[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [2.1.5 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
+[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [3.0.0 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
 
 ## 2.1.3 · 群聊可以像一页文章那样读
 
@@ -136,7 +146,8 @@
 | 2.1.2 | 分题实作、交叉互评、定向补答，在原聊天拍板。原文、成品与决定分别留档。 |
 | 2.1.3 | 阅读长回复时少翻几屏。作者、原文、前后文和引用关系都能从正在读的位置进入。 |
 | 2.1.4 | 用量状态连续形变、圆钮展开、混排与断行优化。 |
-| **2.1.5** | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
+| 2.1.5 | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
+| **3.0.0** | 暮景油画、贯通窗口的玻璃背景、专注阅读、收纳式筛选与时间回溯、紧凑工具栏。 |
 
 ## 会谈功能速查
 

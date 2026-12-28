@@ -1,0 +1,27 @@
+# 暮景 · Alma × HUD 3.0
+
+[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
+
+![Alma 原生阅读窗口](images/alma.png)
+
+## 把空间还给正文
+
+左上角的侧栏按钮让出阅读区，右上角的画框打开外观面板。切换背景时文字和工具仍在原来的位置。四幅画共用暖灰底，正文玻璃可以单独调节。觉得画面太亮时，调高玻璃深度或切回原主题。
+
+| 侧栏导航 | 条件选择 |
+| --- | --- |
+| ![展开工作台导航](images/nav.png) | ![状态筛选](images/choices.png) |
+
+## 每次只追一件事
+
+点四格图标换页，点三条刻线选状态、平台和阶段。关掉筛选面板后，标记会提示当前仍有筛选条件。点时间回溯，拖动时间轴，试着暂时移除一个成员，再还原。试用过程只操作示例数据。
+
+![模拟事件的时间回溯](images/replay.png)
+
+## 文件与来源
+
+[Olio.html](Olio.html) 是自包含交互示例。封面和动图来自该示例，产品截图由原生测试窗口和隔离 Web 界面渲染，均使用合成资料。界面展示不代表真实模型运行。
+
+[原生增量](native/) 基于 2.1.5 社区构建使用的 desktop-native 工程。appearance.diff 在该工程根目录应用，新增的 Go 文件与图片位于 internal/app/。这是界面改动记录，完整安装请使用 DMG。Web 端代码见 [reading/web](../reading/web/)。
+
+背景选自纽约大都会艺术博物馆开放的公共领域馆藏。可查看 [Thomas Cole · The Oxbow](https://www.metmuseum.org/art/collection/search/10497)、[View on the Catskill](https://www.metmuseum.org/art/collection/search/10501)、[John Frederick Kensett · Lake George](https://www.metmuseum.org/art/collection/search/11311) 和 [Frederic Edwin Church · Heart of the Andes](https://www.metmuseum.org/art/collection/search/10481)。部分背景为适应窗口做了裁切、镜像和柔化。

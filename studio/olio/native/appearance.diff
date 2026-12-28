@@ -1,0 +1,469 @@
+--- a/internal/app/app.go
++++ b/internal/app/app.go
+@@ -80,35 +80,35 @@
+ // App is the whole UI state.
+ type App struct {
+- chatMeeting roomBallotUI
+-	quad       quadState
+-	win        *mygo.Window
+-	post       func(func()) // tests: where update sends work when there is no window
+-	postQuiet  func(func()) // tests: where updateIf sends it, not redrawing
+-	qh         quitHold     // ux14_quithold.go
+-	msgPass    msgPass      // msg_pass.go
+-	client     *api.Client
+-	swarmBell  hdcBell // hdc_swarm.go: rung on swarm_changed
+-	socket     *api.Socket
+-	ctx        context.Context
+-	cancel     context.CancelFunc
+-	looks      idleLooks                   // what a poll asks before it wakes the UI thread (idle_looks.go)
+-	picFrame   atomic.Uint64               // monotonic UI frame counter for image-cache pinning (mem_cache.go)
+-	sf         sfState                     // which chats a frame drew, for streamed deltas (sf_frames.go)
+-	hds        hdsState                    // herdr side (hds_state.go)
+-	sideHd     string                      // the herdr dock's owner while a side chat is drawn in it (ux34DockTab)
+-	bd         bdHosts                     // boards, per computer (bd_api.go)
+-	rc         rcState                     // the Alma side on another computer (rc_host.go)
+-	nw         nwState                     // another window, on a chat of its own (nw_window.go)
+-	plp        plpState                    // plugin panels (plp_panel.go)
+-	rcb        rcBrowseState               // its folder browser (rc_browse.go)
+-	n3a        n3aState                    // replies, reactions, herdr chat cards (n3a_state.go)
+-	y2         y2State                     // typing indicator: compaction result, analysis stages (y2_origin.go)
+-	y2Retries  map[string]*y2UpstreamRetry // per-thread live upstream retry status (y2_upstream_retry.go)
+-	y2RetrySeq int                         // bumps on retry status change to cancel stale countdown ticks
++	olio        olioState
++	chatMeeting roomBallotUI
++	quad        quadState
++	win         *mygo.Window
++	post        func(func()) // tests: where update sends work when there is no window
++	postQuiet   func(func()) // tests: where updateIf sends it, not redrawing
++	qh          quitHold     // ux14_quithold.go
++	msgPass     msgPass      // msg_pass.go
++	client      *api.Client
++	swarmBell   hdcBell // hdc_swarm.go: rung on swarm_changed
++	socket      *api.Socket
++	ctx         context.Context
++	cancel      context.CancelFunc
++	looks       idleLooks                   // what a poll asks before it wakes the UI thread (idle_looks.go)
++	picFrame    atomic.Uint64               // monotonic UI frame counter for image-cache pinning (mem_cache.go)
++	sf          sfState                     // which chats a frame drew, for streamed deltas (sf_frames.go)
++	hds         hdsState                    // herdr side (hds_state.go)
++	sideHd      string                      // the herdr dock's owner while a side chat is drawn in it (ux34DockTab)
++	bd          bdHosts                     // boards, per computer (bd_api.go)
++	rc          rcState                     // the Alma side on another computer (rc_host.go)
++	nw          nwState                     // another window, on a chat of its own (nw_window.go)
++	plp         plpState                    // plugin panels (plp_panel.go)
++	rcb         rcBrowseState               // its folder browser (rc_browse.go)
++	n3a         n3aState                    // replies, reactions, herdr chat cards (n3a_state.go)
++	y2          y2State                     // typing indicator: compaction result, analysis stages (y2_origin.go)
++	y2Retries   map[string]*y2UpstreamRetry // per-thread live upstream retry status (y2_upstream_retry.go)
++	y2RetrySeq  int                         // bumps on retry status change to cancel stale countdown ticks
+ 
+ 	memNote memNotice // why memory found nothing (memory_notice.go)
+ 
+ 	memExtract *api.MemoryExtraction // why nothing was extracted (memory_notice.go)
+-
+ 
+ 	backendErr string
+@@ -322,4 +322,5 @@
+ 	a.md.Reveal = &markdown.Reveal{Unit: markdown.ByWord, FrameRate: sfStreamFPS}
+ 	a.threadList.Key = func(i int) any { return a.visibleThreads()[i].ID }
++	a.olioLoad()
+ 	a.herdrHearStartFailures()
+ 	return a
+--- a/internal/app/chatview_title.go
++++ b/internal/app/chatview_title.go
+@@ -66,4 +66,10 @@
+ // tooltip in place of the native one.
+ func (a *App) cvNavButton(c *ui.Context, p *theme.Palette, icon *ui.SVG, back bool) ui.Element {
++	if p == olioPalette {
++		icon = olioFuture
++		if back {
++			icon = olioPast
++		}
++	}
+ 	enabled := a.canGoForward()
+ 	if back {
+--- a/internal/app/composer.go
++++ b/internal/app/composer.go
+@@ -106,5 +106,7 @@
+ 		form.Background(p.ComposerBg)
+ 	default:
+-		if p == folioLight || p == folioDark {
++		if p == olioPalette {
++			form.Background(p.ComposerBg)
++		} else if p == folioLight || p == folioDark {
+ 			form.Background(p.Card)
+ 		} else {
+@@ -781,4 +783,7 @@
+ 		// fa5_qc.go: quickChat.selectModel in Quick Chat
+ 		label = a.fa5ModelPlaceholder(label)
++		if p == olioPalette {
++			label = i18n.T("quickChat.selectModel", label)
++		}
+ 	}
+ 	// ButtonBase does not shrink by itself; this one gives up room (its label
+--- a/internal/app/hds_page.go
++++ b/internal/app/hds_page.go
+@@ -7,4 +7,5 @@
+ import (
+ 	"github.com/egoist/mygo/ui"
++	"time"
+ 
+ 	"github.com/yetone/alma/desktop-native/internal/herdr"
+@@ -41,5 +42,10 @@
+ func (a *App) hdsPage(c *ui.Context, p *theme.Palette) {
+ 	s := &a.hds
+-	connecting := func() { hdsEmpty(c, p, nil, true, i18n.T("herdr.empty.connecting", "Connecting…"), "") }
++	connecting := func() {
++		if p == olioPalette && !a.sidebarShown {
++			c.After(120 * time.Millisecond)
++		}
++		hdsEmpty(c, p, nil, true, i18n.T("herdr.empty.connecting", "Connecting…"), "")
++	}
+ 	if s.reg == nil {
+ 		s.shownPane = ""
+--- a/internal/app/hud_page.go
++++ b/internal/app/hud_page.go
+@@ -74,4 +74,8 @@
+ func (a *App) hudPage(c *ui.Context, p *theme.Palette) {
+ 	st := a.hudState()
++	if p == olioPalette {
++		ui.Column(c.Key("hud-page")).Grow(1).FillWidth().MinHeight(0).Children(func() { a.hudConsole(c, p, st) })
++		return
++	}
+ 	ui.Column(c.Key("hud-page")).Grow(1).FillWidth().MinHeight(0).Background(p.Background).Children(func() {
+ 		ui.Row(c.Key("hud-page-bar")).Height(40).FillWidth().Padding(0, 12, 0, 12).Gap(8).
+@@ -174,10 +178,14 @@
+ 	if st.consoleURL != "" && a.win != nil && !st.consoleFailed {
+ 		if st.pageWeb == nil {
+-			v, err := a.win.NewWebView(mygo.WebViewOptions{Transparent: false})
++			v, err := a.win.NewWebView(mygo.WebViewOptions{Transparent: true})
+ 			if err == nil {
+ 				st.pageWeb = v
++				st.olioScript = ""
+ 			} else {
+ 				st.consoleFailed = true
+ 			}
++		}
++		if st.pageWeb != nil {
++			a.olioWeb(st, p)
+ 		}
+ 		if st.pageWeb != nil && st.pageURL != st.consoleURL {
+--- a/internal/app/hud_state.go
++++ b/internal/app/hud_state.go
+@@ -14,4 +14,6 @@
+ 
+ type hudAppState struct {
++	olioScript               string
++	olioSeq                  int
+ 	dockX, dockY             int
+ 	pageRelease, edgeRelease *time.Timer
+--- a/internal/app/mainpane.go
++++ b/internal/app/mainpane.go
+@@ -32,5 +32,13 @@
+ 		pane.Background(p.Background) // the light look's white canvas (view.go); opaque over Mica
+ 	}
+-	a.tcBgPaint(pane, p)                                    // tc_bg.go: the theme's background image
++	if p == olioPalette {
++		if a.cvRoute() == hudRoute {
++			pane.Padding(0, 0, 0, 0)
++		} else {
++			pane.Padding(2, 14, 14, 14)
++		}
++	} else {
++		a.tcBgPaint(pane, p)
++	} // tc_bg.go: the theme's background image
+ 	a.cgRevealFade(c, pane, cgRevContent).Children(func() { // cg_reveal.go
+ 		defer a.swipeHandle(c, p, pane) // two-finger back/forward (ux11_swipe.go)
+@@ -41,4 +49,17 @@
+ 		// tangcuyu, over the relay).
+ 		defer a.ux4ConnBanner(c, p)
++		if p == olioPalette && a.cvRoute() != hudRoute {
++			pane.Draw(func(pt *ui.Painter, r ui.Rect) {
++				rect := ui.Rect{X: r.X + 14, Y: r.Y + topBarH + 4, W: r.W - 28, H: r.H - topBarH - 18}
++				if rect.W > 0 && rect.H > 0 {
++					pt.Stroke(rect, ui.Hex("#FFF9EC").Alpha(.23), 16, .7)
++					rect.X++
++					rect.Y++
++					rect.W -= 2
++					rect.H -= 2
++					pt.Fill(rect, ui.Hex("#161619").Alpha(float32(a.olio.depth-11)/100), 15)
++				}
++			})
++		}
+ 		a.topBar(c, p)
+ 		if st := a.hudState(); st.pageWeb != nil {
+@@ -107,5 +128,13 @@
+ 	a.cv.barStart = start
+ 	p = w3BandP(p) // w3_retro.go: on the title band
+-	ui.Row(c).Height(w3Num(topBarH, 31)).Shrink(0).Padding(w3Num(chromeTop, 3.625), 0, 0, start).AlignItems(ui.Start).DragWindow().Children(func() {
++	right := float32(0)
++	if !a.qwQuickChat() {
++		right = 34
++	}
++	ui.Row(c).Height(w3Num(topBarH, 31)).Shrink(0).Padding(w3Num(chromeTop, 3.625), right, 0, start).AlignItems(ui.Start).DragWindow().Children(func() {
++		if p == olioPalette && a.cvRoute() == hudRoute {
++			a.olioHudBar(c, p)
++			return
++		}
+ 		a.cvTitleShadow(c, p)
+ 		nav := !sbNavInCluster()
+@@ -123,4 +152,7 @@
+ 		// src_resources.go: ThreadResourcesButton
+ 		a.srcResourcesButton(c, p)
++		if right > 0 {
++			ui.Row(c.Key("appearance")).Absolute().Top(chromeTop).Right(2).Children(func() { a.olioButton(c, p) })
++		}
+ 	})
+ }
+--- a/internal/app/messages_row.go
++++ b/internal/app/messages_row.go
+@@ -123,4 +123,20 @@
+ 	if s.mdFolio {
+ 		a.folioProse(&pth, p)
++	}
++	if p == olioPalette && !classic {
++		if !s.mdFolio {
++			pth.Font = "PingFang SC"
++		}
++		pth.LineHeight = 1.73
++		pth.BlockSpacing = .73
++		pth.StrongWeight = 580
++		pth.Text = ui.Hex("#F4F0E9")
++		for i := range pth.Headings {
++			h := &pth.Headings[i]
++			h.Color = p.Foreground
++			h.Weight = 600
++			h.LineHeight = 1.39
++			h.Bottom = .45
++		}
+ 	}
+ 	if classic {
+--- a/internal/app/qw_qc.go
++++ b/internal/app/qw_qc.go
+@@ -319,6 +319,12 @@
+ 	// itself is transparent on macOS. (backdrop-filter: blur(18px) blurs
+ 	// nothing behind a transparent Electron window either.)
+-	cgKoreanRoot(ui.Box(c).Fill().Background(p.Background.Alpha(0.8)).Radius(radius).Border(1, p.Border).Clip()).Children(func() {
+-		ui.Column(c).Fill().Background(p.Background.Alpha(0.8)).Children(func() {
++	surface := cgKoreanRoot(ui.Box(c).Fill().Background(p.Background.Alpha(0.8)).Radius(radius).Border(1, p.Border).Clip())
++	a.olioScene(surface, p)
++	film := p.Background.Alpha(.8)
++	if p == olioPalette {
++		film = p.Background.Alpha(.49)
++	}
++	surface.Children(func() {
++		ui.Column(c).Fill().Background(film).Children(func() {
+ 			a.qwQcHeader(c, p, click)
+ 			a.qwQcBody(c, p)
+--- a/internal/app/settings.go
++++ b/internal/app/settings.go
+@@ -506,5 +506,5 @@
+ 	"general.windowsShell": "auto",
+ 
+-	"general.herdrNewWorkspacesOnTui": false, // send-skill.ts newWorkspacesOnTui: Herdr Core first
++	"general.herdrNewWorkspacesOnTui": false,   // send-skill.ts newWorkspacesOnTui: Herdr Core first
+ 	hiddenFeaturesPath:                []any{}, // features_shown.go: everything shows
+ 
+@@ -692,9 +692,22 @@
+ 
+ 	mac := runtime.GOOS == "darwin"
+-	cgKoreanRoot(ui.Box(c).Fill().Background(p.Background)).Children(func() {
++	surface := cgKoreanRoot(ui.Box(c).Fill().Background(p.Background))
++	a.olioScene(surface, p)
++	surface.Children(func() {
+ 		ui.Row(c).Fill().AlignItems(ui.Stretch).Children(func() {
+-			a.settingsSidebar(c, p, mac)
++			if p != olioPalette || !a.olio.settingsClosed {
++				a.settingsSidebar(c, p, mac)
++			}
+ 			a.settingsMain(c, p)
+ 		})
++		if p == olioPalette {
++			ui.Row(c.Key("olio-settings-toggle")).Absolute().Left(94).Top(chromeTop).Children(func() {
++				btn := a.sbIconButton(c, p, luPanelLeftDashed, "设置侧栏", 0)
++				if btn.Clicked() {
++					a.olio.settingsClosed = !a.olio.settingsClosed
++					c.Invalidate()
++				}
++			})
++		}
+ 		a.w3SettingsChrome(c) // w3_settings.go: title band, controls, frame
+ 		if webBuild {
+@@ -724,4 +737,7 @@
+ 	// one hairline, the open section a white row (no floating card, no shadow).
+ 	card := ui.Column(c).Width(swSidebarW).Shrink(0).Background(p.Sidebar).BorderWidth(0, 0.5, 0, 0).BorderColor(p.Border)
++	if p == olioPalette {
++		card.Margin(5, 0, 8, 7).Radius(16).Border(1, p.Border).Clip()
++	}
+ 	card.Children(func() {
+ 		// The main window's title strip height: at 39 the search field sat
+@@ -849,10 +865,18 @@
+ 		}
+ 	}
+-	ui.Column(c).Grow(1).MinWidth(0).Children(func() {
++	content := ui.Column(c).Grow(1).MinWidth(0)
++	if p == olioPalette {
++		content.Margin(5, 8, 8, 6).Radius(16).Border(1, p.Border).Background(ui.Hex("#19191b").Alpha(.46)).Clip()
++	}
++	content.Children(func() {
+ 		// Header: the section's icon and name. The window's buttons
+ 		// sit over its right end on Windows and Linux, so it keeps
+ 		// clear of them and holds nothing there: Restore defaults is the
+ 		// active nav row's ↺ (Discord: Malpl3naInk, Been).
+-		ui.Row(c).Shrink(0).Padding(sgHeaderPadY, sgPagePadX+max(c.TitleBar().Right, a.swControlsRoom()), sgHeaderPadY, sgPagePadX).
++		left := float32(sgPagePadX)
++		if p == olioPalette && a.olio.settingsClosed {
++			left = 130
++		}
++		ui.Row(c).Shrink(0).Padding(sgHeaderPadY, sgPagePadX+max(c.TitleBar().Right, a.swControlsRoom()), sgHeaderPadY, left).
+ 			AlignItems(ui.Center).Justify(ui.SpaceBetween).DragWindow().Hidden(w3On()).Children(func() {
+ 			// Magpie's .crumb: "Settings / General", the place in --muted,
+--- a/internal/app/sidebar_layer.go
++++ b/internal/app/sidebar_layer.go
+@@ -9,4 +9,5 @@
+ 	"github.com/yetone/alma/desktop-native/internal/theme"
+ )
++
+ // The collapse motion is magpie's sidebar morph (--morph-t .32s,
+ // --morph-ease cubic-bezier(.42,0,.58,1)): the layer, the main pane's
+@@ -123,5 +124,5 @@
+ 			a.rcSideSidebar(c, p, op) // rc_side.go
+ 		})
+-		if !w3On() { // sbFlat's hairline, where the sidebar meets the chat
++		if !w3On() && p != olioPalette { // sbFlat's hairline, where the sidebar meets the chat
+ 			// Flush with the pane's edge (mainLeft is w+10): one sidebarMargin
+ 			// in left a 3px sliver of window grey between the hairline and
+@@ -144,4 +145,7 @@
+ // held at the left would put it under the sidebar.
+ func (a *App) sbTopBarStart() float32 {
++	if !a.sidebarShown && a.olio.ready && !a.olio.original && !a.th.open {
++		return max(a.sb.fv.clusterX+iconBtn+14-a.sb.fv.mainLeft, 12)
++	}
+ 	if sbNavInCluster() {
+ 		return max(a.sb.fv.clusterX+sbClusterW+10-a.sb.fv.mainLeft, 12)
+@@ -190,4 +194,7 @@
+ 			a.sidebarShown = !a.sidebarShown
+ 		}
++		if p == olioPalette && !a.sidebarShown {
++			return
++		}
+ 		if sbNavInCluster() {
+ 			if a.cvNavButton(c, p, luChevronLeft, true).Clicked() {
+@@ -206,4 +213,5 @@
+ 		}
+ 		a.sbNewButton(c, p)
++
+ 	})
+ }
+@@ -310,5 +318,11 @@
+ func (a *App) sbIconButton(c *ui.Context, p *theme.Palette, icon *ui.SVG, label string, rot float32) ui.Element {
+ 	aria, tip := a.a1SbTip(label) // a1_main.go
+-	b := ui.ButtonBase(c.Key(label)).Size(iconBtn, iconBtn).Radius(radiusXl).Label(aria).Justify(ui.Center).AlignItems(ui.Center)
++	id := label
++	if icon == olioEdge {
++		id = "olio-edge"
++	} else if icon == olioMini {
++		id = "olio-mini"
++	}
++	b := ui.ButtonBase(c.Key(id)).Size(iconBtn, iconBtn).Radius(radiusXl).Label(aria).Justify(ui.Center).AlignItems(ui.Center)
+ 	if k, ok := a.palBinding(sbIconBinding[label]); ok {
+ 		a1KbdTip(c, p, b, tip, k) // a1_main.go
+@@ -334,4 +348,6 @@
+ 		if rot != 0 {
+ 			ic.Rotate(rot)
++		} else if p == olioPalette {
++			a.olioButtonMotion(c, b, ic, icon)
+ 		}
+ 	})
+@@ -400,4 +416,8 @@
+ 	// the right padding leaves the same room before it as the left does
+ 	// after the window's edge.
++	if p == olioPalette {
++		card.Left(7).Top(5).Bottom(8).Width(w).Padding(0, 5, 5, 5).Radius(16).Border(1, p.Border).NoShadow().Background(p.Sidebar)
++		return
++	}
+ 	card.Left(0).Top(0).Bottom(0).Width(w+sidebarMargin).
+ 		Padding(sidebarMargin, sidebarMargin-(10-sidebarMargin), sidebarMargin, sidebarMargin).
+--- a/internal/app/tb_strip.go
++++ b/internal/app/tb_strip.go
+@@ -317,4 +317,7 @@
+ 	tabs := s.tabs()
+ 	fit := len(tabs)
++	if p == olioPalette && !a.olio.pinned {
++		fit = 0
++	}
+ 	if room >= 0 {
+ 		// the divider, then each button; "…" is always there
+@@ -345,5 +348,5 @@
+ 			icons := ui.Row(c.Key("tb-tools-icons")).AlignItems(ui.Center).Gap(tbToolGap)
+ 			op := float32(1)
+-			if !s.railPinned && !s.railPeek {
++			if !s.railPinned && !s.railPeek && p != olioPalette {
+ 				op = 0
+ 			}
+@@ -414,5 +417,5 @@
+ 			}
+ 			icon, pl := artIPin, i18n.T("artifactsUi.railPin", "Pin the panel bar")
+-			if s.railPinned {
++			if (p == olioPalette && a.olio.pinned) || (p != olioPalette && s.railPinned) {
+ 				icon, pl = artIPinOff, i18n.T("artifactsUi.railUnpin", "Auto-hide the panel bar")
+ 			}
+@@ -421,6 +424,11 @@
+ 				ui.Text(c, pl).FontSize(textXs).LineHeight(lhXs).FontWeight(500).TextColor(fg).NoWrap()
+ 			}) {
+-				s.railPinned = !s.railPinned
+-				artPrefSet("alma:artifact-rail-pinned", s.railPinned)
++				if p == olioPalette {
++					a.olio.pinned = !a.olio.pinned
++					artPrefSet("olio.pin", a.olio.pinned)
++				} else {
++					s.railPinned = !s.railPinned
++					artPrefSet("alma:artifact-rail-pinned", s.railPinned)
++				}
+ 				s.stripMenuOpen = false
+ 			}
+--- a/internal/app/view.go
++++ b/internal/app/view.go
+@@ -111,4 +111,10 @@
+ func (a *App) palette(c *ui.Context) *theme.Palette {
+ 	a.fa6SyncThemeSource() // fa6_theme.go: nativeTheme.themeSource
++	if a.olio.ready && !a.olio.original && !a.th.open {
++		ui.FlatShadows = false
++		c.SetTheme(a.uiSTheme(olioUI))
++		a.applyMarkdownTheme(olioPalette)
++		return olioPalette
++	}
+ 	dark := c.Theme().Dark
+ 	if d, forced := themeForced(a.themeSetting); forced {
+@@ -154,5 +160,14 @@
+ 		a.updRestoreFrame() // upd_restore.go: post-update view/route restore
+ 	}
+-	a.hdcLeaveAway()    // hdc_state.go: an agent's chat is read only on its page
++	a.hdcLeaveAway() // hdc_state.go: an agent's chat is read only on its page
++	// Keep a pending remote view independent of the titlebar's animation.
++	if a.olio.ready && !a.olio.original && !a.sidebarShown && a.hdsOn() {
++		for _, h := range a.ux34S().homes {
++			if h != nil && (len(h.then) > 0 || h.asking) {
++				c.After(80 * time.Millisecond)
++				break
++			}
++		}
++	}
+ 	a.ux34DocksFrame(c) // ux34_side_home.go
+ 	if a.rcView(c) {    // another computer's chat shows (rc_host.go)
+@@ -164,4 +179,5 @@
+ 	n4Ctx.main = true
+ 	defer func() { n4Ctx.main = false }()
++	a.olioLoad()
+ 	p := a.palette(c)
+ 	a.w8Tick(c, p)                   // w8_shell.go
+@@ -192,5 +208,8 @@
+ 
+ 	uiFont, _ := a.uiSSetting("fontFamily").(string)
+-	cgDocRootFont(ui.Box(c).Fill().Background(vbMicaFill(p.Background, 0)), uiSFontName(uiFont)).Children(func() { // cg_align.go
++	root := cgDocRootFont(ui.Box(c).Fill().Background(vbMicaFill(p.Background, 0)), uiSFontName(uiFont))
++	a.olioScene(root, p)
++	root.Children(func() { // cg_align.go
++
+ 		a.w3Root(c, p) // w3_retro.go: retro sidebar pane + title band
+ 		ui.Row(c).Fill().AlignItems(ui.Stretch).Children(func() {

@@ -1,13 +1,17 @@
-# 在 Mac 上安装 Alma × HUD Community 2.1.5
+# 在 Mac 上安装 Alma × HUD Community 3.0.0
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/Alma-HUD-Community-2.1.5-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.5/Alma-HUD-Community-2.1.5-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.0.0/Alma-HUD-Community-3.0.0-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+
+## 第一次看思维流
+
+展开 Alma 左上角侧栏，点「HUD 工作台」。左侧四格切换工作区，旁边的三条刻线收纳状态、平台、阶段和时间回溯。先点这枚按钮，再选择「时间回溯」和「试用示例」。退出示例即可回到画布。右上画框可切回原主题，聊天区的「…」仍能打开工具。
 
 ## 从零开始
 
-1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 328 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
+1. 在苹果菜单的「关于本机」里确认是 Apple 芯片，macOS 15 或更高版本。下载约 332 MiB 的磁盘镜像，建议留出约 2 GiB 可用空间。
 2. 打开 DMG，将 **Alma HUD Community** 拖到 **Applications**。若已装过，请先看下方的升级说明。个人安装也可以用你自己的 `~/Applications/`。
 3. 推出磁盘镜像，从安装位置打开应用。首次启动可以跳过音效介绍、稍后配置模型和系统权限。工作台内置所需运行环境，无需安装旧版、Homebrew、Xcode、Node 或 Python。
-4. 点击 **HUD 工作台 → 思维流 → 时间回溯 → 试用示例**。先看一次回放，再去 **HUD 会话** 试本地群聊。没有任何账号也能体验这两处。
+4. 点击 **HUD 工作台 → 思维流 → 筛选与时间回溯 → 时间回溯 → 试用示例**。先看一次回放，再去 **HUD 会话** 试本地群聊。没有任何账号也能体验这两处。
 
 **请先确认来源。** 本版采用临时签名，没有 Apple Developer ID 公证。系统可能阻止首次打开。请核对来源与校验值，按 [Apple 安全打开第三方 App 的说明](https://support.apple.com/zh-cn/102445)自行判断。不要关闭系统保护。程序声明支持 macOS 15+，本次实测机型、系统和未测场景见[验收记录](studio/reading/README.md)。
 
@@ -16,16 +20,16 @@
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-2.1.5-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-3.0.0-macOS-arm64.dmg
 ```
 
 ```text
-15266ea3ca176d1c46699cf906bf463ffe12e5337847593a6cb7a13cc3d9a1be
+a652c4b24b6bd29c2216913f42482dc8a75fb93c067ff08371967f3bfcba40e4
 ```
 
 ## 换机与升级
 
-从旧版升级，请先退出旧应用，备份应用和下方资料目录，再复制新版。两个 2.1.x 版本共用社区版资料，不能同时运行。并排保留应用不等于备份资料。
+从旧版升级，请先退出旧应用，备份应用和下方资料目录，再复制新版。3.0 与 2.1.x 共用原有社区版资料，不能同时运行。并排保留应用不等于备份资料。
 
 - 社区版资料位于 `~/Library/Application Support/Alma HUD Community 2.1/`。程序不会自动导入其他 Alma 实例的真实聊天、账号、密钥或私人批注。
 - 新资料默认使用米纸浅色、简洁侧栏、舒适间距和书页排版。界面字号 14，正文使用 Charter，代码使用 Menlo，中文按系统字体回退。
@@ -61,7 +65,7 @@ shasum -a 256 Alma-HUD-Community-2.1.5-macOS-arm64.dmg
 
 ## 版本号
 
-社区发行版 **2.1.5** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达可能显示底层版本号。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.5)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **3.0.0** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达显示社区版 3.0.0，构建号 3000。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.0.0)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---

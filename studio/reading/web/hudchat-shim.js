@@ -41,10 +41,11 @@
   const sysReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let railAnimation = null;
 
+  document.addEventListener('olio-reader',applyPrefs,true)
   function applyPrefs() {
     if (!document.body) return;
     const { palette = 'linen', theme = 'auto', motion = 'auto', onAC } = SHIM;
-    const isDark = theme === 'dark' || (theme === 'auto' && Boolean(sysDark?.matches));
+    const isDark = document.body.hasAttribute('data-olio') || theme === 'dark' || (theme === 'auto' && Boolean(sysDark?.matches));
     const enabled = motion !== 'off';
     const plugged = onAC === true;
     const reduced = Boolean(sysReduced?.matches);
@@ -95,7 +96,7 @@
       // Keep the visible tail and its button, but invalidate both kinds of
       // history jobs. Old completions cannot append or clear the new job.
       page={...page,request:null,loading:false};
-      page.top.textContent='载入更早消息 ↑';
+      page.top.textContent='载入更早消息';
     }
   }
   function clearRooms(){advanceReadGeneration();recent.clear()}
@@ -209,7 +210,7 @@
     const job=page={key,snapshot,request:null}
     const top=document.createElement('button')
     top.className='hud-older'
-    top.textContent='载入更早消息 ↑'
+    top.textContent='载入更早消息'
     top.onclick=()=>window.hudEarlier()
     const sc=document.getElementById('scroll'),y=sc.scrollTop,h=sc.scrollHeight
     document.querySelector('#body')?.prepend(top)
@@ -238,9 +239,9 @@
       data.before=chunk.before
       if(!data.before){data.tailOnly=false;job.top.remove();page=null}
       sc.scrollTop=y+sc.scrollHeight-old
-    }catch{if(valid())job.top.textContent='点此重试 ↑';return}
+    }catch{if(valid())job.top.textContent='点此重试';return}
     finally{if(valid())job.loading=false}
-    if(valid())job.top.textContent='载入更早消息 ↑'
+    if(valid())job.top.textContent='载入更早消息'
   }
   window.hudFullHistory=()=>{
     const job=page
@@ -269,7 +270,7 @@
         else if(node)sc.scrollTop+=node.getBoundingClientRect().top-old
       }
       return true
-    }).catch(()=>false).finally(()=>{if(valid()){job.request=null;job.top.textContent='载入更早消息 ↑'}})
+    }).catch(()=>false).finally(()=>{if(valid()){job.request=null;job.top.textContent='载入更早消息'}})
     return job.request
   }
   document.addEventListener('scroll',e=>{
@@ -746,13 +747,13 @@
       }
     }
 
-    // Add compact "思维流 ↗" jump pill in header
+    // Add compact "思维流" jump pill in header
     const header = document.querySelector('main > header');
     if (header && !document.getElementById('hudFlowJump')) {
       const btn = document.createElement('button');
       btn.id = 'hudFlowJump';
       btn.type = 'button';
-      btn.textContent = '思维流 ↗';
+      btn.textContent = '思维流';
       btn.title = '在协同思维流中打开当前会话或任务群';
       btn.addEventListener('click', () => {
         try {
@@ -962,9 +963,9 @@
   let month=0,fan=true,part=0
   const aux=make('div',null,'st2-aux')
   const modes=['星图','网格','日历','索引'].map((x,i)=>{let b=make('button',x);b.onclick=()=>{sort=i;month=0;draw(true,true)};header.append(b);return b})
-  const float=make('button','抽出 ↗')
+  const float=make('button','抽出')
   header.append(float)
-  const independent=make('button','独立窗口 ↗')
+  const independent=make('button','独立窗口')
   header.insertBefore(independent,header.lastChild)
   const solo=new URLSearchParams(location.search).has('indexWindow')
   independent.onclick=async()=>{
@@ -990,7 +991,7 @@
     veil.classList.toggle('st2-float',floating)
     if(floating)position(innerWidth-400,40)
     else {veil.style.left='';veil.style.top=''}
-    float.textContent=floating?'放回 ↙':'抽出 ↗'
+    float.textContent=floating?'放回':'抽出'
   }
   rail.onpointerdown=e=>{
     if(!floating)return
@@ -1215,7 +1216,7 @@ function hudDial(button,select,enabled){
     month=Math.min(month,Math.max(0,months.length-1))
     if(months.length){
      const m=months[month],year=Math.floor(m/12),mon=m%12
-     for(const [label,step] of [['‹',1],[year+' 年 '+(mon+1)+' 月',0],['›',-1]]){
+     for(const [label,step] of [['上月',1],[year+' 年 '+(mon+1)+' 月',0],['下月',-1]]){
       let v=make(step?'button':'strong',label);v.disabled=!months[month+step];v.onclick=()=>{if(step){month+=step;part=0;draw(true,true)}};aux.append(v)
      }
      const days=new Date(year,mon+1,0).getDate(),offset=(new Date(year,mon,1).getDay()+6)%7
@@ -1331,7 +1332,7 @@ function hudDial(button,select,enabled){
    if(!data.length&&sort===3&&!records.some(r=>r.room)&&!$('#teams')?.classList.contains('on')){
     count.textContent='群聊索引'
     float.hidden=true
-    const go=make('button','切到 AI 协作并查看群聊 →','st2-groups')
+    const go=make('button','切到 AI 协作并查看群聊','st2-groups')
     list.append(make('p','当前侧栏显示个人会话。群聊按任务归档，可切换后查看。'),go)
     go.onclick=()=>{
      if(!safe()||!veil.open)return
@@ -2047,7 +2048,7 @@ function lensTab(n,reset=false){
   const who=button(line,name(p.i),()=>openSource(p,who,list),'frGo')
   who.title='查看原话和前后文';who.setAttribute('aria-label',name(p.i)+' · 原话和前后文')
   el(line,'span',label,'frKind')
-  const id=button(line,countLabel(idx)+'  ›',()=>openSource(p,id,list),'frJump')
+  const id=button(line,countLabel(idx)+'',()=>openSource(p,id,list),'frJump')
   id.setAttribute('aria-label','第 '+(idx+1)+' 条原话与前后文')
   el(box,'div',quote||excerpt(p),'quoted')
   return box
@@ -2081,11 +2082,11 @@ function lensTab(n,reset=false){
   el(lens,'h3',manual?'两条发言，放在一起读':'原稿和回应','frTitle')
   const nav=el(lens,'div','','stepper')
   const move=d=>{pickedPair=(pickedPair+d+pairs.length)%pairs.length;savedScroll[1]=0;lensTab(1,true)}
-  button(nav,'‹',()=>move(-1)).setAttribute('aria-label','上一个对照')
+  button(nav,'前项',()=>move(-1)).setAttribute('aria-label','上一个对照')
   let list=el(nav,'select');list.setAttribute('aria-label','选择对照')
   pairs.forEach(({p,q},j)=>option(list,j,(j+1)+'　'+name(q.i)+(manual?' 与 ':' ↔ ')+name(p.i)))
   list.value=String(pickedPair);list.onchange=()=>{pickedPair=Number(list.value);savedScroll[1]=0;lensTab(1,true)}
-  button(nav,'›',()=>move(1)).setAttribute('aria-label','下一个对照')
+  button(nav,'后项',()=>move(1)).setAttribute('aria-label','下一个对照')
   const settings=button(nav,'···',()=>{more.open=!more.open;settings.setAttribute('aria-expanded',String(more.open))})
   settings.title='自选发言与对照方式';settings.setAttribute('aria-label',settings.title);settings.setAttribute('aria-expanded','false')
   const more=disclosure(lens,'自选发言与对照方式');more.className='pairTools'
@@ -2145,10 +2146,10 @@ function lensTab(n,reset=false){
   const timeline=disclosure(lens,'按入档顺序逐条看');timeline.classList.add('frDetail','frOrder')
   const controls=el(timeline,'div','','frSteps'),story=el(timeline,'div','','frStory')
   let at=0
-  const back=button(controls,'‹',()=>step(at-1));back.setAttribute('aria-label','上一步')
+  const back=button(controls,'前项',()=>step(at-1));back.setAttribute('aria-label','上一步')
   const range=el(controls,'input');range.type='range';range.min=0;range.max=posts.length-1;range.step=1;range.value=0;range.setAttribute('aria-label','按入档顺序')
   const count=el(controls,'span')
-  const next=button(controls,'›',()=>step(at+1));next.setAttribute('aria-label','下一步')
+  const next=button(controls,'后项',()=>step(at+1));next.setAttribute('aria-label','下一步')
   range.oninput=()=>step(Number(range.value))
   function step(i){at=Math.max(0,Math.min(posts.length-1,i));range.value=at;back.disabled=!at;next.disabled=at===posts.length-1;count.textContent=(at+1)+' / '+posts.length;story.replaceChildren();card(story,posts[at],v.plain?'原话':phaseName(posts[at].stage))}
   timeline.ontoggle=()=>{if(timeline.open)step(at)}
@@ -2767,9 +2768,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    }
    dismissReader=leave
    const close=action(header,'×','frX',()=>leave(),'关闭原话并返回')
-   const prev=action(row,'‹  上一条','',()=>draw(page-1),'上一条')
+   const prev=action(row,'上一条','',()=>draw(page-1),'上一条')
    action(row,'返回原处','frReturn',()=>leave())
-   const next=action(row,'下一条  ›','',()=>draw(page+1),'下一条')
+   const next=action(row,'下一条','',()=>draw(page+1),'下一条')
    function draw(i,initial=false){
     if(i<0||i>=items.length||busy)return
     if(room!==currentKey()||privateNow()||parent&&!parent.open)return leave(true)
@@ -2999,4 +3000,205 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   })
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach()
+})()
+
+
+/* Olio / local appearance. Do not replace the host's controls or message DOM. */
+;(()=>{
+let ready=false
+function mount(){
+ if(ready)return
+ const d=document,b=d.body,group=!!window.__HUDCHAT_SHIM__,q=s=>d.querySelector(s)
+ if(!b||b.classList.contains('mini')||!q('.foldKey'))return
+ ready=true
+ let parentHost=null
+ try{if(group&&parent!==window&&parent.document.querySelector('.app-shell'))parentHost=parent.document.body}catch{}
+ const read=k=>{try{return localStorage.getItem('olio2-'+k)}catch{}}
+ const put=(k,v)=>{try{localStorage.setItem('olio2-'+k,v)}catch{}}
+ let mode=read('mode')||'oil',pic=Number(read('pic'))||0,depth=Number(read('depth'))||49
+ const make=(tag,cls,label)=>{const e=d.createElement(tag);e.className=cls;if(tag==='button')e.type='button';if(label)e.textContent=label;return e}
+ const key=make('button','olioDrop'),menu=make('section','olioMenu')
+ key.title='工作台外观';key.setAttribute('aria-label',key.title);key.setAttribute('aria-expanded','false')
+ key.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="9" r="1.4"/><path d="m4 17 5-4 3 2 4-5 5 6"/></svg>'
+ if(!parentHost){
+  if(group)q('.foldKey').before(key)
+  else q('.topbar-right').before(key)
+  menu.hidden=true;menu.setAttribute('aria-label','工作台外观');b.append(menu)
+ }
+ if(!group){
+  const bar=q('.topbar'),nav=q('#mainSeg'),left=q('.topbar-left')
+  const btn=make('button','oNav'),caption=make('span','oCaption'),deck=make('div','oBacking')
+  const paths=['M4 5h16v12H9l-5 4Z','M3 12h6l3-8 3 16 2-8h4','M5 5v14m0-7h15m-8-7v7m7 0v7','M4 20V9m8 11V4m8 16v-7','M20 12a8 8 0 1 1-8-8m0 8 9-9m-4 0v4h4']
+  const svg=p=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke-width="1.55" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>'
+  btn.innerHTML=svg('M5 3.5h3.5Q10 3.5 10 5v3.5Q10 10 8.5 10H5Q3.5 10 3.5 8.5V5Q3.5 3.5 5 3.5ZM15.5 3.5H19q1.5 0 1.5 1.5v3.5Q20.5 10 19 10h-3.5Q14 10 14 8.5V5q0-1.5 1.5-1.5ZM5 14h3.5q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5H5q-1.5 0-1.5-1.5v-3.5Q3.5 14 5 14ZM15.5 14H19q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5h-3.5Q14 20.5 14 19v-3.5q0-1.5 1.5-1.5Z')
+  caption.addEventListener('click',()=>btn.click())
+  btn.title='工作台侧栏';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-controls','mainSeg')
+  bar.prepend(btn,deck);nav.after(caption)
+  let opened=false,closing=[]
+  const tiny=()=>innerHeight/(bar.currentCSSZoom||1)<420
+  function reveal(show,keyboard=false){
+    for(const z of closing)z.cancel()
+    closing=[]
+    const leave=opened&&!show&&b.hasAttribute('data-olio')&&fx()
+    opened=show
+    if(leave){
+      for(const node of [deck,nav,left]){
+        const z=node.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-11px) scale(.975)'}],{duration:158,easing:'cubic-bezier(.36,0,.84,.47)',fill:'forwards'})
+        closing.push(z)
+      }
+      closing[0].onfinish=()=>{if(!opened){b.classList.remove('oOpen');for(const z of closing)z.cancel();closing=[]}}
+    }else b.classList.toggle('oOpen',show)
+    btn.setAttribute('aria-expanded',String(show))
+    if(show&&keyboard)nav.querySelector('.is-active')?.focus({preventScroll:true})
+    if(!show&&keyboard)btn.focus({preventScroll:true})
+  }
+  function sync(){
+    const now=nav.querySelector('.seg-btn.is-active')||nav.querySelector('.seg-btn')
+    caption.textContent=now?.querySelector('.seg-full')?.textContent||'工作台'
+    for(const [i,n] of [...nav.querySelectorAll('.seg-btn')].entries()){
+      if(!n.querySelector('svg'))n.insertAdjacentHTML('afterbegin',svg(paths[i%paths.length]))
+    }
+    if(!b.hasAttribute('data-olio')&&opened)reveal(false)
+  }
+  sync();reveal(false)
+  new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['data-view','data-olio']})
+  btn.onclick=e=>{reveal(!opened,!e.detail)}
+  nav.addEventListener('click',e=>{if(e.target.closest('button')&&opened){sync();reveal(false,!e.detail)}})
+  nav.addEventListener('keydown',e=>{
+   if(!opened||!['ArrowDown','ArrowUp'].includes(e.key))return
+   const xs=[...nav.querySelectorAll('button:not(:disabled)')].filter(n=>n.offsetWidth)
+   e.stopImmediatePropagation();e.preventDefault();xs[(xs.indexOf(e.target)+(e.key==='ArrowUp'?-1:1)+xs.length)%xs.length]?.focus()
+  },true)
+  d.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'&&!q('.qh-preview:not([hidden])')){e.preventDefault();e.stopImmediatePropagation();reveal(false,true)}},true)
+  d.addEventListener('pointerdown',e=>{if(opened&&!e.target.closest('.oNav,.oBacking,#mainSeg,.topbar-left,.qh-preview'))reveal(false)},true)
+  left.addEventListener('click',e=>{if(opened&&e.target.closest('button'))reveal(false)})
+  window.addEventListener('blur',()=>{if(opened)reveal(false)})
+  function fx(){return b.classList.contains('st2')&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!d.hidden}
+  let anims=[]
+  const update=()=>{
+   for(const x of anims)x.cancel()
+   anims=[]
+   if(!fx()||!b.hasAttribute('data-olio'))return
+   if(opened){
+     for(const n of [deck,left,nav])anims.push(n.animate([{opacity:0,transform:'translateX(-12px) scale(.97)'},{opacity:1,transform:'none'}],{duration:tiny()?165:265,easing:'cubic-bezier(.18,.82,.19,1)'}))
+   }else anims.push(btn.animate([{transform:'scale(.91)'},{transform:'none'}],{duration:160}))
+  }
+  new MutationObserver(update).observe(btn,{attributes:true,attributeFilter:['aria-expanded']})
+ }
+ if(parentHost){
+  const handle=make('button','oFocus')
+  handle.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.65"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M8 10h8m-8 4h6"/></svg>'
+  q('#heading').after(handle)
+  let prior=false
+  function focus(on){
+    if(on&&!parentHost.classList.contains('oRead')){
+     prior=!b.classList.contains('noside')
+     if(prior)q('#collapse')?.click()
+    }
+    if(!on&&prior&&parentHost.classList.contains('oRead')&&b.classList.contains('noside'))q('#collapse')?.click()
+    parentHost.classList.toggle('oRead',on);b.classList.toggle('oReading',on)
+    handle.title=on?'退出专注阅读':'专注阅读'
+    handle.setAttribute('aria-label',handle.title);handle.setAttribute('aria-pressed',on)
+    if(on&&b.dataset.power==='ac'&&readMotion()&&!matchMedia('(prefers-reduced-motion:reduce)').matches)handle.animate([{transform:'scale(.84)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:230})
+  }
+  function readMotion(){try{return localStorage.getItem('studio-v2-live')!=='off'}catch{return false}}
+  focus(false)
+  handle.onclick=()=>focus(!parentHost.classList.contains('oRead'))
+  d.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&parentHost.classList.contains('oRead')&&!b.classList.contains('folioOpen')&&!q('dialog[open]')&&!e.target.closest('textarea,input,[contenteditable=true]'))focus(false)})
+  addEventListener('pagehide',()=>parentHost.classList.remove('oRead'),{once:true})
+ }
+ // Use one weight, one optical box and one hit target. Keep the real actions.
+ const stamps=[
+ ['.oFocus','M4 9V6a2 2 0 0 1 2-2h3m6 0h3a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-3m-6 0H6a2 2 0 0 1-2-2v-3'],
+ ['.quickRead','M5.8 4.5h12.4A2.8 2.8 0 0 1 21 7.3v9.4a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 16.7V7.3a2.8 2.8 0 0 1 2.8-2.8ZM12 4.5v15M6.4 9.5h2.3m-2.3 4h2.3m6.6-4h2.3m-2.3 4h2.3'],
+ ['.foldKey','M4 7.5h4m4.8 0H20M4 16.5h7.2m4.8 0h4M12.5 7.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Zm3.5 9a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Z'],
+ ['#collapse','M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5ZM9 5v14M6 8.5h.2m-.2 3.5h.2']
+ ]
+ for(const [sel,path] of stamps){
+   const x=q(sel);if(!x)continue
+   const base=x.innerHTML
+   const stamp='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+   const updateMark=()=>{x.innerHTML=b.hasAttribute('data-olio')?stamp:base}
+   updateMark();new MutationObserver(updateMark).observe(b,{attributes:true,attributeFilter:['data-olio']})
+ }
+ let prev,active=false
+ function apply(){
+  const on=mode==='oil',sc=q('#scroll'),edge=sc?.getBoundingClientRect().top
+  const line=sc&&[...sc.querySelectorAll('article.msg .prose>*,article.msg .meta')].find(el=>el.getBoundingClientRect().bottom>edge+2)
+  const y=line?.getBoundingClientRect().top
+  b.style.setProperty('--o-depth',Math.min(87,Math.max(37,depth))/100)
+  if(on)b.dataset.olio=String(pic);else{delete b.dataset.olio;parentHost?.classList.remove('oRead');b.classList.remove('oReading')}
+  if(!group)b.dispatchEvent(new Event('olio-appearance'))
+  else b.dispatchEvent(new Event('olio-reader'))
+  if(parentHost)b.classList.add('olioInner')
+  if(group&&on!==active&&!b.matches('.locked,.protected')){
+   if(on){prev=b.classList.contains('noside');b.classList.add('noside')}
+   else if(prev!=null)b.classList.toggle('noside',prev)
+  }
+  active=on
+  if(line?.isConnected)sc.scrollTop+=line.getBoundingClientRect().top-y
+  if(!group&&location.origin!=='null'){q('#hudchatFrame')?.contentWindow?.postMessage({olioStyle:[mode,pic,depth]},location.origin)}
+  for(const el of menu.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===mode)
+  for(const el of menu.querySelectorAll('[data-pic]'))el.setAttribute('aria-pressed',on&&Number(el.dataset.pic)===pic)
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
+ }
+ function close(focus){menu.hidden=true;key.setAttribute('aria-expanded','false');if(focus)key.focus({preventScroll:true})}
+ function set(k,v){put(k,v);apply()}
+ const line=make('div','oChoice')
+ for(const [id,label] of [['oil','暮景'],['original','原主题']]){
+  const x=make('button','',label);x.dataset.mode=id;x.onclick=()=>{mode=id;set('mode',mode)};line.append(x)
+ }
+ const cards=make('div','oArt')
+ ;['雨后暮光','卡茨基尔','乔治湖','安第斯'].forEach((name,i)=>{
+  const x=make('button','',name);x.dataset.pic=i;x.onclick=()=>{pic=i;mode='oil';put('mode',mode);set('pic',i)};cards.append(x)
+ })
+ const depthLabel=make('label','oRange','正文玻璃'),val=make('output','',depth+'%'),range=make('input','')
+ range.type='range';range.min=37;range.max=87;range.value=depth
+ range.oninput=()=>{depth=Number(range.value);val.textContent=depth+'%';b.style.setProperty('--o-depth',depth/100);if(!group&&location.origin!=='null')q('#hudchatFrame')?.contentWindow?.postMessage({olioDepth:depth},location.origin)}
+ range.onchange=()=>set('depth',depth)
+ depthLabel.append(range,val);menu.append(line,cards,depthLabel)
+ key.onclick=()=>{
+  if(!menu.hidden)return close(true)
+  menu.hidden=false;key.setAttribute('aria-expanded','true')
+  const rect=key.getBoundingClientRect(),z=key.currentCSSZoom||1
+  menu.style.right=Math.max(6,(innerWidth-rect.right)/z)+'px';menu.style.top=(rect.bottom/z+7)+'px'
+  if(b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?localStorage.getItem('studio-v2-live')!=='off':b.classList.contains('st2')))
+   menu.animate([{opacity:.1,transform:'translateY(-6px) scale(.95)',clipPath:'inset(0 0 83% 65% round 18px)'},{opacity:1,transform:'none',clipPath:'inset(0 round 18px)'}],{duration:285,easing:'cubic-bezier(.18,.78,.22,1)'})
+  line.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+ }
+ d.addEventListener('pointerdown',e=>{if(!menu.hidden&&!key.contains(e.target)&&!menu.contains(e.target))close(false)},true)
+ d.addEventListener('keydown',e=>{if(!menu.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close(true)}},true)
+ window.addEventListener('blur',()=>{if(!menu.hidden)close(false)})
+ if(parentHost)window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin)return
+  if(Array.isArray(e.data?.olioStyle)){[mode,pic,depth]=e.data.olioStyle;apply()}
+  if(Number.isFinite(e.data?.olioDepth))b.style.setProperty('--o-depth',e.data.olioDepth/100)
+ })
+ window.addEventListener('storage',e=>{if(e.key?.startsWith('olio2-')){mode=read('mode')||'oil';pic=Number(read('pic'))||0;depth=Number(read('depth'))||49;range.value=depth;val.textContent=depth+'%';apply()}})
+ apply()
+}
+function start(){mount();if(!ready){setTimeout(mount,100);setTimeout(mount,500)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()
+})()
+
+;(()=>{function bindMotion(){
+ const b=document.body
+ const fx=()=>!document.hidden&&b.hasAttribute('data-olio')&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&localStorage.getItem('studio-v2-live')!=='off')
+ const nav=document.querySelector('.oNav')
+ if(nav)new MutationObserver(()=>{
+   if(!fx()||nav.getAttribute('aria-expanded')!=='true')return
+   const panel=document.querySelector('.oBacking')
+   panel?.animate([{clipPath:'inset(0 86% 3% 0 round 22px)'},{clipPath:'inset(0 round 18px)'}],{duration:315,easing:'cubic-bezier(.16,.84,.22,1)'})
+   document.querySelectorAll('#mainSeg .seg-btn').forEach((n,i)=>{
+    for(const a of n.getAnimations())if(a.id==='olio-deck')a.cancel()
+    n.animate([{transform:'perspective(620px) translate3d(-9px,-5px,-24px) rotateY(-9deg)',opacity:0},{transform:'none',opacity:1}],{id:'olio-deck',delay:32+i*22,duration:260,fill:'backwards',easing:'cubic-bezier(.18,.8,.19,1)'})
+   })
+ }).observe(nav,{attributes:true,attributeFilter:['aria-expanded']})
+ document.addEventListener('click',e=>{
+  if(!fx())return
+  const tile=e.target.closest('.oArt button,.frJump,.frGo,.jump-link-btn,.msc-detail-hint,.vnode-expand-hint')
+  if(tile)tile.animate([{scale:'.94',translate:'0 2px'},{scale:'1.012',translate:'0 -1px',offset:.65},{scale:'1',translate:'none'}],{duration:240,easing:'ease-out'})
+  if(e.target.closest('.olioDrop'))requestAnimationFrame(()=>{document.querySelectorAll('.olioMenu:not([hidden]) .oArt button').forEach((n,i)=>n.animate([{opacity:0,transform:'perspective(620px) translateY(9px) rotateX(12deg)'},{opacity:1,transform:'none'}],{duration:310,delay:65+i*30,fill:'backwards',easing:'cubic-bezier(.16,.78,.26,1)'}))})
+ },true)
+} if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindMotion,{once:true});else bindMotion()
 })()
