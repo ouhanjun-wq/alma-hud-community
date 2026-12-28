@@ -40,11 +40,19 @@ if(stage==='first'){
  await f.getByText('用本机模型自动整理目标板',{exact:false}).first().click()
  await p.waitForTimeout(1500)
  await topic.fill('Review this plan for first time users: ship the app without an install guide. Give one risk and a concrete check in one short English sentence.')
+ let sends=0,drops=0
+ await p.route('**/api/group-checks',r=>{
+   const op=r.request().postDataJSON().op
+   if(op==='dispatch')sends++
+   if(op==='view'&&!drops){drops++;return r.abort()}
+   return r.continue()
+ })
  await f.locator('#round #shareRound').last().check()
  await f.getByRole('button',{name:'确认派单'}).click()
  await f.locator('.odMember[data-active="1"]').first().waitFor({timeout:4000}).catch(()=>{})
  await shot('active')
- await f.locator('#round .agent').filter({hasText:'互评已回'}).nth(1).waitFor({timeout:155000})
+ await f.locator('#round .agent').filter({hasText:'互评已回'}).nth(1).waitFor({timeout:255000})
+ assert.equal(sends,1);assert.equal(drops,1);console.log('recovered after one interrupted read, dispatched once')
  await shot('reviews')
  await f.locator('.odArchive summary').first().click()
  assert.equal(await f.locator('.odPast div').count(),4)
