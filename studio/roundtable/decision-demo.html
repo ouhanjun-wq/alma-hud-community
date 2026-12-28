@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-lJ5s8+O8Jlqz/8r7IpwS5+p6dd/W66xrML4gz0Zb6e4='; base-uri 'none'; form-action 'none'"><title>Alma × HUD · 离线复核</title><style>
+:root{color-scheme:light dark;--paper:#f8f5ed;--ink:#2d332e;--mute:#646c64;--line:#dcd8ca;--tea:#296357;--panel:#fffef9;--tint:#e6eee5;--clay:#984d32}
+*{box-sizing:border-box;overflow-wrap:anywhere}
+body{margin:0 auto;padding:26px clamp(15px,4.1vw,58px) 65px;max-width:1240px;background:var(--paper);color:var(--ink);font:15px/1.74 -apple-system,BlinkMacSystemFont,sans-serif}
+header,nav,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justify-content:space-between;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:15px}
+h1,h2,h3{font-family:Charter,Songti SC,serif;line-height:1.48;margin:.72em 0 .47em}
+h1{font-size:clamp(24px,2.7vw,34px);font-weight:650}h2{font-size:22px}h3{font-size:18px}
+small,.muted,footer{color:var(--mute);font-size:13px}
+.quad{display:inline-grid;grid-template-columns:7px 7px;gap:2px;margin:0 9px 0 2px;transform:rotate(-12deg);vertical-align:middle}
+.quad i{display:block;background:#457b71;height:7px;border-radius:4px 2px 4px 3px}
+.quad i:nth-child(2){background:#c87046}.quad i:nth-child(3){background:#d4a156}.quad i:nth-child(4){background:#828f9e}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,3vw,34px);align-items:start;margin-top:25px}
+main>*{min-width:0}article{padding:16px 19px;border:1px solid var(--line);border-radius:17px;background:var(--panel);margin-bottom:14px}
+aside h2:first-child,main h2:first-child,article h3:first-child{margin-top:0}
+.tag{font-weight:600;color:var(--tea);letter-spacing:.02em}
+pre,p{margin:.6em 0;white-space:pre-wrap}summary{cursor:pointer;user-select:none;font-weight:600}
+summary small{font-weight:400;margin-left:5px}blockquote{margin:15px 0 16px;padding:6px 15px;border-left:3px solid var(--clay);white-space:pre-wrap}
+button,input,textarea{max-width:100%;font:inherit;line-height:1.55;color:inherit;padding:8px 13px;border:1px solid var(--line);background:var(--panel);border-radius:12px}
+button{cursor:pointer;transition:background .18s,transform .18s}button:active{transform:scale(.98)}
+button:disabled{opacity:.55;cursor:default}
+button:hover,button[aria-pressed=true],input:focus,textarea:focus{border-color:var(--tea);background:var(--tint)}
+:focus-visible{outline:2px solid var(--tea);outline-offset:2px}
+.cta{background:var(--tea);color:var(--panel)}.cta:hover{color:var(--tea)}
+textarea{display:block;width:100%;min-height:80px;resize:vertical;margin:5px 0 14px}
+label{display:block}.choice{display:flex;align-items:flex-start;gap:9px;padding:12px;border-radius:12px;border:1px solid var(--line);margin:8px 0;cursor:pointer}
+.choice input{flex:none;accent-color:var(--tea);margin-top:5px}.choice:has(:checked){background:var(--tint);border-color:var(--tea)}
+#refs{border-top:1px solid var(--line);margin-top:22px;padding-top:14px}
+#refs details{border-bottom:1px solid var(--line);padding:14px 1px}
+#refs details[open]{padding:16px;background:var(--panel);border-radius:12px}
+nav{gap:6px}nav button{font-size:13px;border-radius:16px;padding:5px 11px}
+.bullet{padding-left:1em}.bullet::before{content:"·";float:left;margin-left:-.9em;color:var(--clay);font-weight:bold}.lineitem{padding:12px 0;border-top:1px solid var(--line)}.lineitem small{color:var(--tea)}.lineitem>div:first-child{font-weight:600}.subtitle{max-width:90ch;color:var(--mute);margin:0 0 8px}footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px}
+@media(max-width:780px){main{display:flex;flex-direction:column}aside{order:-1}main>*{width:100%}article{padding:13px}header{letter-spacing:0;gap:6px}#search{width:100%}}
+@media(prefers-color-scheme:dark){:root{--paper:#22231f;--ink:#ecece4;--mute:#c2c3bb;--line:#495049;--tea:#a7d9ca;--panel:#2d3029;--tint:#34453f;--clay:#eda584}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+@media print{nav,.bar,button,#search,.private{display:none}main{display:block}article{break-inside:avoid}}
+</style></head><body><header><strong><span class=quad aria-hidden=true><i></i><i></i><i></i><i></i></span>Alma × HUD</strong><small>公开示例 · 7 条原文</small><button id=save class=cta>导出公开记录</button></header><h1 id=goal>讨论记录与决定</h1><p id=subtitle class=subtitle>会谈结束后，第一屏应该看到什么？</p><small>验收要点　让用户看见分歧，能查原文，离线导出时不带私注。</small><main><section><article><div class=tag>汇总与复盘</div><small>会议记录 · 整理复盘</small><h3>先做出选择，随时能回查</h3><p>三位成员都希望保留按作者查询的能力，分歧在于对照表放在哪里。</p><p><strong>一题一卡</strong>便于在窄窗内阅读。矩阵一次能看清不同意见，但不适合在手机上强制横向滚动。</p><h3>今天学到了什么</h3><p class=bullet>指出异议对应哪条原文，比把整段背景重复三遍更有用。</p><p class=bullet>只对被改动的依据重新核验。</p><p class=bullet>如果需要横向比对大量数值，仍然保留表格。</p></article></section><aside><article><div id=decision><div class=tag>具体方案仍未决</div><p>尚未选择</p></div><h3>在聊天里怎么比较两份方案？</h3><label class=choice><input type=radio name=pick value="0" ><span>一题一卡，展开原文再决定</span></label><label class=choice><input type=radio name=pick value="1" ><span>并排比较，窄窗自动切成卡片</span></label><label class=choice><input type=radio name=pick value="2" data-hold="1"><span>都不选，继续讨论</span></label><label>公开理由<textarea id=reason placeholder="可留空，随记录导出"></textarea></label><div class=bar><button id=confirm class=cta disabled>确认本页选择</button><small id=state role=status>未确认</small></div><details class=private><summary>私注 · 不随记录导出</summary><textarea aria-label="私注" placeholder="仅保留到关闭或刷新页面"></textarea></details><small>本页不联网。修改只保留到关闭或刷新，不会写回 Alma。</small></article><article><h3>谁参与了讨论</h3><p><b>体验设计</b> · 窄屏阅读<br><small>已回稿</small></p><p><b>交互工程</b> · 状态与操作<br><small>已回稿</small></p><p><b>交付复核</b> · 证据与隐私<br><small>已回稿</small></p></article></aside></main><section id=refs><h2>核对原文</h2><nav aria-label="按人查找"><button aria-pressed=true data-author="">全部</button><button data-author="体验设计" aria-pressed=false>体验设计</button><button data-author="交互工程" aria-pressed=false>交互工程</button><button data-author="交付复核" aria-pressed=false>交付复核</button><button data-author="会议记录" aria-pressed=false>会议记录</button></nav><div class=bar><input id=search aria-label="搜原文" type=search placeholder="关键词或来源编号"><button id=all>展开或收起</button><small id=count role=status></small></div><details data-author="体验设计" id="src-85570012c6d153a2ec"><summary>体验设计 · 独立建议<small> 85570012c6d153a2ec</small></summary><p>窄屏先看选项。把长原文收在选项旁边，用一条线索返回作者和讨论时间。</p></details><details data-author="交互工程" id="src-41f6eef5d8fd83c966"><summary>交互工程 · 独立建议<small> 41f6eef5d8fd83c966</small></summary><p>保持一个入口，同时提供按成员筛选。先把问题做成聊天内的卡片，列表放在详情里。</p></details><details data-author="交付复核" id="src-3caab06491461f5cf4"><summary>交付复核 · 独立建议<small> 3caab06491461f5cf4</small></summary><p>需要区分“已看过”和“已决定”。导出中写清哪些题目仍未选择，私注始终不导出。</p></details><details data-author="体验设计" id="src-52db59881de574cdbb"><summary>体验设计 · 交叉讨论<small> 52db59881de574cdbb</small></summary><p>同意把卡片放在聊天内。成员筛选也应保留，方便查证。把首屏对照矩阵改成一题一卡。</p></details><details data-author="交互工程" id="src-7dc2328aa408b5ccfc"><summary>交互工程 · 交叉讨论<small> 7dc2328aa408b5ccfc</small></summary><p>成员名单移入可展开的分工栏，正文使用系统换行。保持选择按钮和原文编号的位置稳定。</p></details><details data-author="交付复核" id="src-fd8936e5767bf3c324"><summary>交付复核 · 交叉讨论 · 补收<small> fd8936e5767bf3c324</small></summary><p>即使某个成员补回了建议，也不能替本人确认当前选择。屏幕变窄时仍要同时看见两个选项。</p></details><details data-author="会议记录" id="src-d49fa4b448cf378d51"><summary>会议记录 · 整理复盘<small> d49fa4b448cf378d51</small></summary><p>### 先做出选择，随时能回查
+三位成员都希望保留按作者查询的能力，分歧在于对照表放在哪里。
+
+**一题一卡**便于在窄窗内阅读。矩阵一次能看清不同意见，但不适合在手机上强制横向滚动。
+
+### 今天学到了什么
+- 指出异议对应哪条原文，比把整段背景重复三遍更有用。
+- 只对被改动的依据重新核验。
+- 如果需要横向比对大量数值，仍然保留表格。</p></details></section><textarea id=copy hidden readonly aria-label="复制公开记录"></textarea><footer>Alma × HUD　/　原群中已撤回的发言仅可在原会谈核对。</footer><script>
+'use strict';
+const find=id=>document.getElementById(id);
+const articles=Array.from(document.querySelectorAll('#refs details'));
+let speaker='',ack=false;
+function repaint(){
+ const query=find('search').value.toLowerCase().trim();
+ let visible=0;
+ for(const d of articles){
+  d.hidden=!!((speaker&&speaker!==d.dataset.author)||(query&&!d.textContent.toLowerCase().includes(query)));
+  if(!d.hidden)visible++;
+ }
+ find('count').textContent=visible+' / '+articles.length+' 条原文';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ speaker=b.dataset.author;
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ repaint();
+});
+find('search').oninput=repaint;repaint();
+find('all').onclick=()=>{const show=articles.some(d=>!d.hidden&&!d.open);articles.forEach(d=>{if(!d.hidden)d.open=show})};
+const choice=()=>document.querySelector('[name="pick"]:checked');
+const update=()=>{
+ ack=false;find('confirm').disabled=!choice();find('state').textContent='未确认，仅在本页保留';
+};
+if(find('confirm')){
+ document.querySelectorAll('[name="pick"],#reason').forEach(x=>x.oninput=update);
+ find('confirm').onclick=()=>{if(!choice())return;ack=true;find('state').textContent=choice().dataset.hold?'本页已记录暂缓，方案未决':'已在本页确认，原聊天未变'};
+}
+find('save').onclick=()=>{
+ const heading=find('goal').textContent;
+ const name=ack&&choice()?choice().parentElement.innerText.trim():'未确认';
+ const reason=find('reason')?.value||'';
+ const lines=['# '+heading,'',find('subtitle')?.textContent||'','','## 原会谈状态',find('decision').innerText,'','## 离线选择',name,'','## 公开理由',reason,'','## 核对原文'];
+ for(const d of articles){lines.push('','### '+d.querySelector('summary').textContent,'',d.querySelector('p').textContent.split('\n').map(s=>'> '+s).join('\n'))}
+ const text=lines.join('\n').replaceAll('<','&lt;').replace(/!\[/g,'!\\[');
+ try{
+  const link=document.createElement('a'),uri=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=UTF-8'}));
+  link.download='Alma-复核.md';link.href=uri;link.click();setTimeout(()=>URL.revokeObjectURL(uri),15000);
+ }catch{find('copy').hidden=false;find('copy').value=text;}
+};
+</script></body></html>

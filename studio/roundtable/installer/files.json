@@ -1,0 +1,542 @@
+[
+ {
+  "path": "Contents/Info.plist",
+  "old": "466c8ae71060c4dd463eac0c0110fd7f802f0ba797c571d338d9d2e11e265eea",
+  "new": "67cc1f0d0e1b654b2effb61f0bccb9da88e561f623e12f61fdf6261841d1bf60",
+  "asset": "000.bin",
+  "algorithm": "copy",
+  "sha": "67cc1f0d0e1b654b2effb61f0bccb9da88e561f623e12f61fdf6261841d1bf60",
+  "mode": 420
+ },
+ {
+  "path": "Contents/MacOS/Alma",
+  "old": "26a4749f2647badad66f92430c68db564e91971b7976946ae04a7d4a8c1bd392",
+  "new": "0e67676d6437acefe41c0acaad33f0e10ef862b8825979da478222e558923451",
+  "asset": "001.bin",
+  "algorithm": "diff",
+  "sha": "a9024cf0b694c013a6eddfa825ffae41d3450e67dda087cbccfdeec9c6d972b8",
+  "mode": 448
+ },
+ {
+  "path": "Contents/Resources/AppIcon.icns",
+  "old": "e6e14178fb41caa82257c7c47b2ca66b81b255b318b2a7f8f7e6ef72b23f2395",
+  "new": "cf37b363c159982be8c7c4d18c8c2eb44a1100d99ff4a703307245ec25d7df48",
+  "asset": "002.bin",
+  "algorithm": "diff",
+  "sha": "61f50991141db418a1da443d41c3311b0fde7ecd0fad0149c47c44d416fee2ee",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/VERSION",
+  "old": "c775a198a20ab3dfe3b09aea286705900040728ea464b05e8470eb3a3dfee3d4",
+  "new": "d364f1d097ab391dd29df7b62ab0c6a692cc8df6c96e21fb951ae064281f207f",
+  "asset": "003.bin",
+  "algorithm": "copy",
+  "sha": "d364f1d097ab391dd29df7b62ab0c6a692cc8df6c96e21fb951ae064281f207f",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/bin/alma",
+  "old": "8969afba53e77bad95b14f58a880cc14015163dd4386ba4a0c482f7cabd6c49a",
+  "new": "b999506374aba9499ae3c877cb959f489dfd13ed8891c8b5400f883e9ab8bf44",
+  "asset": "004.bin",
+  "algorithm": "diff",
+  "sha": "398a504cc0a20d3bde055371080d4f6fc615db1054fd14e3c1544bf740b8eae7",
+  "mode": 448
+ },
+ {
+  "path": "Contents/Resources/alma-server/bin/server.mjs",
+  "old": "73810baf2f56af3a1c817109f6cc53493808a6584413066ee3d0dbb02967ef2f",
+  "new": "5aa6279c296e330b590f4a852816b8a4e7d0f11f417cc8ea113f4d891879a2a3",
+  "asset": "005.bin",
+  "algorithm": "diff",
+  "sha": "248893b28495bbd0110ac6433ee4618f0c75fefe5f9ba95a478d0822a2297b8a",
+  "mode": 493
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/chrome-extension/agent.js",
+  "old": "1d212a72984155c8710e3de381e6c30c5b2fb2532d8455a6071811704a667be4",
+  "new": "7104bc9bf0b1bc33bf8703b4977694820c5d7f3d4d28a21c21d2d162600d3782",
+  "asset": "006.bin",
+  "algorithm": "diff",
+  "sha": "778cdebc2ae6d1a57133aec052a201571339d00d272c83183299688d90cc23fe",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/alma-guide/SKILL.md",
+  "old": "1f73e37d575864d15c4f7f2e7517489665bb7622e3da3552c74bc100a4fff3bc",
+  "new": "26a30173174d573ca4411c3111e007904dab3b682db65e5aa9ad3d8eb14c3275",
+  "asset": "007.bin",
+  "algorithm": "copy",
+  "sha": "26a30173174d573ca4411c3111e007904dab3b682db65e5aa9ad3d8eb14c3275",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/board/SKILL.md",
+  "old": "ba4071b4f59d2ec664b1684f2fe360b31679dec4bc5db7ffaec2df4a0e2c5625",
+  "new": "ff94fcb331e015fba2c3ce8cbfbc6896e16aa836fe1b1d356d365ae49ce678be",
+  "asset": "008.bin",
+  "algorithm": "copy",
+  "sha": "ff94fcb331e015fba2c3ce8cbfbc6896e16aa836fe1b1d356d365ae49ce678be",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/daily-report/SKILL.md",
+  "old": "ac34156c8a37471f99c9547704ed2b2bc8f6bdaeaf99cc368f85c4d87f7b0798",
+  "new": "011565fe0f989041c2314faf40e75a4e3d835059e588870252efb2725d2e6821",
+  "asset": "009.bin",
+  "algorithm": "copy",
+  "sha": "011565fe0f989041c2314faf40e75a4e3d835059e588870252efb2725d2e6821",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/herdr/SKILL.md",
+  "old": "ec8c661445ccc8ecec47ea9e7a6c03e813b4e11bc7a4716e050f80b6e1785177",
+  "new": "7f53da7b4e8cfc9201441d36286d43b26dc9a7b5b4469157aafffdc7c54f3494",
+  "asset": "010.bin",
+  "algorithm": "copy",
+  "sha": "7f53da7b4e8cfc9201441d36286d43b26dc9a7b5b4469157aafffdc7c54f3494",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/lead/SKILL.md",
+  "old": "9d01718bfe73cec92231412597a86a81474368a8be5407d46314791020612a38",
+  "new": "29f9d834f558e9e42e56f426f938dfd6c9bce66c53c786fae37fcff11885cb27",
+  "asset": "011.bin",
+  "algorithm": "copy",
+  "sha": "29f9d834f558e9e42e56f426f938dfd6c9bce66c53c786fae37fcff11885cb27",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/legion/SKILL.md",
+  "old": "a12678eefd79396c24643f1b10a8bdb5177a928353b6569f1de8d2177ea4923d",
+  "new": "b4b17a592e48a53c87bb1fbacd1b3a228b1c96f22d229fc31758dee0c13a943e",
+  "asset": "012.bin",
+  "algorithm": "copy",
+  "sha": "b4b17a592e48a53c87bb1fbacd1b3a228b1c96f22d229fc31758dee0c13a943e",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/memory-management/SKILL.md",
+  "old": "85a0b312b74200cca2e979106d740e6528b3233bafc573090a0a1b415af8a406",
+  "new": "53fa19f99add01fcd0b38519c417e11d3415eb84ccbbbacd2d2940ca78c9c6df",
+  "asset": "013.bin",
+  "algorithm": "copy",
+  "sha": "53fa19f99add01fcd0b38519c417e11d3415eb84ccbbbacd2d2940ca78c9c6df",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/plugin-creator/SKILL.md",
+  "old": "a4efba4ce0c536b4e34eaae20a779c42e0391a18f2eba7966bdf63fbba2fc376",
+  "new": "d457f79044fa679657aba34feb2b091b2f31b0f4dc34f0bf1a50b8769b68dd8f",
+  "asset": "014.bin",
+  "algorithm": "copy",
+  "sha": "d457f79044fa679657aba34feb2b091b2f31b0f4dc34f0bf1a50b8769b68dd8f",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/relay-setup/SKILL.md",
+  "old": "382abf047e5e55e97e296df2085390ef4df36a25fa9b53c5cf34fddd3a13635c",
+  "new": "88f5501a60597254050e547f9d37fb1abd14d169019659b698fddee59907590a",
+  "asset": "015.bin",
+  "algorithm": "copy",
+  "sha": "88f5501a60597254050e547f9d37fb1abd14d169019659b698fddee59907590a",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/scheduler/SKILL.md",
+  "old": "aac6440414662fc616bc62ed0f64033dd8fe11921768adb0a4e672837a927eeb",
+  "new": "6a4b5f90eaae44731437d9022f7090967d04cc588ef3b967958a6885a60e393a",
+  "asset": "016.bin",
+  "algorithm": "copy",
+  "sha": "6a4b5f90eaae44731437d9022f7090967d04cc588ef3b967958a6885a60e393a",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/self-management/SKILL.md",
+  "old": "43f9c22835af8ffeeef887ee7194de9572592a48402506f3411c7bf46218ec9e",
+  "new": "f4495d503747d5df7dbce62c05a88cb0a397a7bc700ee4cb1efc0cb6310b5c37",
+  "asset": "017.bin",
+  "algorithm": "copy",
+  "sha": "f4495d503747d5df7dbce62c05a88cb0a397a7bc700ee4cb1efc0cb6310b5c37",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/selfie/SKILL.md",
+  "old": "23ac3216992f93de66494da08ce70eed46e15933dbab737fc90f534d28c1f949",
+  "new": "7efd967087e0dc7adccff59aab900ab3e223bc797901ac6f72657ff3770ebaec",
+  "asset": "018.bin",
+  "algorithm": "copy",
+  "sha": "7efd967087e0dc7adccff59aab900ab3e223bc797901ac6f72657ff3770ebaec",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/send-file/SKILL.md",
+  "old": "1911d0d36a92540efa7a44b4a14fd26a1d25f5b7b8527ab60fc4a35105d4534d",
+  "new": "716faebca54d71445ff8ab39f740eebd84cbebdf878028d15a29813e22791e5a",
+  "asset": "019.bin",
+  "algorithm": "copy",
+  "sha": "716faebca54d71445ff8ab39f740eebd84cbebdf878028d15a29813e22791e5a",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/electron/skills/bundled/skill-search/SKILL.md",
+  "old": "76818dc3ae16140b100a2f6a9c3ecec112eb6cb03f152bb522ad22660f679000",
+  "new": "0f69a320f259ce11c548192db5e2fc4b48c376d87038b45575455559b7692bb0",
+  "asset": "020.bin",
+  "algorithm": "copy",
+  "sha": "0f69a320f259ce11c548192db5e2fc4b48c376d87038b45575455559b7692bb0",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/alma-server/go/alma-server",
+  "old": null,
+  "new": "494e64d3791520373b08a84daa6e503285ec7805891f1c8f46298ccfbfae9edd",
+  "asset": "021.bin",
+  "algorithm": "archive",
+  "sha": "83a2b99272d8aefd3ea809b4b76726a438b3399aaacd4c3f8978539419188987",
+  "mode": 493
+ },
+ {
+  "path": "Contents/Resources/alma-server/package.json",
+  "old": "0f48325258bac6549d80efd65455179f37f39c8645bf60be6e4868f16bf91ae8",
+  "new": "7ef1eea4ffe5575a917bf9e12deaa9050fc248abb6216659be3ade7ade7b3e18",
+  "asset": "022.bin",
+  "algorithm": "copy",
+  "sha": "7ef1eea4ffe5575a917bf9e12deaa9050fc248abb6216659be3ade7ade7b3e18",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/HUDReader.app/Contents/MacOS/HUDInbox",
+  "old": "a5a3ff024b3899f8fef3aa1e5107f09ce60eb9ed53f3dbb1475b0116c8cc7c20",
+  "new": "d919c76d822c3e4f255cbecc7cfcd3aac1307c01c632108ce43bd32e89798057",
+  "asset": "023.bin",
+  "algorithm": "diff",
+  "sha": "6aa3272cc7f90f13c31ca9a27ace9260ff558ad47cab5a7eae401dc8e8530a08",
+  "mode": 493
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/HUDReader.app/Contents/Resources/live_tasks.py",
+  "old": "4c00e3df7df953fe98da45d5092518150999a5b24ed88782963215b269f8fc7b",
+  "new": "2a672e7acb49ee703d6780472e4ab29dfe8055f83b6996590b4ce2af0b0050e7",
+  "asset": "024.bin",
+  "algorithm": "copy",
+  "sha": "2a672e7acb49ee703d6780472e4ab29dfe8055f83b6996590b4ce2af0b0050e7",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/HUDReader.app/Contents/_CodeSignature/CodeResources",
+  "old": "8808162f10e4bf6386a280b50602580a9e61f3c881d6eb5e8625c3c818fa57d7",
+  "new": "f8acdbfe30c064872e9bf78d43b6ffff13045d15e923562c0e9e1274567526d7",
+  "asset": "025.bin",
+  "algorithm": "copy",
+  "sha": "f8acdbfe30c064872e9bf78d43b6ffff13045d15e923562c0e9e1274567526d7",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/actionExecutor.ts",
+  "old": null,
+  "new": "7b290c493a85d35f846248eb93f37566653fb7cc2eb3c64a698afda2230487c1",
+  "asset": "026.bin",
+  "algorithm": "copy",
+  "sha": "7b290c493a85d35f846248eb93f37566653fb7cc2eb3c64a698afda2230487c1",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/automation.ts",
+  "old": null,
+  "new": "4d8c810466e959f4a8f873db5f13549c3a76b2351db0e69d440926dd0b926522",
+  "asset": "027.bin",
+  "algorithm": "copy",
+  "sha": "4d8c810466e959f4a8f873db5f13549c3a76b2351db0e69d440926dd0b926522",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/availability.ts",
+  "old": null,
+  "new": "aaf6b1a5193df2df48a8a3b7fcb1a82e2fb577b4e9a0dcc3dada4e15fa8323b1",
+  "asset": "028.bin",
+  "algorithm": "copy",
+  "sha": "aaf6b1a5193df2df48a8a3b7fcb1a82e2fb577b4e9a0dcc3dada4e15fa8323b1",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/delivery.ts",
+  "old": null,
+  "new": "49766cee846633c432ae2d962f61621825f90cec8dafb499b1094b6b1a1cb53b",
+  "asset": "029.bin",
+  "algorithm": "copy",
+  "sha": "49766cee846633c432ae2d962f61621825f90cec8dafb499b1094b6b1a1cb53b",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/history.ts",
+  "old": null,
+  "new": "12afead866c1eccb8b2fb3c3b00d71a480ff9696c1c71cf14ca200163a323a15",
+  "asset": "030.bin",
+  "algorithm": "copy",
+  "sha": "12afead866c1eccb8b2fb3c3b00d71a480ff9696c1c71cf14ca200163a323a15",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/hudChatClient.ts",
+  "old": "c5459bfd2b4b0534a97f1d5d92d2335caf729eab8402e3485db3abf005f9c461",
+  "new": "047d29b6418e1d38019109227302cb7600d910aa54818580eef0b2e4cc64091c",
+  "asset": "031.bin",
+  "algorithm": "copy",
+  "sha": "047d29b6418e1d38019109227302cb7600d910aa54818580eef0b2e4cc64091c",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/hudchat_full.py",
+  "old": "2ee4e9c00ff4171e69102cc0803e769a0117e58a486c0c8ce2ed1cbec294eab5",
+  "new": "e0a447528d825690df04c7cab509a3b42590ab91b4db2512779b46d0f7779c97",
+  "asset": "032.bin",
+  "algorithm": "diff",
+  "sha": "28078d5cda92b910f1a375bc1cd07819db652f62f3dd7eb366bb7fa3e459fc88",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/leadAdapter.ts",
+  "old": "bf4e3660c0b3fa14ccdde11c655ea631f5ab715bbca1a104ad9f3c795c9c55e0",
+  "new": "49934e014132adae457d249c4525d7b84d8c9289a3da00cc30680a8d05d4fc71",
+  "asset": "033.bin",
+  "algorithm": "copy",
+  "sha": "49934e014132adae457d249c4525d7b84d8c9289a3da00cc30680a8d05d4fc71",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/localServer.ts",
+  "old": "305a2ae2dc5d222963d53c5347f389d77976ad58ffde16751f1b4216aa723e69",
+  "new": "15467e49014b53e67459b6c3c4205753bde00742ec25545ff01e562af7339377",
+  "asset": "034.bin",
+  "algorithm": "diff",
+  "sha": "6b4256e6607a1e8375f2a1dfc6f1286a552b8aea322e3d9bb3aeeddc101fefcf",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/meetingOps.ts",
+  "old": null,
+  "new": "1d8d53fe8840e433bffaab833f28a568f7e3e202ba6160987880ce01ac74e187",
+  "asset": "035.bin",
+  "algorithm": "copy",
+  "sha": "1d8d53fe8840e433bffaab833f28a568f7e3e202ba6160987880ce01ac74e187",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/meetingRelay.ts",
+  "old": null,
+  "new": "d2bafb765336db4e3084467dccdf703c48671d66baec6cf702abe67ac5b1b9f8",
+  "asset": "036.bin",
+  "algorithm": "copy",
+  "sha": "d2bafb765336db4e3084467dccdf703c48671d66baec6cf702abe67ac5b1b9f8",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/meetingReview.ts",
+  "old": null,
+  "new": "dc126ad939fc7c6638c1f87f96886596f41c0cc21d3c095fcf8da489241a693e",
+  "asset": "037.bin",
+  "algorithm": "copy",
+  "sha": "dc126ad939fc7c6638c1f87f96886596f41c0cc21d3c095fcf8da489241a693e",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/mission.ts",
+  "old": null,
+  "new": "4d4595c88fc45a9f326bdd668c63d40178da2313941648f11e2fc5cb48fa4f1c",
+  "asset": "038.bin",
+  "algorithm": "copy",
+  "sha": "4d4595c88fc45a9f326bdd668c63d40178da2313941648f11e2fc5cb48fa4f1c",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/offlinePage.ts",
+  "old": null,
+  "new": "3021cc04444d4a1769b940f982fd24d6cd113844ebda2c211e6971cd54867039",
+  "asset": "039.bin",
+  "algorithm": "copy",
+  "sha": "3021cc04444d4a1769b940f982fd24d6cd113844ebda2c211e6971cd54867039",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/roomArchive.py",
+  "old": null,
+  "new": "5783abb96cb69d20d9937a0216328d79ba43cedadd2ca18bd1b7b492f873c783",
+  "asset": "040.bin",
+  "algorithm": "copy",
+  "sha": "5783abb96cb69d20d9937a0216328d79ba43cedadd2ca18bd1b7b492f873c783",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/swarmPlan.ts",
+  "old": "7a95dcfa92e7e37572fde0bc7568c74cfdb1f3c1b9a43f6528805daa5c5f8932",
+  "new": "7180e1e2246929d15de0e360b9eb1459665e7478757640d657b8554d2d627753",
+  "asset": "041.bin",
+  "algorithm": "copy",
+  "sha": "7180e1e2246929d15de0e360b9eb1459665e7478757640d657b8554d2d627753",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/table.ts",
+  "old": null,
+  "new": "3cd4243eb0bb004bfba2ac0c62e39dd769c02d3fe2a7eab79712e96384148eb8",
+  "asset": "042.bin",
+  "algorithm": "copy",
+  "sha": "3cd4243eb0bb004bfba2ac0c62e39dd769c02d3fe2a7eab79712e96384148eb8",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/vendor_hudchat/groups.js",
+  "old": "c5ca786d61ffd6da469ef24e46d92f201494116cf444703ec1c26c6090b46e29",
+  "new": "45a7405fdc895c664b91c270985c50cb4ef3d40d354e046ff80f73826e8c9640",
+  "asset": "043.bin",
+  "algorithm": "diff",
+  "sha": "3d2cde33c5b95095368dec8a6cfa30dc74123c95ad36d84ccd53985ca7fbf45b",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/vendor_hudchat/icons/HUDMain.png",
+  "old": "6d0a444ef862924738c145ebb01acaaf1517ad23b025b4d168f8ebcac0832146",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "044.bin",
+  "algorithm": "diff",
+  "sha": "bd31309edd5590feeb938e706c7dd835242dc4c770dfcb39ee201f8b11740932",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/vendor_hudchat/icons/HUDMini.png",
+  "old": "76101b30b2d2472ac1119315079ee11c0edbc80af119a5b9ee683f4298204afe",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "045.bin",
+  "algorithm": "diff",
+  "sha": "1c3844f3e264f692aafb8cbaff065a3921b80aacd4afad4acc45e6fc67cad3fc",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/vendor_hudchat/icons/alma.png",
+  "old": "d9b759b789eafcec9a982c95006a0bc55a4360b347115e679ed5b0df7b3d4ee2",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "046.bin",
+  "algorithm": "diff",
+  "sha": "03d0fdc6bcac1da43051c776162417a9505e21a3493764c8eabbb4431118c252",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/vendor_hudchat/icons/hud-main.png",
+  "old": "8223c1321fcbb85184d2c6f2d5b7da440651d6804f1f390c7249495970f29ef6",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "047.bin",
+  "algorithm": "diff",
+  "sha": "4f3c03d4a0b6d029185244d4cb81d69f2b054d6fa6a624406bb76c55c0b6a2e0",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/vendor_hudchat/live_tasks.py",
+  "old": "4c00e3df7df953fe98da45d5092518150999a5b24ed88782963215b269f8fc7b",
+  "new": "2a672e7acb49ee703d6780472e4ab29dfe8055f83b6996590b4ce2af0b0050e7",
+  "asset": "048.bin",
+  "algorithm": "copy",
+  "sha": "2a672e7acb49ee703d6780472e4ab29dfe8055f83b6996590b4ce2af0b0050e7",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/bridge/workflow.ts",
+  "old": null,
+  "new": "bdac6ca6b91033cfb239c5cdd28e92885018b886ea4414634fa4e9e9df3f0598",
+  "asset": "049.bin",
+  "algorithm": "copy",
+  "sha": "bdac6ca6b91033cfb239c5cdd28e92885018b886ea4414634fa4e9e9df3f0598",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/main.mjs",
+  "old": "ff2e672f10c535fba5dfba4c701a2f80775344f8858db2ff2a6a1339fdf71a51",
+  "new": "b4ee714fd1ed40f7d4894e538b91366dc790f4089d808e27847cba2fc951a023",
+  "asset": "050.bin",
+  "algorithm": "diff",
+  "sha": "0af96d66be4aae3a194f2d2719e9840898bf22c4e6bac2e700f493d56fbd04bc",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/main.ts",
+  "old": "6d7189e5abeee687d4965b7f6a20f5b80c6e573627fe062f177a4f07fe01904a",
+  "new": "7f037d970cfd8a6f30ae712188393acdc3865756efbbf3300696a9fbd341cd1c",
+  "asset": "051.bin",
+  "algorithm": "diff",
+  "sha": "54e8c5617c64be7018dee19ba750d9de07967e55942c2aa4ebb3f287bc9fdde4",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/manifest.json",
+  "old": "fc29981a26f438d5d4a3a175a95f36a9b889d0982d27919bac6a9a6122a69ab8",
+  "new": "0088d8094b2ca6f596bd78553db75ef48d8338804c3949c6d991068a8e4bd7a0",
+  "asset": "052.bin",
+  "algorithm": "copy",
+  "sha": "0088d8094b2ca6f596bd78553db75ef48d8338804c3949c6d991068a8e4bd7a0",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/web/app.js",
+  "old": "e138fa845cb794ddbfb40291b0310550b73f1b510b38f61dc6d2531bbe231494",
+  "new": "f24a6e206f08619ca08155a9c0665cf45ab3b60fa8209a364113b2245ba976c1",
+  "asset": "053.bin",
+  "algorithm": "diff",
+  "sha": "39b4a64abfa8e36d7f8fff6781d9a6a31bfa3c86c1aa6f903d2162a12ee85164",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/web/avatars/HUDMain.png",
+  "old": "6d0a444ef862924738c145ebb01acaaf1517ad23b025b4d168f8ebcac0832146",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "054.bin",
+  "algorithm": "diff",
+  "sha": "bd31309edd5590feeb938e706c7dd835242dc4c770dfcb39ee201f8b11740932",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/web/avatars/HUDMini.png",
+  "old": "76101b30b2d2472ac1119315079ee11c0edbc80af119a5b9ee683f4298204afe",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "055.bin",
+  "algorithm": "diff",
+  "sha": "1c3844f3e264f692aafb8cbaff065a3921b80aacd4afad4acc45e6fc67cad3fc",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/web/avatars/alma.png",
+  "old": "d9b759b789eafcec9a982c95006a0bc55a4360b347115e679ed5b0df7b3d4ee2",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "056.bin",
+  "algorithm": "diff",
+  "sha": "03d0fdc6bcac1da43051c776162417a9505e21a3493764c8eabbb4431118c252",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/web/avatars/hud-main.png",
+  "old": "8223c1321fcbb85184d2c6f2d5b7da440651d6804f1f390c7249495970f29ef6",
+  "new": "b5278e4ad9621ba0f128e209741c40edff69ad80b0d5d34933f39975317db098",
+  "asset": "057.bin",
+  "algorithm": "diff",
+  "sha": "4f3c03d4a0b6d029185244d4cb81d69f2b054d6fa6a624406bb76c55c0b6a2e0",
+  "mode": 420
+ },
+ {
+  "path": "Contents/Resources/plugins/hud-suite/web/hudchat-shim.js",
+  "old": "a5e8717c91a075d73def55d1200e23adc4eab00543a803204e1bf8471fb4b4e5",
+  "new": "8a4ac5b610565c04f4f2d9336d748c3fa78ac7e42dde8f0249217934aa39b36d",
+  "asset": "058.bin",
+  "algorithm": "diff",
+  "sha": "c792266799648f2c08777af9c7bceee9acfe8d33b644bf7a318257684a61b9d5",
+  "mode": 420
+ },
+ {
+  "path": "Contents/_CodeSignature/CodeResources",
+  "old": "cd87cca4e3c9a55e74c4e78a03fa2ace0eaea25f6779c3a8935ed6d58f10bace",
+  "new": "b449680731f5d625a1e222bf441f14b7c08a7490be768bff2703b3f32055b451",
+  "asset": "059.bin",
+  "algorithm": "diff",
+  "sha": "4dd493aa9fe01572800c3b624e34d9a1c2e499d41d9b58b8274733a3ebea63f0",
+  "mode": 420
+ }
+]

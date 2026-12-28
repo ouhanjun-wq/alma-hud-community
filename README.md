@@ -1,100 +1,82 @@
-# Alma × HUD 2.1.1 · Mac 协作工作台
-
-![Alma × HUD Community 2.1，浅色星轨与分支回放](studio/images/cover21.jpg)
+![Alma × HUD 2.1.2 · 一场讨论如何长成一张协作图](studio/images/212/cover.jpg)
 
 <div align="center">
 
-### [下载 Mac 客户端 · Apple Silicon · 298 MiB](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg)
+# Alma × HUD · Mac 协作工作台
 
-[29 秒演示短片](studio/images/community-21.mp4)　 ·　 [安装与回退](README-native.md)　 ·　 [SHA-256](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg.sha256)　 ·　 [发行记录](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.1)
+**从一句话开会，到在聊天里做决定。**
+
+[**↓ 下载 2.1.2 · Apple 芯片 Mac**](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip)　 ·　 [先试离线决策页](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip)　 ·　 [看 29 秒演示](studio/images/community-21.mp4)
+
+[安装与回退](README-native.md)　 /　 [校验值](studio/downloads/Alma-HUD-2.1.2-macOS-arm64.zip.sha256)　 /　 [本次实测](studio/roundtable/verification.md)　 /　 [读源码](studio/roundtable)
 
 </div>
 
-同一个任务分给几位助手，谁在做、谁已经回复、哪一段值得留下？在 Alma 里打开 HUD，先沿着连线找到回稿，再把两份意见并排放到草稿旁。
+> **macOS 15+ · Apple Silicon**　解压后打开安装器，点「开始安装」。安装器约 27 MiB，首次安装从这个仓库下载约 298 MiB 底包，核对更新后装入完整的 2.1.2 客户端。内置运行环境。采用本地临时签名，未经 Apple 公证，系统可能拦截首次启动。请先看[安装说明](README-native.md)。[上一版 2.1.1 DMG](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.1) 仍可单独下载。
 
-**macOS 15 或更高版本 · Apple 芯片**　拖入「应用程序」即可安装，包内已带 Alma、HUD、运行环境、六套配色和四支空白队伍。无需先装 Homebrew、Node、Python、Go 或单独的 Agent HUD。使用 AI 时需自行连接模型。
+## 开会之后，你最先看到什么？
 
-> **首次打开请注意**　2.1 使用本地临时签名，未通过 Apple 公证。macOS 可能拦截网上下载的应用。请先核对来源和校验值，参阅[安装说明](README-native.md)。不包含作者的账号、模型密钥或聊天历史。
+假设你在做一款阅读工具，想改掉用户总是找不到的入口。在 Alma 聊天里说一句话就可以开始。
 
-### 装好就能用的米纸书页
+> 开会，帮我比较两种阅读侧栏。小窗口要看得完，草稿和阅读位置都要保留。给我一份能逐项核对的方案。
 
-全新安装自动使用米纸浅色主题、简洁侧栏和舒适间距。界面字号 14，书页正文使用 Charter，常规窗口 17、窄窗 16，代码用 Menlo。中文由 macOS 字体回退显示。HUD 使用亚麻底色，明暗跟随系统，动效自动调节。
+HUD 从当前消息提取目标，自动创建任务群、安排分工。成员各自先给方案，再读同伴的公开发言。有争议时可以点名追问。DeepSeek Flash 负责分工、整理意见和复盘。你可以从聊天里直接选，也可以保留分歧。
 
-从 2.1.0 升级会保留原有设置。在 **HUD 工作台 → 右上角外观设置 → 一键应用作者同款**，正常退出并重新打开客户端即可生效。想换回去，在同一处点「恢复之前外观」后重开。首次应用时保存原外观，重复应用不会覆盖这份备份。
+<p align="center">
+<img src="studio/images/212/chat-choice.png" width="71%" alt="原生会话内的两条建议与继续讨论按钮">
+<img src="studio/images/212/chat-dark.png" width="26%" alt="窄窗深色模式，选项文字自然换行">
+</p>
 
-![工作台外观面板中的同款和恢复按钮](studio/images/appearance-211.png)
+**多人协作默认关闭。** 第一次使用请在 HUD 插件设置中启用多人协作，并连接自己的模型。启动多人讨论会将本轮议题与必要的公开回稿发给已配置的参与者，可能消耗订阅和 DeepSeek 余额。普通任务留在原会话。模型账号、订阅以及桌面应用的额外授权不随客户端分发。
 
+## 分歧怎么来的，点回去看
 
-## 第一次打开，试试这三步
+![离线决策页展示分歧、公开理由和独立私注](studio/images/212/decision.png)
 
-**01　打开四视图。** 在工作台左上角点一下旋钮，按来源看星图，按标题扫网格。记得日期时，直接在斜叠和按日之间切换。
+有人先赞成大表格，看到窄窗实测后改用一题一卡。你能同时找到首稿、互评和修订，分清**谁改了主意，为什么改**。
 
-| 斜叠日历 | 抽出群聊 |
+| 你遇到的情况 | 工作台如何处理 |
 | --- | --- |
-| ![按时间斜叠的会话卡片](docs/screens/calendar21.png) | ![群聊从阅读区抽出](docs/screens/drawer21.png) |
+| 讨论很长，摘要漏掉一句反对意见 | 按成员、词语或原文编号找回，长消息可以接着读。 |
+| 一份回稿晚到 | 在原轮标注补收，保留当时已经做出的决定。 |
+| 你撤回了一条依据 | 依赖它的结论提示复核，保留原文和变动记录。 |
+| 连接中断后不确定是否送达 | 保留原单，先核实状态，避免同一动作再执行一次。 |
+| 只同意整理方式 | 记录为采纳整理，方案仍可未决。 |
+| 要把讨论交给同事 | 生成离线复核页、Markdown 和证据索引。离线页的私注不进入公开导出。 |
 
-**02　点一次回放。** 在全景画布和星轨中切换原版与 3D。你可以暂停、拖动进度，或者直接接管镜头。新用户尚无记录时，下载 [37 节点离线体验包](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip)，解压后打开 HTML 即可试用。
+**不用账号也能试。** [下载离线示例](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-Decision-Demo.zip)，解压后打开 `Open-me.html`。选一条建议，写一条私注，再查一位作者并导出。导出仍包括全部公开原文，私注留在当前页面。示例不会连接模型，也不会改动任何真实会谈。
 
-**03　从回稿里选一段。** 用研读比较段落和议题，保留 A/B 两份草稿，必要时恢复历史版本。阅读和写作仍留在原生会话中。
+## 任务怎样从一个人传到一群人
 
-![书页布局中的正文、公式、代码和表格](docs/screens/folio21.png)
-
-## 从一张卡片开始
-
-| 3D 星轨 | 全景画布 |
+| 星轨 · 看派发 | 全景画布 · 看合流 |
 | --- | --- |
-| ![星轨回放，发起人先出现，分支沿轨道向外展开](studio/images/orbit-3d.gif) | ![全景画布回放，任务卡片依次落位，镜头随关系图拉远](studio/images/canvas-3d.gif) |
-| 看发光的线从哪里出发，下一份工作交给谁。 | 看哪些工作可以并行，哪一步还要等多份回稿。 |
+| ![任务派发从发起人向外生长](studio/images/orbit-3d.gif) | ![镜头随任务增多逐步后退](studio/images/canvas-3d.gif) |
+| 发起人先出现，线条跟随任务展开。 | 随着任务增加，镜头从局部退回全图。 |
 
-动图由离线示例的实际渲染帧制成，节奏经过压缩。下载体验包可自己控制速度和位置。
+在 **思维流** 里可以切换原版和浅色 3D。想知道哪一步改变了结果，打开 **时间回溯**，拖动时间线，再临时移除一个成员看看影响范围。回溯保留原始记录，不会真的取消任务。空白工作台可直接点「试用示例」。
 
-1. **看第一条线**　点击「3D」。镜头先对准发起人，线抵达后，接收方的卡片才出现。
-2. **停在第 13 步**　按暂停，拖动进度条。前面已经展开的卡片留在原位，后续节点不会提前占据画面。
-3. **换个角度**　在「星轨」和「全景画布」之间切换。想读清某个细节，拖动画布或手动缩放即可接管镜头。点「原版」回到平面布局。
+![时间回溯中的成员与分支，使用内置示例](studio/images/212/replay.png)
 
-新版在窄窗口里按关系向周围铺开任务。用同一组 81 个模拟节点在 486 像素宽的视口测试，全景画布的布局高度从 4374 像素降至 1248 像素，收尾缩放从 8% 提升到 28%。具体结果会随任务关系和窗口大小变化。
+## 阅读时，也能留在原来的位置
 
-## 沿着工作过程找回依据
-
-下面的界面来自 [Studio 离线工作簿](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip)。它包含一场有分歧的评审。你可以试着找出团队为什么把提醒时长定在 380 毫秒。
-
-![三路派发、交叉复核和汇总](studio/images/dispatch.gif)
-
-| 先找到那次讨论 | 再读两份不同的意见 |
+| 翻页与视图切换 | 日历与历史 |
 | --- | --- |
-| ![星图与网格](studio/images/atlas.jpg) | ![两份回稿逐段对照](studio/images/diff.jpg) |
-| 记得参与者就看星图，记得关键词就搜标题。 | 并排核对原句，选一段放进草稿，保留另一个版本。 |
+| ![页面平滑切换](studio/images/flip.gif) | ![叠放日历和展开动作](studio/images/calendar-motion.gif) |
+| 从会话切去查思维流，再回到原文。 | 从星图、网格、日历、索引里找同一份记录。 |
 
-| 日历 · 抽出一张纸片 | 群聊 · 留在手边 |
+| 四彩标志 | Dock 动效 | 米纸书页 |
+| :---: | :---: | :--- |
+| <img src="studio/images/212/preview.png" width="100" alt="四彩应用图标"> | <img src="studio/images/212/dock.gif" width="100" alt="没有文字底条的状态动画"> | 界面默认 14 号字，长文用 Charter，代码用 Menlo。中文由 macOS 字体回退显示。可在工作台应用作者同款外观，也能恢复之前的设置。 |
+
+## 2.1.2 有哪些变化
+
+| 2.1.1 | 2.1.2 |
 | --- | --- |
-| ![斜叠与按日切换](studio/images/calendar-motion.gif) | ![群聊浮层与底层画布](studio/images/group.jpg) |
-| 按时间斜叠，或按日展开。 | 抽出讨论，一边读回稿，一边回到工作台核对。 |
+| 以本地会话、任务群和工作台为主 | 可以在原生聊天发起多人讨论，在聊天里收取选择题。 |
+| 读一组消息 | 能按编号回查、核验原件、区分迟到与已撤回内容。 |
+| 手动找工具入口 | 讨论按阶段组织，能够单独复核交付物。工作台收回独立军团页签。 |
+| 作者同款外观 | 延续书页主题与字体，加入四彩应用图标和无字 Dock 状态。 |
 
-| 翻页与回到原处 | 缩回入口 |
-| --- | --- |
-| ![书页切换](studio/images/flip.gif) | ![面板收束](studio/images/minimize.gif) |
+社区版集成 [Alma 0.4.3155](https://github.com/yetone/alma/commit/33f2be8e8e49b757c16cc49e7852f2dab109e00c)。这是独立的非官方 Mac 客户端。图中示例使用公开演示数据，影片含后期运镜。真实协作能力取决于各自配置，桌面 Claude 和 Gemini 需要单独的桌面接力条件，安装包不会自动接管其他应用。
 
-[观看工作簿交互短片](studio/images/walkthrough.mp4) · [九项交互与设计参考](studio/docs/design.md)
-
-## 从用量到分工
-
-![按平台和成员查看用量](studio/images/usage.jpg)
-
-工作簿示例中，切到 Antigravity 的「按成员合计」，可以看到两位成员各自的用量。回到军团看分工，再从目标页核对交付。个人导入的文字不参与示例统计。
-
-| 军团 | 目标 |
-| --- | --- |
-| ![军团与分工](studio/images/team.jpg) | ![目标、产物和验收](studio/images/goals.jpg) |
-
-## 版本与下载
-
-| 需要什么 | 选择 |
-| --- | --- |
-| 完整 Mac 客户端 | [2.1.1 DMG](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.1/Alma-HUD-Community-2.1.1-macOS-arm64.dmg) · [详细说明](README-native.md) |
-| 无账号试用运镜 | [3D 离线体验包](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Orbit.zip) |
-| 浏览器整理文字 | [Studio 工作簿](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-Studio-2-Portable.zip) |
-| 查阅设计与来源 | [交互参考](studio/docs/design.md) · [组件署名](docs/attribution.md) · [许可](LICENSE) |
-
-[下载高清宣传片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.0/Alma-HUD-Community-2.1.mp4)
-
-工作台的自动运镜受动效偏好和供电状态影响。不同布局、窗口宽度、数据量和设备会影响显示效果。图示及宣传片使用合成记录、原生测试画面和后期运镜，演示内容不写入用户账号。非官方社区项目。
+[协作流程与适用范围](studio/roundtable/README.md)　 ·　 [可复核的测试记录](studio/roundtable/verification.md)　 ·　 [来源与许可](docs/attribution.md)　 ·　 [历史版本](https://github.com/ouhanjun-wq/alma-hud-community/releases)
