@@ -2,20 +2,44 @@
 
 <h1 align="center">Alma × HUD Community</h1>
 
-<p align="center"><strong>在 Mac 上开一场 AI 会谈。看见谁拿出了证据，谁因此改了主意。</strong></p>
+<p align="center"><strong>让 AI 各自做一遍，再坐下来互相挑错。最后，你带着证据拍板。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-Community-2.1.2-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.2</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.2">版本说明</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.3/Alma-HUD-Community-2.1.3-macOS-arm64.dmg"><strong>↓ 下载完整客户端 2.1.3</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v2.1.3">版本说明</a>　 ·
   <a href="README-native.md">安装、设置与回退</a>　 ·
   <a href="studio/roundtable/verification.md">实测记录</a>
 </p>
 
 ![四位成员先分工、再互评，最后由本人决定](studio/images/212/meeting-cover.png)
 
-**Apple 芯片 Mac · macOS 15 或更高版本。** 打开 DMG，把应用拖到「应用程序」。约 **328 MiB**，已包含应用、运行环境、工作台、主题和演示数据。安装时无需另找旧版本或安装开发工具。
+**Apple 芯片 Mac · macOS 15 或更高版本。** 打开 DMG，把应用拖到「应用程序」。约 **341 MiB**，已包含应用、运行环境、工作台、主题和演示数据。安装时无需另找旧版本或安装开发工具。
 
-> 社区版采用本机临时签名，未经 Apple 公证。首次打开可能受系统限制。[安全说明与 SHA-256](README-native.md)　·　[看工作台影片](studio/images/community-21.mp4)
+> 社区版采用本机临时签名，未经 Apple 公证。首次打开可能受系统限制。[安装与安全说明](README-native.md)　·　[看工作台影片](studio/images/community-21.mp4)
+
+## 一次会谈，留下可以复查的全过程
+
+四份方案摆在面前，最值得读的往往是那条让人撤回承诺的反例。Alma × HUD 把独立首稿、追问、补答和你的决定留在同一个工作台。下次有人问「当时为什么这么选」，你可以直接翻到原话。
+
+| 你想弄清什么 | 在工作台里怎么查 |
+| --- | --- |
+| 谁做过独立验证？ | 先分题，各自交稿。首稿收齐后再互评，沿编号回查原件。 |
+| 进度卡在哪一步？ | 切到星轨或全景画布，看派发、分支与汇合。拖动时间线，回看当时已经收到的材料。 |
+| 一条证据撤回后还有什么成立？ | 对照原稿与反驳，查看受影响的后续记录。保留不同意见，由你在原聊天决定。 |
+| 下周还能接着做吗？ | 用项目文件夹、待确认标记、双向定位和工作簿接续任务。星图、网格、日历和索引共用同一批会话。 |
+| 多个模型用了多少资源？ | 在用量视图查看已回报的数据，用迷你窗口跟进讨论，需要细节时再回到正文。 |
+
+**先试一个会让直觉出错的问题。** [下载离线实验](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/downloads/Alma-HUD-45s-Demo.zip)，把时钟停在第 45 秒。第一份已经收到，却还没核验完。第二份能不能先给你看？切换展示规则，亲自验证。
+
+## 2.1.3 · 群聊可以像一页文章那样读
+
+![同一页里看见多位作者的正文和表格，采用合成内容演示](studio/reading/reading.png)
+
+点作者查看原话和前后各两条发言，读完回到刚才那一行。工具收在右上角，需要时可以固定。把两条发言放在一起，分清正文引用、指定互评和时间先后。临时隐藏一条依据，检查剩下的内容还能支持什么判断，原始记录保持不变。
+
+[下载新旧排版对照小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/demo.html) · [本次界面源码](studio/reading/) · [2.1.3 安装包校验值](studio/reading/SHA256.txt)
+
+从最早的任务群聊和迷你阅读窗，到按项目整理的待确认事项，再到能记录目标、权重和版本变化的工作簿，工作台让每一次讨论都可以接着做。日常用它找记录、查用量，需要交叉验证时再开会。
 
 ## 同一个目标，四个值得单独做的问题
 
@@ -97,4 +121,4 @@
 
 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3) 的独立社区版本。展示素材使用公开示例，影片部分画面含后期运镜。个人账号、历史会谈和第三方应用不随客户端分发。
 
-[会谈实现](studio/roundtable/README.md)　 ·　 [本地实验与适用条件](studio/roundtable/verification.md)　 ·　 [源码包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-2.1.2-source.zip)　 ·　 [来源与许可](docs/attribution.md)　 ·　 [历史版本](https://github.com/ouhanjun-wq/alma-hud-community/releases)
+[会谈实现](studio/roundtable/README.md)　 ·　 [本地实验与适用条件](studio/roundtable/verification.md)　 ·　 [2.1.2 基础源码](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v2.1.2/Alma-HUD-2.1.2-source.zip)　 ·　 [来源与许可](docs/attribution.md)　 ·　 [历史版本](https://github.com/ouhanjun-wq/alma-hud-community/releases)
