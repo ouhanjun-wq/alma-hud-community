@@ -1,0 +1,32 @@
+name: Windows first-use
+on:
+  push:
+    branches: [acceptance-315]
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tests/first-use
+      - name: Extract public release and start without a profile
+        run: |
+          mkdir shots
+          $env:SHOTS="$pwd/shots"
+          $env:PYTHONUTF8="1"
+          $scripts="$pwd/tests/first-use"
+          curl.exe --retry 3 -fsSL https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-Windows-x64.zip -o release.zip
+          if((Get-FileHash release.zip).Hash -ne 'c0823010891081d6cadde2125eba8eeea6891659165bd8b4d14c4b90533be83d'){throw 'digest'}
+          Expand-Archive release.zip -DestinationPath 'D:\HUD Test'
+          cd 'D:\HUD Test\AlmaHUD'
+          python "$scripts/launch.py" "$scripts/walk.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/*.jpg
+          retention-days: 1
