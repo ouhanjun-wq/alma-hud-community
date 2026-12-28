@@ -13,17 +13,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v3.1.4 --repo "$env:GITHUB_REPOSITORY" -p test.zip
-          if((Get-FileHash test.zip).Hash -ne 'aad8fa6d7b04eef90caf88af9d088cc0088705b73182b16d698aeb2f6b2f3dd1'){throw 'digest'}
+          gh release download v3.1.4 --repo "$env:GITHUB_REPOSITORY" -p Alma-HUD-Community-3.1.4-Windows-x64.zip
+          if((Get-FileHash Alma-HUD-Community-3.1.4-Windows-x64.zip).Hash -ne 'f3ba37f8cbc395fba31c34ec75dc3c7ba04fa1b6c4a2135c0172786472061aaa'){throw 'digest'}
       - name: Windows native and backend
         run: |
-          tar -xf test.zip
+          tar -xf Alma-HUD-Community-3.1.4-Windows-x64.zip
           cd AlmaHUD
-          Get-ChildItem -Recurse plugins -Filter *.py | ForEach-Object {
-            if (Select-String -Quiet -LiteralPath $_.FullName -Pattern '^from pathlib import sys$') {
-              (Get-Content $_.FullName) -replace '^from pathlib import sys$','import sys' -replace '^import Path$','' | Set-Content -LiteralPath $_.FullName -Encoding utf8
-            }
-          }
+          .\python\python.exe -IB .\alma-server\resources\bundled-skills\alma-duty\test_duty.py
+          if ($LASTEXITCODE -ne 0){throw 'skill tests'}
           $env:ALMA_SELFTEST_REPORT="$pwd/report.json"
           $env:ALMA_SELFTEST_DATA_DIR="$pwd/check"
           $p=Start-Process .\Alma.exe --self-test -PassThru -Wait
@@ -59,7 +56,10 @@ jobs:
              obj=json.loads(get(url+'/api/hudchat',{'op':'load','key':key},token))
              print(key,list(obj)[:6],str(obj.get('error',''))[:220]);assert not obj.get('error')
             assert b'hudTravel' in get(url+'/app.js',token=token)
-            print('HUD ok',json.loads(get(url+'/api/state',token=token)).get('onAC'))
+            demo=json.loads(get(url+'/api/duty-demo',{'mode':'offline'},token))
+            print('Demo',demo)
+            assert demo=={'ok':True,'steps':10}
+            print('HUD ok' ,json.loads(get(url+'/api/state',token=token)).get('onAC'))
            finally:
             if z.poll()==None:z.terminate();z.wait(10)
             log.flush()
