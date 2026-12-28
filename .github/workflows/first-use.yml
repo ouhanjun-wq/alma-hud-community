@@ -22,7 +22,15 @@ jobs:
           curl.exe --retry 3 -fsSL https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.4/Alma-HUD-Community-3.1.4-Windows-x64.zip -o release.zip
           if((Get-FileHash release.zip).Hash -ne 'c0823010891081d6cadde2125eba8eeea6891659165bd8b4d14c4b90533be83d'){throw 'digest'}
           Expand-Archive release.zip -DestinationPath 'D:\HUD Test'
+          curl.exe -fsSL --retry 2 https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-windows-amd64.zip -o ollama.zip
+          if((Get-FileHash ollama.zip).Hash -ne '29af00634c3e9122d0c48bc4973b96b5a1fd62ce359b0a25043c36c522bfc891'){throw 'engine digest'}
+          mkdir engine
+          tar -xf ollama.zip -C engine
+          python "$scripts/ollama.py"
+          if($LASTEXITCODE -ne 0){throw 'local models'}
+          $env:AI_TEST='yes'
           cd 'D:\HUD Test\AlmaHUD'
+          Copy-Item "$scripts/overlay/*" plugins/hud-suite/ -Recurse -Force
           python "$scripts/launch.py" "$scripts/walk.cjs"
       - uses: actions/upload-artifact@v4
         if: always()

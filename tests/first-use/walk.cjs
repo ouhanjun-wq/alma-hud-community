@@ -29,7 +29,28 @@ await f.locator('#round[open]').waitFor()
 await p.waitForTimeout(700);await shot('meeting')
 console.log('meeting', (await f.locator('#round').innerText()).slice(0,370))
 console.log('buttons',await f.locator('#round button:visible').allTextContents())
+const topic=f.locator('#groupTopic')
+await topic.waitFor()
+if(stage==='first'){
+ await topic.fill('为访客检查离线工作台的首次下载，准备验收清单，保留原版')
+ await f.getByRole('button',{name:'开始检查'}).click()
+ await f.getByText(/交付检查 · 规则 · 首稿已回/).waitFor()
+ await shot('checks')
+ if(process.env.AI_TEST==='yes'){
+ await f.getByLabel('派单方式').selectOption('ollama')
+ await topic.fill('Review this plan for first time users: ship the app without an install guide. Give one risk and a concrete check in one short English sentence.')
+ await f.locator('#round input[type=checkbox]').last().check()
+ await f.getByRole('button',{name:'确认派单'}).click()
+ await f.locator('#round .agent').filter({hasText:'互评已回'}).nth(1).waitFor({timeout:155000})
+ await shot('reviews')
+ }
+}
+await f.getByText(/交付检查 · 规则 · 首稿已回/).waitFor({state:'attached'})
+console.log('RECEIPTS',await f.locator('#round .agent').allTextContents())
+if(process.env.AI_TEST==='yes')assert.equal(await f.locator('#round .agent').filter({hasText:'互评已回'}).count(),2)
+await p.setViewportSize({width:390,height:770})
+await shot('narrow')
 console.log('errors',errors)
-} catch(e){await shot('problem');console.log(String(e).replace(/token=[^&\s]+/g,'redacted').slice(0,450));process.exitCode=1}
+} catch(e){await shot('problem');console.log((await p.frameLocator('#hudchatFrame').locator('#round').innerText({timeout:1500}).catch(()=>'' )).slice(0,490));console.log(String(e).replace(/token=[^&\s]+/g,'redacted').slice(0,450));process.exitCode=1}
 finally{await browser.close()}
 })()
