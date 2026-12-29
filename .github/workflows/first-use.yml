@@ -23,7 +23,7 @@ jobs:
           $env:SHOTS="$pwd/shots"
           $env:PYTHONUTF8="1"
           $scripts="$pwd/tests/first-use"
-          if((Get-FileHash release.zip).Hash -ne 'bec5af4fd15281866d5ee87b5f2021213593e35b9c5440d515251382fd859142'){throw 'digest'}
+          if((Get-FileHash release.zip).Hash -ne '764ead48f18894f6e4a2f9b223607a1888690b83786cfc254084535e278a91c6'){throw 'digest'}
           Expand-Archive release.zip -DestinationPath 'D:\HUD Test'
           curl.exe -fsSL --retry 2 https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-windows-amd64.zip -o ollama.zip
           if((Get-FileHash ollama.zip).Hash -ne '29af00634c3e9122d0c48bc4973b96b5a1fd62ce359b0a25043c36c522bfc891'){throw 'engine digest'}
