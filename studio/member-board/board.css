@@ -1,0 +1,100 @@
+.orbitDesk{--odDim:var(--dim,#c9c2b7);color:inherit;font-size:13px;line-height:1.55;text-align:left;margin:14px 0 18px;container-type:inline-size}
+.odHeader,.odTop{display:flex;align-items:center;gap:10px}
+.odHeader{margin-bottom:11px}.odHeader strong{font-size:14px}.odTotal,.odCount{font-variant-numeric:tabular-nums;color:var(--odDim);font-size:12px}
+.odHeader .odToggle{margin-left:auto;border:0;font-size:12px;border-radius:20px;background:#8882;color:inherit;padding:4px 12px;cursor:pointer}
+.odGrid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;align-items:start}
+.odMember{--tone:var(--day);border:1px solid color-mix(in srgb,var(--tone) 17%,transparent);background:linear-gradient(126deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 75%),#8881;border-radius:17px;min-width:0;padding:13px;box-shadow:inset 0 1px #fff1;overflow:hidden}
+body:is(.dark,[data-theme=dark],[data-olio]) .odMember{--tone:var(--night)}
+.odRing{width:42px;height:42px;position:relative;display:grid;place-items:center;color:var(--tone);flex:none}.odRing b{font:600 17px Georgia,serif}.odRing svg{width:100%;height:100%;position:absolute;inset:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.odSpin{stroke-width:1;transform-origin:center;opacity:0}
+.odInfo{flex:1;min-width:0}.odInfo strong,.odState{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.odInfo strong{font-size:14px}.odState{color:var(--odDim);font-size:12px}
+.odCount{color:var(--tone)}.odTrack{height:3px;position:relative;border-radius:4px;overflow:hidden;background:#8883;margin-top:11px}.odTrack i{height:100%;background:var(--tone);display:block}
+.odTask{overflow:hidden;display:grid;gap:4px;padding:10px 12px;margin-top:9px;border-radius:11px;background:#8881;overflow-wrap:anywhere;box-sizing:border-box}.odTask strong{font-size:12px;color:var(--tone)}.odTask span{font-size:13px}.odTask[data-current="0"]{color:var(--odDim);background:transparent;padding-block:4px;display:flex;gap:10px;flex-wrap:wrap}.odTask[data-current="0"] strong{color:inherit}.odArchive{margin-top:8px}.odPast{padding:8px;overflow-wrap:anywhere}.odPast div{margin-bottom:7px}.odArchive summary{cursor:pointer;color:var(--odDim)}.odMember[data-done="1"]{padding-block:8px}.odMember[data-done="1"] .odTrack{display:none}
+@keyframes odSpin{to{transform:rotate(360deg)}}@keyframes odFlow{from{transform:translateX(-110%)}to{transform:translateX(410%)}}
+@media(prefers-reduced-motion:no-preference){
+body[data-power=ac] .odMember[data-active="1"] .odSpin{opacity:.9;animation:odSpin var(--pace) linear infinite}
+body[data-power=ac] .odMember[data-active="1"] .odTrack:after{content:'';position:absolute;top:0;left:0;width:26%;height:100%;background:linear-gradient(90deg,transparent,var(--tone),transparent);animation:odFlow var(--pace) ease-in-out infinite}
+body[data-power=ac] .odTrack i{transition:width .4s ease-out}
+body[data-power=ac] .odReceipt{transition:stroke-dasharray .4s ease-out}}
+@container(max-width:490px){.odGrid:not([hidden]){grid-template-columns:1fr}.odHeader{gap:6px}.odTotal{font-size:11px}.odMember{padding:10px}}
+.odRing{width:60px;height:60px;margin:-4px -2px -4px -5px;isolation:isolate}
+.odRing b{position:relative;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font:600 16px Georgia,serif;color:var(--tone);overflow:hidden}
+.odRing b img{display:block!important;width:23px!important;height:23px!important;object-fit:contain!important;border-radius:50%!important;opacity:1!important;background:#f7f3ec}
+.odFire{display:none}.odMember[data-active="1"] .odFire{display:inline}
+.odMember[data-done="1"] .odRing{opacity:.92}
+.odMember[data-hold="1"] .odRing svg{stroke-dasharray:4 5;color:var(--odDim)}
+.odMember[data-error="1"] .odRing svg{color:#e69b69;stroke-dasharray:2 4}
+.odFront,.odBack{transform-origin:36px 36px}
+@keyframes odGlow{0%,100%{opacity:.68}45%{opacity:1}}
+@keyframes odFlare{0%,100%{transform:rotate(0deg) scale(.98)}50%{transform:rotate(180deg) scale(1.07)}100%{transform:rotate(360deg) scale(.98)}}
+@media(prefers-reduced-motion:no-preference){
+body[data-power=ac] .odMember[data-active="1"] .odFront{animation:odSpin var(--pace) linear infinite}
+body[data-power=ac] .odMember[data-active="1"] .odBack{animation:odFlare calc(var(--pace)*1.55) linear infinite reverse}
+body[data-power=ac] .odMember[data-active="1"] .odFire{animation:odGlow var(--pace) ease-in-out infinite}
+body[data-power=ac] .odMember[data-active="1"] .odRing:is([data-style="2"],[data-style="4"]) .odFront{animation-direction:reverse}
+body[data-power=ac] .odMember[data-active="1"] .odRing:is([data-style="3"],[data-style="5"]) .odFront{animation-name:odFlare}
+}
+.orbitDesk[data-paused="1"] *,.orbitDesk[data-paused="1"] *:after{animation-play-state:paused!important}
+/* Per-member layout. One moving ring, one measured rail, and an ordered task list. */
+.orbitDesk .odGrid:not([hidden]){gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,287px),1fr))}
+.orbitDesk .odMember{isolation:isolate;position:relative;border-radius:22px;padding:19px 19px 15px;box-shadow:0 6px 18px #2116060c,inset 0 1px 0 #ffffff15;background:radial-gradient(ellipse at 12% -4%,color-mix(in srgb,var(--tone) 12%,transparent),transparent 56%),linear-gradient(110deg,#fff1,#8881);border:1px solid color-mix(in srgb,var(--tone) 21%,transparent);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.orbitDesk .odMember:before{content:"";position:absolute;top:0;left:6%;width:75%;height:1px;background:linear-gradient(90deg,transparent,var(--tone),transparent);opacity:.65;pointer-events:none}
+.odTop{gap:14px}.orbitDesk .odRing{width:68px;height:68px;margin:-5px -1px -5px -8px}
+.orbitDesk .odRing b{width:33px;height:33px}.orbitDesk .odRing b img{width:26px!important;height:26px!important}
+.orbitDesk .odInfo strong{font-size:16px;font-weight:590;line-height:1.35;letter-spacing:-.28px}
+.odState{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.odSteps{display:flex;gap:4px;margin-top:10px;height:4px;max-width:165px}.odSteps i{position:relative;flex:1;overflow:hidden;border-radius:6px;background:#8884}.odSteps i[data-step="1"]{background:var(--tone)}.odSteps i[data-step="2"]{background:color-mix(in srgb,var(--tone) 24%,transparent)}
+.odMember[data-active="1"] .odSteps i[data-step="2"]:after{content:'';position:absolute;inset:0;width:58%;background:linear-gradient(90deg,transparent,var(--tone),transparent)}
+.odWave{display:flex;align-items:center;justify-content:center;gap:2px;width:48px;flex:none;height:31px;color:var(--tone)}
+.odWave span{border-radius:3px;display:none;width:2px;height:var(--h);background:currentColor;opacity:.9}
+.odMember[data-active="1"] .odWave span{display:block}
+.odMember[data-hold="1"] .odWave:before{content:'';width:5px;height:11px;border-inline:2px solid currentColor;opacity:.78}
+.odMember[data-done="1"] .odWave:before{content:'';width:13px;height:7px;border-bottom:2px solid;border-left:2px solid;transform:rotate(-45deg) translate(1px,-2px)}
+.odMember[data-error="1"] .odWave:before{content:'!';width:20px;height:20px;line-height:20px;text-align:center;border:1px solid;border-radius:50%;color:#df945f;opacity:1}
+.orbitDesk .odList{padding:0 0 0 1px}.orbitDesk .odTask{margin-top:17px;display:grid;grid-template-columns:23px 1fr;align-items:baseline;gap:10px;overflow-wrap:anywhere;position:relative;padding:13px 11px 13px 12px;background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 8%,transparent),#8881);border-radius:13px;box-shadow:inset 0 0 0 1px #8882}
+.orbitDesk .odTask strong{letter-spacing:.04em;font:550 12px/1.5 ui-monospace,Menlo,monospace;color:var(--tone)}
+.orbitDesk .odTask span{font-size:14px;line-height:1.67;letter-spacing:.02em;font-weight:480;min-width:0}
+.orbitDesk .odTask[data-current="0"]{margin-top:5px;display:grid;grid-template-columns:23px 1fr;gap:10px;align-items:baseline;padding:8px 11px 6px 12px;background:none;box-shadow:none;color:var(--odDim)}
+.orbitDesk .odTask[data-current="0"] strong{color:inherit;opacity:.8}.orbitDesk .odTask[data-current="0"] span{font-size:13px;font-weight:400}
+.orbitDesk .odMember[data-done="1"]{padding-block:13px}.odMember[data-done="1"] .odRing{opacity:1}
+.odMember[data-hold="1"] .odFire{display:inline;opacity:.38}
+@keyframes odSignal{0%,100%{transform:scaleY(.3);opacity:.53}40%{transform:scaleY(1.1);opacity:1}78%{transform:scaleY(.55)}}
+@keyframes odSweep{from{transform:translateX(-120%)}to{transform:translateX(205%)}}
+@media(prefers-reduced-motion:no-preference){
+body[data-power=ac] .odMember[data-active="1"] .odWave span{animation:odSignal calc(var(--pace)*.64) ease-in-out var(--delay) infinite}
+body[data-power=ac] .odMember[data-active="1"] .odSteps i[data-step="2"]:after{animation:odSweep var(--pace) ease-in-out infinite}
+body[data-power=ac] .odMember[data-hold="1"] .odBack{animation:odSpin 8s linear infinite}
+body[data-power=ac] .odMember[data-done="1"] .odReceipt{animation:odGlow 4.8s ease-in-out infinite}
+body[data-power=ac] .odMember[data-error="1"] .odBack{animation:none}
+}
+@container(max-width:520px){.orbitDesk .odGrid:not([hidden]){grid-template-columns:minmax(0,1fr)}.orbitDesk .odMember{padding:14px}.odTop{gap:9px}.orbitDesk .odRing{width:60px;height:60px}.odWave{width:36px;gap:1px}.orbitDesk .odInfo strong{font-size:15px}}
+.orbitDesk .odGrid{position:relative}
+.orbitDesk .odList{position:relative;display:flow-root;padding:0}
+.orbitDesk .odMember,.orbitDesk .odMember[data-done="1"]{padding-block:19px 15px}
+.orbitDesk .odTask,.orbitDesk .odTask[data-current="0"]{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:baseline;padding:11px 12px;margin:7px 0 0;position:relative;isolation:isolate;box-shadow:none;background:none;color:inherit;overflow:visible}
+.orbitDesk .odTask:first-child:not(.odOut),.orbitDesk .odTask.odOut + .odTask:not(.odOut){margin-top:14px}
+.orbitDesk .odTask span,.orbitDesk .odTask[data-current="0"] span{font-size:14px;line-height:1.62;letter-spacing:.01em;font-weight:460}
+.orbitDesk .odTask:before{content:'';position:absolute;inset:0;border-radius:13px;z-index:-1;background:linear-gradient(112deg,color-mix(in srgb,var(--tone) 10%,transparent),#8881);box-shadow:inset 0 0 0 1px #8882;opacity:1}
+.orbitDesk .odTask[data-current="0"]:before{opacity:0}
+.orbitDesk .odTask[data-current="0"]{opacity:.7}
+.orbitDesk .odTask[data-current="0"] strong{opacity:1;color:var(--odDim)}
+.orbitDesk .odTask.odOut{margin:0}
+.odTrace{position:absolute;z-index:4;pointer-events:none;background:var(--tone);width:5px;height:5px;border-radius:50%;box-shadow:0 0 7px 1px var(--tone)}
+.orbitDesk .odWave{position:relative}
+.orbitDesk .odWave:before{display:none!important}
+.orbitDesk .odWave .odGlyph{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:none;height:auto;width:auto;transform:scale(.87);animation:none!important}
+.orbitDesk .odWave .odBar{display:block}
+.orbitDesk .odMember:not([data-active="1"]) .odWave .odBar{opacity:0;transform:scaleY(.12)}
+.orbitDesk .odMember[data-done="1"] .odCheck,.orbitDesk .odMember[data-error="1"] .odAlert,.orbitDesk .odMember[data-hold="1"]:not([data-error="1"]) .odHold{opacity:1;transform:none}
+.orbitDesk .odMember[data-error="1"] .odAlert{color:#edab81}
+.orbitDesk .odMember .odFire{display:inline;opacity:.18}
+.orbitDesk .odMember[data-active="1"] .odFire{opacity:1}
+.orbitDesk .odMember[data-hold="1"] .odFire{opacity:.36}
+.orbitDesk .odMember[data-done="1"] .odFire{opacity:.12}
+@media(prefers-reduced-motion:no-preference){
+body[data-power=ac] .orbitDesk .odWave .odBar,body[data-power=ac] .orbitDesk .odWave .odGlyph,body[data-power=ac] .orbitDesk .odMember .odFire{transition:opacity .55s ease,transform .52s cubic-bezier(.22,.8,.2,1)}
+body[data-power=ac] .orbitDesk .odTask,body[data-power=ac] .orbitDesk .odTask strong,body[data-power=ac] .orbitDesk .odTask:before{transition:opacity .58s .31s ease,color .58s .31s ease}
+body[data-power=ac] .orbitDesk .odSteps i{transition:background-color .64s ease}
+}
+.orbitDesk .odRing canvas{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none}
+.orbitDesk .odRing b{background:color-mix(in srgb,var(--tone) 8%,transparent);box-shadow:inset 0 0 0 1px #fff2}

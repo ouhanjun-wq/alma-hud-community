@@ -9,3 +9,9 @@
 - smoke.py 仅供隔离的 Windows 测试机使用。在干净环境中解压，先运行 Alma.exe --self-test，再从解压目录运行该脚本。测试机不放个人资料。不要在正在使用的个人资料目录中运行。
 
 [Windows Server 2022 验证记录](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52406573007)覆盖 x64 发行 ZIP、25 个分工用例、内置服务、工作台接口、10 步离线演练与窗口响应。未在日常使用的 Windows 机器上检查全部交互，未实测桌面模型接力和付费调用。
+
+## 从 3.1.4 到 3.1.5
+
+在取自上一发行包的 Resources（Windows 为 AlmaHUD）目录对对应版本使用 git apply --check 及 git apply，补丁为本目录下的 315-mac.patch 或 315-windows.patch。将 studio/reading/web 中的 app.js、goals.js 和 hudchat-shim.js 复制到 plugins/hud-suite/web，同时放入 studio/library/Learning.html。部署之前通过 install_skills.py 同步技能，按平台重新签名和打包。不要修改已经安装的签名应用。
+
+Windows 用隔离测试机从 ZIP 运行 Alma.exe，以系统 Edge 对客户端的工作台服务进行 UI 验收。回归脚本位于 [成员工作板测试](../member-board/tests/)，只对无账号、无个人文件的一次性测试机执行。脚本会主动结束所启动的测试实例。端到端模型案例仅在 AI_TEST=yes 时启用，需要先准备 Ollama 和至少两个本地聊天模型。Windows 路径需传入桌面目录外的测试脚本绝对位置和 SHOTS 截图目录。

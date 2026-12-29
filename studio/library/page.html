@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>暮景学习室 · Alma × HUD</title>
+<style>
+CSS
+body{margin:auto;max-width:940px;padding:clamp(18px,4vw,50px);background:var(--paper-bg);color:var(--paper-ink);font:16px/1.8 var(--paper-ui)}
+header{display:flex;align-items:center;gap:18px}img{width:68px}h1{margin:0;font:600 32px var(--paper-serif)}small,output{color:var(--paper-muted);font-size:13px}nav{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0}a{color:var(--paper-green);text-underline-offset:5px;overflow-wrap:anywhere}button,input{font:inherit;background:var(--paper-surface);border:1px solid var(--paper-line);padding:6px 14px;border-radius:24px;color:inherit}button,summary{cursor:pointer}button[aria-pressed=true]{background:var(--paper-green);color:var(--paper-surface)}input{box-sizing:border-box;width:100%;margin-bottom:6px}summary{font-weight:600}details,li{border-bottom:1px solid var(--paper-line);padding:14px 0}details p{max-width:42em;margin-bottom:0}section h2{font-size:20px;margin-top:36px}ul{list-style:none;padding:0}b{color:var(--paper-accent);font:14px var(--paper-code);margin-right:14px}footer{margin-top:36px;font-size:13px;color:var(--paper-muted)}
+</style>
+<header><img src="ICON" alt=""><div><small>ALMA × HUD　 /　ATELIER</small><h1>暮景学习室</h1></div></header>
+<nav><button aria-pressed="true">实践手册</button><button aria-pressed="false">507 篇上游复盘</button><button id=theme>切换明暗</button></nav>
+<input type=search placeholder="搜索标题、关键词或编号" aria-label="搜索学习室"><output aria-live=polite></output>
+<main>GUIDE</main><ul hidden>LINKS</ul>
+<footer>上游索引取自 <a href="https://github.com/yetone/alma/tree/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem">yetone/alma · 35083d6</a>。同号文件分别保留，缺号 094、099、101。离线可检索，打开原文需联网。标题与文件名按 MIT 许可整理。<details><summary>上游许可</summary>LICENSE</details></footer>
+<script>
+const [a,b,c]=document.querySelectorAll('button'),m=document.querySelector('main'),u=document.querySelector('ul'),q=document.querySelector('input'),o=document.querySelector('output')
+function color(dark){document.body.dataset.theme=dark?'dark':'light'}
+color(matchMedia('(prefers-color-scheme:dark)').matches);c.onclick=()=>color(document.body.dataset.theme!=='dark')
+function refresh(){let n=0,v=q.value.trim().toLowerCase();for(let el of (m.hidden?u:m).querySelectorAll('li,details')){el.hidden=!el.textContent.toLowerCase().includes(v);if(!el.hidden)n++}
+for(let s of m.querySelectorAll('section'))s.hidden=!s.querySelector('details:not([hidden])')
+o.textContent=n?n+' 条结果':'没有匹配项，换一个关键词试试。'}
+function tab(i){m.hidden=i;u.hidden=!i;a.setAttribute('aria-pressed',!i);b.setAttribute('aria-pressed',i);q.value='';refresh()}
+a.onclick=()=>tab(false);b.onclick=()=>tab(true);q.oninput=refresh;refresh()
+</script></html>

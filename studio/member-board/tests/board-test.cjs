@@ -1,0 +1,11 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');(async()=>{let b=await chromium.launch();try{let p=await b.newPage({viewport:{width:1170,height:825},recordVideo:{dir:'frames',size:{width:1170,height:825}}})
+p.on('pageerror',e=>console.log(e.message))
+await p.goto('file://'+process.cwd()+'/Board.html')
+await p.waitForTimeout(1700);await p.screenshot({path:'board.jpg'})
+let counts=[];for(let n=0;n<78;n++){counts.push(await p.locator('.odTask').count());await p.waitForTimeout(185)}
+console.log('counts', [...new Set(counts)])
+assert.equal(await p.locator('.odTask').count(),0);await p.click('summary');assert.equal(await p.locator('.odPast div').count(),12)
+await p.close();await p.video().saveAs('board.webm')
+let t=await b.newPage({viewport:{width:320,height:725},reducedMotion:'reduce'})
+await t.goto('file://'+process.cwd()+'/Board.html');assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth),320);assert.equal(await t.evaluate(()=>document.getAnimations().length),0)
+}finally{await b.close()}})()

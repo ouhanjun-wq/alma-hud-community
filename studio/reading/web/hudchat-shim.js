@@ -2283,7 +2283,500 @@ function clear(){layout?.abort();clearTimeout(timer);generation++;main.replaceCh
 const note=(p,s)=>el(p,'div',s,'muted'),row=p=>el(p,'div','','rr')
 function input(root,hint,value=''){const t=el(root,'textarea');t.placeholder=hint;t.setAttribute('aria-label',hint);t.rows=3;t.maxLength=12000;t.value=value;return t}
 function option(s,k,v){const o=el(s,'option',v);o.value=k;return o}
+async function groupPanel(){
+ const gen=clear(),key=room; parent.postMessage({goalRoom:key},location.origin)
+ const send=async(op,more={})=>{
+  const res=await fetch('/api/group-checks',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify({room:key,op,...more})})
+  const data=await res.json()
+  if(key!==room||gen!==generation||!valid())throw Error("已离开原群")
+  if(!valid()||gen!==generation||key!==room)throw Error('会话已切换')
+  if(!res.ok||data.error)throw Error(data.error||'无法读取记录，请重新打开原群核对。')
+  return data
+ }
+ note(main,'正在核对本机成员…')
+ const cfg=await send('options')
+ main.replaceChildren()
+ const board=workbench(main);board.board.hidden=true
+ const recent=el(main,'section'),form=el(main,'section')
+ const mode=el(row(form),'select');mode.setAttribute('aria-label','派单方式')
+ option(mode,'checks','本机规则检查 · 不调用 AI')
+ option(mode,'ollama','Ollama · 本机模型')
+ option(mode,'desktop','桌面 Claude 与 Gemini')
+ const hint=note(form,''),pick=row(form),draft=input(form,'本轮公开议题')
+ draft.maxLength=3000;draft.style.width='100%';draft.id='groupTopic'
+ const consent=el(form,'label'),agree=el(consent,'input')
+ agree.type='checkbox';agree.id='shareRound';consent.append(document.createTextNode(' 允许向所选成员发送本轮议题和首稿，自动收回互评'))
+ const actions=row(form),members=[]
+ const launch=button(actions,'开始检查',async()=>{
+  if(draft.value.trim().length<3)throw Error('请先填写至少三个字的议题')
+  if(mode.value!=='checks'&&!agree.checked)throw Error('请确认分享范围')
+  const data=await send('dispatch',{id:crypto.randomUUID(),previous:prior,confirm:true,topic:draft.value.trim(),mode:mode.value,members:members.map(m=>m.value)})
+  draft.value='';agree.checked=false;warn.textContent='';paint(data.records);main.scrollTop=0
+ })
+ const help=el(form,'div','','rr')
+ const auto=el(form,'label')
+ const enable=el(auto,'input');enable.type='checkbox'
+ auto.append(document.createTextNode(' 用本机模型自动整理目标板'))
+ auto.hidden=!cfg.models.length
+ const status=el(auto,'small')
+ const configure=async body=>{
+   const res=await fetch('/api/natural-plan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify(body)})
+   return res.json()
+ }
+ if(cfg.models.length) {
+   const settings=await configure({op:'settings'})
+   enable.checked=!!settings.model&&settings.enabled
+   enable.onchange=async()=>{
+    const model=members[0]?.value||cfg.models[0]
+    if(enable.checked&&!confirm('对今后普通会话和本群的任务句启用本机模型 '+model+'？只在这台设备处理，隐私会话跳过。可在外观与通道里关闭。')){enable.checked=false;return}
+    try{const r=await configure({op:'set',model:enable.checked?model:'',enabled:true});if(!r.ok)throw Error();status.textContent=enable.checked?' · '+model:' · 本机规则'}catch{enable.checked=!enable.checked;status.textContent='未保存'}
+   }
+ }
+ 
+ button(help,'AI 填写议题',async()=>{
+  const seed=draft.value.trim()||title
+  const res=await fetch('/api/natural-plan',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify({op:'fill',field:'会议议题与验收要求',seed})})
+  const r=await res.json()
+  if(!valid()||generation!==gen||!draft.isConnected||(draft.value.trim()||title)!==seed)return
+  if(!r.value)throw Error(r.error||'本地模型不可用')
+  if(!draft.value||confirm('是否采用草稿？\n'+r.value))draft.value=r.value.slice(0,3000)
+ })
+ button(help,'本群目标板',()=>{modal.close();parent.postMessage({goalRoom:key,openGoals:true},location.origin)})
+ const teams=disclosure(form,'军团与 Herdr 蜂群')
+ const teamList=el(teams,'div')
+ teams.ontoggle=async()=>{
+  if(!teams.open)return
+  teamList.replaceChildren();note(teamList,'读取本机可用队伍…')
+  try{
+   const roster=await request('resources')
+   if(!valid()||gen!==generation)return
+   teamList.replaceChildren()
+   const select=el(teamList,'select');select.setAttribute('aria-label','队伍或蜂群');select.style.maxWidth='100%'
+   const entries=[]
+   for(const s of roster.squads||[])if(s?.name&&!s.active)entries.push({type:'deploy',key:s.name,label:'军团 · '+s.name})
+   for(const s of roster.swarms||[])if(s?.id)entries.push({type:'post',key:s.id,label:'Herdr 蜂群 · '+(s.name||s.id)})
+   if(!entries.length){select.remove();note(teamList,'没有可用队伍。先在 Alma 配置军团或启动 Herdr 蜂群。');return}
+   entries.forEach((x,i)=>option(select,String(i),x.label))
+   const result=note(teamList,'沿用上方公开议题。军团会启动行动，蜂群将收到一条消息。可能使用已配置服务和额度。')
+   button(teamList,'核对并发送',async()=>{
+    const text=draft.value.trim(),e=entries[Number(select.value)]
+    if(!text)throw Error('请先填写上方议题')
+    if(!confirm('请确认接收方、内容与可能的模型费用。\n'+e.label+'\n'+text))return
+    const r=await request(e.type,{target:e.key,text,confirm:true,id:'group-'+key})
+    result.textContent=r.result+' · 实际完成情况请按原单核对'
+   })
+   button(teamList,'查看进展',async()=>{
+    const e=entries[Number(select.value)]
+    if(e.type==='post'){
+     const r=await request('board',{target:e.key})
+     result.textContent=(r.posts||[]).slice(-5).map(p=>p.agent+' · '+p.text).join('\n')||'尚无回稿'
+    }else{
+     const r=await request('resources')
+     result.textContent=(r.ops||[]).map(o=>o.id+' · '+o.state).join('\n')||'没有进行中的行动。请在原任务查看历史。'
+    }
+   })
+  }catch{teamList.replaceChildren();note(teamList,'读取失败，收起后可重试。')}
+ }
+
+ function prepare(){
+  const local=mode.value==='checks',desk=mode.value==='desktop'
+  consent.hidden=local;agree.checked=false;members.length=0;pick.replaceChildren()
+  launch.disabled=desk?!cfg.desktop:!local&&cfg.models.length<2
+  launch.textContent=local?'开始检查':'确认派单'
+  hint.textContent=local?'分两项检查交付要求和风险关键词，结果只存本群。':desk?(cfg.platform!=='darwin'?'当前桌面接力依赖 macOS 辅助功能。Windows 可选 Ollama。':cfg.desktop?'请准备 Claude Sonnet 5.6 中等与 Gemini Neon 的独立空白窗口。使用已登录服务，可能消耗额度。':'请先在插件设置中同时开启多人协作和桌面接力。'):(cfg.models.length<2?'请先启动 Ollama 并安装两个不同的本地聊天模型，再点「最新一轮」刷新。':'成员先独立作答，再交换首稿。仅连接本机 Ollama。')
+  if(!local&&!desk&&cfg.models.length>=2){
+   function more(){const i=members.length
+   const s=el(pick,'select');s.setAttribute('aria-label',i?'风险复核模型':'交付方案模型');s.style.maxWidth='100%';cfg.models.forEach(n=>option(s,n,n));s.selectedIndex=i;members.push(s)
+   }
+   more();more()
+   if(cfg.models.length>2){
+    button(pick,'增加成员',()=>{if(members.length<cfg.models.length)more()})
+    button(pick,'移除末位',()=>{if(members.length>2)members.pop().remove()})
+   }
+  }
+ }
+ mode.onchange=prepare;prepare()
+ let prior='',previous='',misses=0
+ async function refreshRound(){
+  if(!valid()||gen!==generation)return
+  if(document.hidden){timer=setTimeout(refreshRound,1600);return}
+  try{
+   const response=await send('view')
+   if(misses){warn.textContent='';misses=0}
+   paint(response.records)
+  }catch{
+   if(!valid()||gen!==generation)return
+   misses++
+   warn.textContent='暂未连上，正在回查原单。已到内容保留，不重复派发。'
+   board.board.dataset.paused='1'
+   timer=setTimeout(refreshRound,Math.min(12000,800*2**Math.min(4,misses)))
+  }
+ }
+ function paint(records){
+  if(!valid()||gen!==generation)return
+  const t=records.at(-1)
+  board.board.hidden=!t
+  if(t)board.update(t.id,t.rows.map((r,i)=>({id:r.name,name:r.name,state:t.interrupted?'需核对原单':r.state,active:t.running&&['处理中','互评中'].includes(r.state),steps:[{key:0,name:'独立检查',detail:r.job,done:!!r.draft},...(t.mode==='checks'?[]:[{key:1,name:'交叉复核',detail:'核对同伴首稿，给出反例',done:!!r.review}])]})))
+  prior=t?.id||'';form.hidden=!!t?.running
+  const stamp=JSON.stringify(records)
+  if(previous!==stamp){
+   previous=stamp;recent.replaceChildren()
+   if(t){
+    for(const [i,item] of [...records].reverse().entries()){
+     const wrap=i?disclosure(recent,'第 '+(records.length-i)+' 轮 · '+item.topic.slice(0,30)):recent
+     el(wrap,'h3',item.topic);note(wrap,'回稿待你核验 · 不代表已采纳')
+     if(item.interrupted)note(wrap,'运行中断。请核对原单，不会自动补发。')
+     for(const x of item.rows){
+      if(!x.draft&&!x.review)continue
+      const card=el(wrap,'div','','duty');el(card,'strong',x.name+' · '+x.state,'agent');note(card,x.job)
+      if(x.draft)el(card,'div',x.draft,'text')
+      if(x.review){el(card,'strong','交叉复核','agent');el(card,'div',x.review,'text')}
+     }
+    }
+    if(t.running)button(recent,'停止本轮',async()=>{await send('cancel',{id:t.id})})
+    else el(recent,'h3','再开一轮')
+   }else el(recent,'h3','给这个群分工')
+  }
+  board.board.dataset.paused='0'
+  if(t?.running)timer=setTimeout(refreshRound,900)
+ }
+ paint(cfg.records)
+}
+
+// Procedural signatures, in a shared 80-unit coordinate system.
+function fireOrbit(node,index,name,identified){
+ const badge=document.createElement('b'),canvas=document.createElement('canvas')
+ canvas.width=canvas.height=192;canvas.setAttribute('aria-hidden','true')
+ node.append(canvas,badge)
+ badge.textContent=name.replace(/^(桌面|本机)\s*/,'').slice(0,1).toUpperCase()||'·'
+ if(identified){
+  const asset=['gemini','antigravity','claude','dsh-flash','dot-coordinator','chatgpt'][index]
+  const src=window.boardMarks?.[asset]||(window.__HUDCHAT_SHIM__?.token?'/hudchat/icons/'+asset+'.png?token='+encodeURIComponent(window.__HUDCHAT_SHIM__.token):'')
+  if(src){const img=new Image();img.alt='';img.onload=()=>badge.replaceChildren(img);img.src=src}
+ }
+ const g=canvas.getContext('2d'),tau=2*Math.PI,{cos,sin,pow,abs,max,min}=Math
+ g.setTransform(2.4,0,0,2.4,96,96)
+ g.lineCap=g.lineJoin='round'
+ const clamp=t=>min(1,max(0,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
+ const xy=(a,r)=>[r*cos(a),r*sin(a)]
+ let color='',light='',tint='',shine='',mode='',from=.1,target=1,power=0,clock=0,started=0,last=0,raf=0,ratio=0,oldRatio=0,ratioAt=0,seen=true,popped=0
+ const card=node.closest('.odMember'),board=node.closest('.orbitDesk'),mq=matchMedia('(prefers-reduced-motion:reduce)')
+ const allowed=()=>!document.hidden&&document.body.dataset.power==='ac'&&!mq.matches
+ const active=()=>allowed()&&board.dataset.paused!=='1'&&seen
+ const line=(a,w=1,c=color)=>{g.globalAlpha=clamp(a);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+ const arc=(r,start,span,a,w=1,c=color)=>{if(span<=0)return;g.beginPath();g.arc(0,0,r,start,start+span);line(a,w,c)}
+ const dot=(x,y,r,a,c=color)=>{g.globalAlpha=clamp(a);g.fillStyle=c;g.beginPath();g.arc(x,y,max(.01,r),0,tau);g.fill()}
+ function star(x,y,r,a){
+  g.beginPath()
+  for(let j=0;j<8;j++){let [u,v]=xy(j*tau/8,j%2?r*.29:r);g.lineTo(x+u,y+v)}
+  g.closePath();g.fillStyle=light;g.globalAlpha=clamp(a);g.fill()
+ }
+ function curve(fn,a,width,c=color,end=1){
+  g.beginPath()
+  for(let j=0;j<=92;j++)g.lineTo(...fn(j*tau/92*end))
+  line(a,width,c)
+ }
+ function comet(t,r,len,a,w){
+  for(let k=0;k<24;k++){let j=k/24;arc(r,t-len*(1-j),len/24+.005,a*j*j,w*(.24+.76*j))}
+  dot(...xy(t,r),w*.65,a,light)
+ }
+ // Neon: four-point light crosses a pair of inclined orbits.
+ function neon(t,q,u){
+  for(let i=0;i<2;i++){
+   g.save();g.rotate((i?.59:-.59)+.12*sin(t))
+   const f=a=>[cos(a)*34,sin(a)*(24+u)]
+   curve(f,q*.68,1.2,color,u)
+   const [x,y]=f((i?-1:1)*t+i*2+u*.8)
+   dot(x,y,5,q*.15);star(x,y,(i?3:5)+sin(t*3),q)
+   g.restore()
+  }
+  arc(26,0,tau,.2*q)
+ }
+ // Carbon: an aperture of three opposed, rotating facets.
+ function carbon(t,q,u){
+  for(let i=0;i<3;i++){
+   g.save();g.rotate(i*tau/3-t*.48)
+   const k=3*sin(2*t+i*.7)
+   g.beginPath();g.moveTo(21,-12);g.quadraticCurveTo(36+k,-3,24,17);g.quadraticCurveTo(39+k,0,24,-17);g.closePath()
+   g.fillStyle=color;g.globalAlpha=q*.55;g.fill();line(.95*q,1.15,light)
+   arc(33,-.85,1.42*u,.66*q,1.6)
+   dot(...xy(.63,33),1.6,q,light);g.restore()
+  }
+ }
+ // Claude: two continuous silk contours share a travelling fold.
+ function silk(t,q,u){
+  for(let j=0;j<4;j++){
+   const f=a=>xy(a,28+u*(3.1*sin(a*4-t*1.6+j*.58)+2.8*cos(a*2+t*.7+j*.24)))
+   curve(f,q*[.95,.49,.34,.82][j],j===0?1.9:1.05,j===3?light:color)
+  }
+ }
+ // DeepSeek: a crest moves up through three ripples and dissipates.
+ function tide(t,q,u){
+  for(let j=0;j<3;j++){
+   const v=((t/tau)*1.08+j/3)%1,r=22+v*14
+   curve(a=>xy(a,r+u*1.4*sin(3*a-t+j)),q*sin(v*Math.PI)*(1-v*.6),1.9-v*.9)
+  }
+  comet(-t+2.1,27,2.35,q,2.4)
+ }
+ // Dot: satellites gather in groups and then spread out.
+ function beads(t,q,u){
+  for(let j=0;j<22;j++){
+   const a=j*tau/22,beat=.5+.5*cos(a*3-t*2),k=smooth((u-j/40)*2.2)
+   dot(...xy(a+t*.25,27+4*beat),(.85+1.6*beat)*k,q*(.4+.6*beat),j%7===0?light:color)
+  }
+  arc(23,0,tau*u,q*.44,1)
+ }
+ // Codex: counter-rotating paired sweeps against a calibrated rim.
+ function compass(t,q,u){
+  for(let j=0;j<32;j++){
+   const a=j*tau/32
+   g.beginPath();g.moveTo(...xy(a,j%4?31:29));g.lineTo(...xy(a,33));line(q*(j%4?.32:.9),1.3)
+  }
+  comet(t,26,3.8*u,q,3.3);comet(-t*.72+3,30,2.5*u,q*.94,2.5)
+  arc(23,t+1.1,1.05*u,q*.82,1.25,light)
+ }
+ const sequences=[neon,carbon,silk,tide,beads,compass]
+ function render(now){
+  raf=0
+  if(!node.isConnected||!seen||document.hidden)return
+  const animate=active(),paused=board.dataset.paused==='1'
+  if(animate&&last&&now-last<32){raf=requestAnimationFrame(render);return}
+  const dt=last?min(65,now-last):0;last=now
+  if(animate)clock+=dt*(mode==='run'?1:mode==='hold'?.24:.065)
+  const q=allowed()?smooth((now-started)/[890,970,1120,1040,980,950][index]):1
+  power=from+(target-from)*q
+  const t=clock*tau/[3250,4600,3740,3350,4650,2950][index]+index*1.41
+  const k=allowed()?smooth((now-ratioAt)/780):1
+  const filled=oldRatio+(ratio-oldRatio)*k
+  g.clearRect(-40,-40,80,80)
+  dot(0,0,39,.6*power,shine)
+  arc(21.3,0,tau,.21,1.3)
+  arc(21.3,-Math.PI/2,tau*filled,.92,1.7,mode==='issue'?'#df965f':color)
+  g.save()
+  const d=1-power
+  const scales=[1-.26*d,1+.12*d,1-.19*d,1-.14*d,1-.12*d,1-.16*d]
+  g.scale(scales[index],scales[index])
+  g.rotate([.7,-.55,.18,-.36,.25,-.9][index]*d)
+  sequences[index](t,mode==='issue'?0:power,power)
+  g.restore()
+  if(mode==='issue'){for(let j=0;j<3;j++)arc(25,j*tau/3,1.72,.87,2,'#e89b60')}
+  if(popped&&animate){
+   const r=clamp((now-popped)/880)
+   arc(22+14*smooth(r),-1.57,tau*sin(r*Math.PI),.75*sin(r*Math.PI),1.6,light)
+  }
+  if(animate)raf=requestAnimationFrame(render)
+ }
+ function refresh(){
+  if(!node.isConnected)return
+  cancelAnimationFrame(raf)
+  const css=getComputedStyle(card)
+  color=css.getPropertyValue('--tone').trim()||'#c9a77c'
+  light=document.body.matches('[data-olio],.dark,[data-theme=dark]')?'#fff3df':color
+  shine=g.createRadialGradient(0,0,16,0,0,39)
+  shine.addColorStop(0,color+'00');shine.addColorStop(.53,color+'65');shine.addColorStop(1,color+'00')
+  last=0;render(performance.now())
+ }
+ function set(state,value){
+  if(state===mode&&ratio===value)return
+  const now=performance.now()
+  if(value!==ratio){oldRatio=ratio;ratio=value;ratioAt=now;if(ratio>oldRatio&&mode)popped=now}
+  if(mode!==state){from=power;mode=state;target=state==='run'?1:state==='hold'?.46:state==='issue'?0:.16;started=now}
+  refresh()
+ }
+ const observer=new IntersectionObserver(([e])=>{seen=e.isIntersecting;refresh()})
+ observer.observe(node)
+ const changes=new MutationObserver(refresh)
+ changes.observe(document.body,{attributes:true,attributeFilter:['data-power','data-olio','data-theme']})
+ changes.observe(board,{attributes:true,attributeFilter:['data-paused']})
+ const removal=new MutationObserver(()=>{if(!node.isConnected)destroy()})
+ removal.observe(document.body,{childList:true,subtree:true})
+ function destroy(){cancelAnimationFrame(raf);observer.disconnect();changes.disconnect();removal.disconnect();document.removeEventListener('visibilitychange',refresh);mq.removeEventListener('change',refresh)}
+ document.addEventListener('visibilitychange',refresh);mq.addEventListener('change',refresh)
+ return {set,destroy}
+}
+// Workbench progress is derived from observable receipts, never elapsed time.
+function workbench(rootNode){
+ const add=(p,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;p.append(e);return e}
+ const board=add(rootNode,'section','orbitDesk'),header=add(board,'div','odHeader')
+ board.setAttribute('aria-label','成员工作板')
+ const title=add(header,'strong','','协作进度'),meter=add(header,'span','odTotal')
+ meter.setAttribute('role','status')
+ const toggle=add(header,'button','odToggle','收起')
+ toggle.type='button';toggle.setAttribute('aria-expanded','true')
+ const grid=add(board,'div','odGrid'),archive=add(board,'details','odArchive')
+ const summary=add(archive,'summary','','已收步骤'),past=add(archive,'div','odPast')
+ toggle.onclick=()=>{grid.hidden=!grid.hidden;toggle.textContent=grid.hidden?'展开':'收起';toggle.setAttribute('aria-expanded',String(!grid.hidden))}
+ const voices=[
+ [/neon|gemini(?!.*carbon)/i,'#70d8eb','#096789','星','2 6','rotate(3deg) translateY(-19px) scale(.83)'],
+ [/carbon/i,'#cda6ff','#7141a3','棱','10 4 3 5','perspective(450px) rotateX(-64deg) scale(.9)'],
+ [/claude|sonnet|opus/i,'#ffb397','#99422c','绢','27 7','translateX(20px) skewX(-7deg) scaleX(.82)'],
+ [/deepseek|flash/i,'#9fc1ff','#315bb3','波','5 4 5 12','scale(1.055) translateY(-3px)'],
+ [/豆特|\bdot\b/i,'#f3cb81','#88530c','环','3 3 12 5','scale(.58) rotate(-4deg)'],
+ [/codex|gpt|astra/i,'#82dfc4','#146c56','束','17 3 4 5','translateX(-22px) scaleX(.62)']]
+ // All members share a time curve. Each has a small, distinct direction.
+ const drift=[
+  ['translate3d(0,13px,0) scale(.985)','translate3d(0,-15px,0) scale(.98)'],
+  ['perspective(740px) rotateX(-10deg) translateY(11px)','perspective(740px) rotateX(11deg) translateY(-10px)'],
+  ['translate3d(11px,7px,0)','translate3d(-11px,-6px,0)'],
+  ['translateY(6px) scale(1.018)','translateY(-6px) scale(1.022)'],
+  ['translateY(11px) scale(.969)','translateY(-9px) scale(.965)'],
+  ['translate3d(-13px,4px,0)','translate3d(13px,-5px,0)']
+ ]
+ const ease='cubic-bezier(.22,.78,.22,1)'
+ const settle='cubic-bezier(.38,0,.18,1)'
+ function present(node,idx,delay){
+  if(!enabled()||!node.animate)return
+  const box=node.classList.contains('odMember')
+  node.animate([{opacity:0,transform:drift[idx][0]},{opacity:1,transform:'none'}],{duration:box?780:670,delay,fill:'backwards',easing:ease})
+ }
+ function leave(node,idx){
+  if(!enabled()||!node.animate){node.remove();return}
+  const slot=node.offsetTop
+  const width=node.offsetWidth
+  node.style.cssText='position:absolute;pointer-events:none;left:0;margin:0;top:'+slot+'px;width:'+width+'px;z-index:1'
+  node.setAttribute('aria-hidden','true')
+  const effect=node.animate([
+   {opacity:1,transform:'none',offset:0},
+   {opacity:1,transform:'none',offset:.18},
+   {opacity:.55,transform:drift[idx][1],offset:.67},
+   {opacity:0,transform:drift[idx][1]+' translateY(-5px)',offset:1}
+  ],{duration:585+idx*14,easing:'cubic-bezier(.35,0,.45,1)',fill:'forwards'})
+  effect.onfinish=effect.oncancel=()=>node.remove()
+ }
+ function acknowledge(c,idx,slot){
+  if(!enabled()||!c.box.animate||!slot)return
+  const line=c.amount.children[slot.pos]
+  if(!line)return
+  // Carry the step's accent to its own segment as the text clears.
+  const note=add(c.box,'span','odTrace')
+  const origin=slot.node.offsetTop+c.list.offsetTop+slot.node.offsetHeight/2
+  const dest=line.getBoundingClientRect(),area=c.box.getBoundingClientRect()
+  const x=dest.left-area.left+dest.width*.5,y=dest.top-area.top+2
+  const bends=[-12,9,-5,15,-8,5]
+  note.style.cssText='top:'+origin+'px;left:42px'
+  const fx=note.animate([{opacity:0,transform:'scale(.6)'},{opacity:.85,transform:'scale(1)',offset:.24},{opacity:.83,transform:'translate('+(x*.5-24)+'px,'+((y-origin)*.54+bends[idx])+'px) scale(.83)',offset:.54},{opacity:0,transform:'translate('+(x-42)+'px,'+(y-origin)+'px) scale(.4)'}],{duration:750,easing:settle})
+  fx.onfinish=fx.oncancel=()=>note.remove()
+  line.animate([{opacity:.35},{opacity:1}],{duration:650,delay:240,easing:ease,fill:'backwards'})
+ }
+ const cards=new Map();let lastRound='',lastArchive='',previousFrame=''
+ const enabled=()=>!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&document.body.dataset.power==='ac'&&!grid.hidden
+ function update(round,participants){
+  const frame=JSON.stringify([round,participants])
+  if(previousFrame===frame)return
+  previousFrame=frame
+  if(lastRound!==round){for(const m of cards.values())m.orbit.destroy();grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
+  const logs=[],keys=new Set();let total=0,count=0
+  participants.forEach((p,i)=>{
+   const key=p.id+'-'+i;keys.add(key)
+   const index=voices.findIndex(v=>v[0].test(p.name+' '+p.id))
+   const idx=index<0?(i+2)%voices.length:index
+   const [,night,day,sign,dash,exit]=voices[idx]
+   const done=p.steps.filter(x=>x.done),next=p.steps.find(x=>!x.done)
+   total+=p.steps.length;count+=done.length
+   for(const step of done)logs.push([p.name,step.name,step.detail])
+   let c=cards.get(key)
+   if(!c){
+    const box=add(grid,'article','odMember'),top=add(box,'div','odTop'),ring=add(top,'span','odRing')
+    box.style.cssText='--night:'+night+';--day:'+day+';--pace:'+(1.6+idx*.23)+'s;--lane:'+idx
+    const orbit=fireOrbit(ring,idx,p.name,index>=0)
+    const info=add(top,'div','odInfo'),name=add(info,'strong','',p.name),state=add(info,'span','odState')
+    name.title=p.name
+    const amount=add(info,'div','odSteps'),wave=add(top,'div','odWave')
+    const glyph=(name,path)=>{
+      const e=add(wave,'span','odGlyph '+name)
+      e.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+    }
+    glyph('odHold','M9 7V17M15 7V17')
+    glyph('odCheck','M5 12L10 17L19 7')
+    glyph('odAlert','M12 5v9m0 4v1')
+    wave.setAttribute('aria-hidden','true')
+    for(let j=0;j<13;j++){
+      let mark=add(wave,'span','odBar')
+      mark.style.cssText='--h:'+(4+17*Math.sin(.48*j+idx)**2*Math.sin(Math.PI*j/13))+'px;--delay:'+(-j*.093-idx*.15)+'s'
+    }
+    for(let j=0;j<p.steps.length;j++)add(amount,'i','')
+    present(box,idx,Math.min(320,i*58))
+    const list=add(box,'div','odList')
+    c={box,list,amount,wave,state,orbit,tasks:new Map()};cards.set(key,c)
+   }
+   const priorY=new Map([...c.tasks].map(([id,n])=>[id,n.offsetTop]))
+   const priorHeight=c.list.getBoundingClientRect().height
+   const shape=p.steps.map(x=>x.key+'/'+Number(!!x.done)).join(',')
+   const morph=c.shape!==undefined&&shape!==c.shape&&enabled()
+   c.shape=shape
+   c.box.dataset.active=p.active&&next?'1':'0'
+   c.box.dataset.voice=String(idx)
+   c.box.dataset.error=/失败|停止|中断|未收到|出错/.test(p.state)?'1':'0'
+   c.box.dataset.hold=!p.active&&next?'1':'0'
+   c.box.dataset.done=next?'0':'1'
+   while(c.amount.children.length<p.steps.length)add(c.amount,'i','')
+   while(c.amount.children.length>p.steps.length)c.amount.lastChild.remove()
+   Array.from(c.amount.children).forEach((n,j)=>n.dataset.step=p.steps[j].done?'1':p.steps[j]===next?'2':'0')
+   c.amount.setAttribute('role','progressbar')
+   c.amount.setAttribute('aria-valuenow',done.length)
+   c.amount.setAttribute('aria-valuemax',p.steps.length)
+   c.amount.setAttribute('aria-label',p.name+' 已收步骤')
+   c.box.title=p.name+' · '+(next?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
+   const pct=100*done.length/p.steps.length
+   c.orbit.set(c.box.dataset.error==='1'?'issue':!next?'done':p.active?'run':'hold',pct/100)
+
+   c.state.textContent=next?(p.state||'等待中'):'已收齐 · 待核验'
+   const pending=new Set(p.steps.filter(x=>!x.done).map(x=>x.key))
+   for(const [id,el] of c.tasks)if(!pending.has(id)){
+    c.tasks.delete(id)
+    if(p.steps.some(x=>x.key===id&&x.done)){el.classList.add('odOut');acknowledge(c,idx,{node:el,pos:p.steps.findIndex(x=>x.key===id)});leave(el,idx)}
+    else el.remove()
+   }
+   for(const step of p.steps)if(!step.done){
+    let el=c.tasks.get(step.key)
+    if(!el){el=add(c.list,'div','odTask');add(el,'strong','');add(el,'span','');c.tasks.set(step.key,el)
+     present(el,idx,Math.min(480,145+i*45+p.steps.indexOf(step)*96))}
+    el.dataset.current=step===next?'1':'0'
+    const number=String(p.steps.indexOf(step)+1).padStart(2,'0')
+    el.firstChild.textContent=number
+    el.title=step.name+' · '+step.detail
+    el.lastChild.textContent=step.detail
+    el.setAttribute('aria-label',number+' '+step.name+' '+step.detail)
+   }
+   if(morph){
+    for(const fx of c.list.getAnimations())fx.cancel()
+    const finalHeight=c.list.offsetHeight
+    for(const [id,n] of c.tasks)if(priorY.has(id)){
+     const dy=priorY.get(id)-n.offsetTop
+     if(dy)n.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
+    }
+    if(priorHeight!==finalHeight)c.list.animate([{height:priorHeight+'px'},{height:finalHeight+'px'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
+   }
+  })
+  for(const [k,c] of cards)if(!keys.has(k)){c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
+  title.textContent='协作进度 · '+participants.length+' 位'
+  const label=count+' / '+total
+  if(meter.textContent!==label)meter.textContent=label
+  archive.hidden=false
+  if(lastArchive!==JSON.stringify(logs)){
+   lastArchive=JSON.stringify(logs);summary.textContent='已收步骤 · '+count
+   past.replaceChildren();for(const [name,step,detail] of logs)add(past,'div','',name+'　✓ '+step+' · '+detail)
+  }
+ }
+ return {board,update}
+}
+function updateNativeDesk(desk,v){
+ const posts=(v.posts||[]).filter(x=>!x.private&&!x.privateNote&&!x.outdated&&!x.withdrawn&&x.visibility!=='private')
+ const active=v.state==='讨论中'
+ const members=v.people.map((p,i)=>{
+  const status=v.memberState?.[i]||'等待分工',job=v.plan?.units?.[i],ops=Object.values(v.ops||{}).filter(x=>x.i===i)
+  const steps=[{key:0,name:'独立首稿',detail:job?.question||v.plan?.roles?.[i]||'等待分工'},{key:1,name:'交叉复核',detail:v.agenda?.ask?.find(x=>x.i===i)?.question||'各方首稿收齐后开始'}]
+  if(ops.some(o=>o.stage===2)||posts.some(x=>x.i===i&&x.stage===2))steps.push({key:2,name:'定向回应',detail:'回答本轮追问'})
+  for(const x of steps)x.done=posts.some(o=>o.i===i&&o.stage===x.key)
+  return {id:p.id,name:p.name,state:active?status:v.state,active:active&&ops.some(x=>['sent','submitted','waiting'].includes(x.state)),steps}
+ })
+ if(v.coordinator&&!v.people.some(x=>x.id&&x.id===v.coordinator.id))members.push({id:v.coordinator.id,name:v.coordinator.name||'协调员',state:active?v.memberState?.[-1]||'等待汇合':v.state,active:active&&[-1,3].includes(v.stage),steps:[{key:0,name:'拆分问题',detail:'明确共同目标',done:!!v.plan},{key:1,name:'汇总',detail:'保留不同意见',done:posts.some(p=>p.stage===3)}]})
+ desk.update(v.id,members)
+}
+
+styles.textContent+=".orbitDesk{--odDim:var(--dim,#c9c2b7);color:inherit;font-size:13px;line-height:1.55;text-align:left;margin:14px 0 18px;container-type:inline-size}\n.odHeader,.odTop{display:flex;align-items:center;gap:10px}\n.odHeader{margin-bottom:11px}.odHeader strong{font-size:14px}.odTotal,.odCount{font-variant-numeric:tabular-nums;color:var(--odDim);font-size:12px}\n.odHeader .odToggle{margin-left:auto;border:0;font-size:12px;border-radius:20px;background:#8882;color:inherit;padding:4px 12px;cursor:pointer}\n.odGrid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;align-items:start}\n.odMember{--tone:var(--day);border:1px solid color-mix(in srgb,var(--tone) 17%,transparent);background:linear-gradient(126deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 75%),#8881;border-radius:17px;min-width:0;padding:13px;box-shadow:inset 0 1px #fff1;overflow:hidden}\nbody:is(.dark,[data-theme=dark],[data-olio]) .odMember{--tone:var(--night)}\n.odRing{width:42px;height:42px;position:relative;display:grid;place-items:center;color:var(--tone);flex:none}.odRing b{font:600 17px Georgia,serif}.odRing svg{width:100%;height:100%;position:absolute;inset:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}\n.odSpin{stroke-width:1;transform-origin:center;opacity:0}\n.odInfo{flex:1;min-width:0}.odInfo strong,.odState{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.odInfo strong{font-size:14px}.odState{color:var(--odDim);font-size:12px}\n.odCount{color:var(--tone)}.odTrack{height:3px;position:relative;border-radius:4px;overflow:hidden;background:#8883;margin-top:11px}.odTrack i{height:100%;background:var(--tone);display:block}\n.odTask{overflow:hidden;display:grid;gap:4px;padding:10px 12px;margin-top:9px;border-radius:11px;background:#8881;overflow-wrap:anywhere;box-sizing:border-box}.odTask strong{font-size:12px;color:var(--tone)}.odTask span{font-size:13px}.odTask[data-current=\"0\"]{color:var(--odDim);background:transparent;padding-block:4px;display:flex;gap:10px;flex-wrap:wrap}.odTask[data-current=\"0\"] strong{color:inherit}.odArchive{margin-top:8px}.odPast{padding:8px;overflow-wrap:anywhere}.odPast div{margin-bottom:7px}.odArchive summary{cursor:pointer;color:var(--odDim)}.odMember[data-done=\"1\"]{padding-block:8px}.odMember[data-done=\"1\"] .odTrack{display:none}\n@keyframes odSpin{to{transform:rotate(360deg)}}@keyframes odFlow{from{transform:translateX(-110%)}to{transform:translateX(410%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSpin{opacity:.9;animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odTrack:after{content:'';position:absolute;top:0;left:0;width:26%;height:100%;background:linear-gradient(90deg,transparent,var(--tone),transparent);animation:odFlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odTrack i{transition:width .4s ease-out}\nbody[data-power=ac] .odReceipt{transition:stroke-dasharray .4s ease-out}}\n@container(max-width:490px){.odGrid:not([hidden]){grid-template-columns:1fr}.odHeader{gap:6px}.odTotal{font-size:11px}.odMember{padding:10px}}\n.odRing{width:60px;height:60px;margin:-4px -2px -4px -5px;isolation:isolate}\n.odRing b{position:relative;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font:600 16px Georgia,serif;color:var(--tone);overflow:hidden}\n.odRing b img{display:block!important;width:23px!important;height:23px!important;object-fit:contain!important;border-radius:50%!important;opacity:1!important;background:#f7f3ec}\n.odFire{display:none}.odMember[data-active=\"1\"] .odFire{display:inline}\n.odMember[data-done=\"1\"] .odRing{opacity:.92}\n.odMember[data-hold=\"1\"] .odRing svg{stroke-dasharray:4 5;color:var(--odDim)}\n.odMember[data-error=\"1\"] .odRing svg{color:#e69b69;stroke-dasharray:2 4}\n.odFront,.odBack{transform-origin:36px 36px}\n@keyframes odGlow{0%,100%{opacity:.68}45%{opacity:1}}\n@keyframes odFlare{0%,100%{transform:rotate(0deg) scale(.98)}50%{transform:rotate(180deg) scale(1.07)}100%{transform:rotate(360deg) scale(.98)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odFront{animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odBack{animation:odFlare calc(var(--pace)*1.55) linear infinite reverse}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odFire{animation:odGlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odRing:is([data-style=\"2\"],[data-style=\"4\"]) .odFront{animation-direction:reverse}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odRing:is([data-style=\"3\"],[data-style=\"5\"]) .odFront{animation-name:odFlare}\n}\n.orbitDesk[data-paused=\"1\"] *,.orbitDesk[data-paused=\"1\"] *:after{animation-play-state:paused!important}\n/* Per-member layout. One moving ring, one measured rail, and an ordered task list. */\n.orbitDesk .odGrid:not([hidden]){gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,287px),1fr))}\n.orbitDesk .odMember{isolation:isolate;position:relative;border-radius:22px;padding:19px 19px 15px;box-shadow:0 6px 18px #2116060c,inset 0 1px 0 #ffffff15;background:radial-gradient(ellipse at 12% -4%,color-mix(in srgb,var(--tone) 12%,transparent),transparent 56%),linear-gradient(110deg,#fff1,#8881);border:1px solid color-mix(in srgb,var(--tone) 21%,transparent);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n.orbitDesk .odMember:before{content:\"\";position:absolute;top:0;left:6%;width:75%;height:1px;background:linear-gradient(90deg,transparent,var(--tone),transparent);opacity:.65;pointer-events:none}\n.odTop{gap:14px}.orbitDesk .odRing{width:68px;height:68px;margin:-5px -1px -5px -8px}\n.orbitDesk .odRing b{width:33px;height:33px}.orbitDesk .odRing b img{width:26px!important;height:26px!important}\n.orbitDesk .odInfo strong{font-size:16px;font-weight:590;line-height:1.35;letter-spacing:-.28px}\n.odState{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.odSteps{display:flex;gap:4px;margin-top:10px;height:4px;max-width:165px}.odSteps i{position:relative;flex:1;overflow:hidden;border-radius:6px;background:#8884}.odSteps i[data-step=\"1\"]{background:var(--tone)}.odSteps i[data-step=\"2\"]{background:color-mix(in srgb,var(--tone) 24%,transparent)}\n.odMember[data-active=\"1\"] .odSteps i[data-step=\"2\"]:after{content:'';position:absolute;inset:0;width:58%;background:linear-gradient(90deg,transparent,var(--tone),transparent)}\n.odWave{display:flex;align-items:center;justify-content:center;gap:2px;width:48px;flex:none;height:31px;color:var(--tone)}\n.odWave span{border-radius:3px;display:none;width:2px;height:var(--h);background:currentColor;opacity:.9}\n.odMember[data-active=\"1\"] .odWave span{display:block}\n.odMember[data-hold=\"1\"] .odWave:before{content:'';width:5px;height:11px;border-inline:2px solid currentColor;opacity:.78}\n.odMember[data-done=\"1\"] .odWave:before{content:'';width:13px;height:7px;border-bottom:2px solid;border-left:2px solid;transform:rotate(-45deg) translate(1px,-2px)}\n.odMember[data-error=\"1\"] .odWave:before{content:'!';width:20px;height:20px;line-height:20px;text-align:center;border:1px solid;border-radius:50%;color:#df945f;opacity:1}\n.orbitDesk .odList{padding:0 0 0 1px}.orbitDesk .odTask{margin-top:17px;display:grid;grid-template-columns:23px 1fr;align-items:baseline;gap:10px;overflow-wrap:anywhere;position:relative;padding:13px 11px 13px 12px;background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 8%,transparent),#8881);border-radius:13px;box-shadow:inset 0 0 0 1px #8882}\n.orbitDesk .odTask strong{letter-spacing:.04em;font:550 12px/1.5 ui-monospace,Menlo,monospace;color:var(--tone)}\n.orbitDesk .odTask span{font-size:14px;line-height:1.67;letter-spacing:.02em;font-weight:480;min-width:0}\n.orbitDesk .odTask[data-current=\"0\"]{margin-top:5px;display:grid;grid-template-columns:23px 1fr;gap:10px;align-items:baseline;padding:8px 11px 6px 12px;background:none;box-shadow:none;color:var(--odDim)}\n.orbitDesk .odTask[data-current=\"0\"] strong{color:inherit;opacity:.8}.orbitDesk .odTask[data-current=\"0\"] span{font-size:13px;font-weight:400}\n.orbitDesk .odMember[data-done=\"1\"]{padding-block:13px}.odMember[data-done=\"1\"] .odRing{opacity:1}\n.odMember[data-hold=\"1\"] .odFire{display:inline;opacity:.38}\n@keyframes odSignal{0%,100%{transform:scaleY(.3);opacity:.53}40%{transform:scaleY(1.1);opacity:1}78%{transform:scaleY(.55)}}\n@keyframes odSweep{from{transform:translateX(-120%)}to{transform:translateX(205%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odWave span{animation:odSignal calc(var(--pace)*.64) ease-in-out var(--delay) infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSteps i[data-step=\"2\"]:after{animation:odSweep var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odMember[data-hold=\"1\"] .odBack{animation:odSpin 8s linear infinite}\nbody[data-power=ac] .odMember[data-done=\"1\"] .odReceipt{animation:odGlow 4.8s ease-in-out infinite}\nbody[data-power=ac] .odMember[data-error=\"1\"] .odBack{animation:none}\n}\n@container(max-width:520px){.orbitDesk .odGrid:not([hidden]){grid-template-columns:minmax(0,1fr)}.orbitDesk .odMember{padding:14px}.odTop{gap:9px}.orbitDesk .odRing{width:60px;height:60px}.odWave{width:36px;gap:1px}.orbitDesk .odInfo strong{font-size:15px}}\n.orbitDesk .odGrid{position:relative}\n.orbitDesk .odList{position:relative;display:flow-root;padding:0}\n.orbitDesk .odMember,.orbitDesk .odMember[data-done=\"1\"]{padding-block:19px 15px}\n.orbitDesk .odTask,.orbitDesk .odTask[data-current=\"0\"]{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:baseline;padding:11px 12px;margin:7px 0 0;position:relative;isolation:isolate;box-shadow:none;background:none;color:inherit;overflow:visible}\n.orbitDesk .odTask:first-child:not(.odOut),.orbitDesk .odTask.odOut + .odTask:not(.odOut){margin-top:14px}\n.orbitDesk .odTask span,.orbitDesk .odTask[data-current=\"0\"] span{font-size:14px;line-height:1.62;letter-spacing:.01em;font-weight:460}\n.orbitDesk .odTask:before{content:'';position:absolute;inset:0;border-radius:13px;z-index:-1;background:linear-gradient(112deg,color-mix(in srgb,var(--tone) 10%,transparent),#8881);box-shadow:inset 0 0 0 1px #8882;opacity:1}\n.orbitDesk .odTask[data-current=\"0\"]:before{opacity:0}\n.orbitDesk .odTask[data-current=\"0\"]{opacity:.7}\n.orbitDesk .odTask[data-current=\"0\"] strong{opacity:1;color:var(--odDim)}\n.orbitDesk .odTask.odOut{margin:0}\n.odTrace{position:absolute;z-index:4;pointer-events:none;background:var(--tone);width:5px;height:5px;border-radius:50%;box-shadow:0 0 7px 1px var(--tone)}\n.orbitDesk .odWave{position:relative}\n.orbitDesk .odWave:before{display:none!important}\n.orbitDesk .odWave .odGlyph{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:none;height:auto;width:auto;transform:scale(.87);animation:none!important}\n.orbitDesk .odWave .odBar{display:block}\n.orbitDesk .odMember:not([data-active=\"1\"]) .odWave .odBar{opacity:0;transform:scaleY(.12)}\n.orbitDesk .odMember[data-done=\"1\"] .odCheck,.orbitDesk .odMember[data-error=\"1\"] .odAlert,.orbitDesk .odMember[data-hold=\"1\"]:not([data-error=\"1\"]) .odHold{opacity:1;transform:none}\n.orbitDesk .odMember[data-error=\"1\"] .odAlert{color:#edab81}\n.orbitDesk .odMember .odFire{display:inline;opacity:.18}\n.orbitDesk .odMember[data-active=\"1\"] .odFire{opacity:1}\n.orbitDesk .odMember[data-hold=\"1\"] .odFire{opacity:.36}\n.orbitDesk .odMember[data-done=\"1\"] .odFire{opacity:.12}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .orbitDesk .odWave .odBar,body[data-power=ac] .orbitDesk .odWave .odGlyph,body[data-power=ac] .orbitDesk .odMember .odFire{transition:opacity .55s ease,transform .52s cubic-bezier(.22,.8,.2,1)}\nbody[data-power=ac] .orbitDesk .odTask,body[data-power=ac] .orbitDesk .odTask strong,body[data-power=ac] .orbitDesk .odTask:before{transition:opacity .58s .31s ease,color .58s .31s ease}\nbody[data-power=ac] .orbitDesk .odSteps i{transition:background-color .64s ease}\n}\n.orbitDesk .odRing canvas{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none}\n.orbitDesk .odRing b{background:color-mix(in srgb,var(--tone) 8%,transparent);box-shadow:inset 0 0 0 1px #fff2}\n";
 async function compose(){
+ if(/^task:local-[a-f0-9]{32}$/.test(room))return groupPanel()
  clear()
  el(main,'h3','说一句话，就能开会')
  note(main,'请先在插件设置中启用多人协作。在 Alma 里说「开个会，帮我把首次使用流程拆开评审」。先各自完成一个问题，收齐再讨论。桌面成员需要独立空白窗口和对应型号，遇到其他对话会暂停。')
@@ -2687,6 +3180,7 @@ async function render(id){
  const ordered=r.items.findIndex(x=>x.id===t.id)+1
  const breakpoint=matchMedia('(max-width:530px)')
  const state=el(head,'div','','by'),progress=el(el(head,'div','','track'),'div')
+ const memberDesk=workbench(head)
  const early=el(head,'section','','early')
  early.setAttribute('aria-label','阶段回稿')
  const lineup=el(head,'div','','rr')
@@ -2695,6 +3189,7 @@ async function render(id){
  let grouped=false
  
  const details=disclosure(head,'分工与共同依据')
+ details.append(dutyGrid)
  const roster=details.querySelector('summary')
  const brief=el(details,'div',t.brief||'等待分工','text')
  if(t.context)el(details,'div',t.context,'text')
@@ -2707,6 +3202,8 @@ async function render(id){
    const changed=snapshot?.posts?.length!==v.posts.length
    snapshot=v
    if(changed&&viewTab&&!lens.querySelector('details[open]')&&!lens.contains(document.activeElement))lensTab(viewTab)
+   updateNativeDesk(memberDesk,v)
+   progress.parentElement.hidden=true
    lineup.replaceChildren()
    v.people.forEach((m,i)=>{
     const tag=el(lineup,'span',m.name.split(' · ')[0]+' · '+(v.memberState?.[i]||'准备中'),'seat')
@@ -2889,10 +3386,22 @@ window.openRound=(g,startTab=0)=>{
  lensTab(viewTab,true)
  render().catch(e=>warn.textContent=e.message)
 }
-modal.onclose=()=>{stopClock();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
+modal.onclose=()=>{if(room.startsWith('task:local-'))window.hudSignal?.();stopClock();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
 const protect=()=>new MutationObserver(()=>{if(modal.open&&!valid())modal.close()}).observe(document.body,{attributes:true,attributeFilter:['class']})
 if(document.body)protect();else document.addEventListener('DOMContentLoaded',protect,{once:true})
 function setupLens(){
+ const openKey=document.createElement('button')
+ openKey.type='button';openKey.className='note-action';openKey.textContent='开会与回稿'
+ openKey.style.cssText='display:inline-flex!important;align-items:center;color:var(--accent);background:var(--wash);font-size:12px;padding:4px 9px;border-radius:12px;flex:none;white-space:nowrap'
+ openKey.onclick=()=>{if(current?.group)window.openRound(current)}
+ const header=document.querySelector('#heading')
+ const updateKey=()=>{
+  if(current?.group&&/^task:local-[0-9a-f]{32}$/.test(current.id)&&!document.body.matches('.protected,.locked')&&header.querySelector('#round-open')){
+   if(!openKey.isConnected)header.after(openKey)
+  }else openKey.remove()
+ }
+ if(header){new MutationObserver(updateKey).observe(header,{subtree:true,childList:true});updateKey()}
+
  const attach=()=>{
   const anchor=document.querySelector('#round-open')
   if(anchor&&!anchor.parentNode.querySelector('.lensOpen')){
@@ -3644,4 +4153,30 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(e.target.closest('.olioDrop'))requestAnimationFrame(()=>{document.querySelectorAll('.olioMenu:not([hidden]) .oArt button').forEach((n,i)=>n.animate([{opacity:0,transform:'perspective(620px) translateY(9px) rotateX(12deg)'},{opacity:1,transform:'none'}],{duration:310,delay:65+i*30,fill:'backwards',easing:'cubic-bezier(.16,.78,.26,1)'}))})
  },true)
 } if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindMotion,{once:true});else bindMotion()
+})()
+
+;(()=>{
+ const seen=new WeakSet()
+ function wire(){
+  for(const field of document.querySelectorAll('.note-editor textarea,.note-editor input[aria-label="群聊名称"],#round textarea:not(#groupTopic)')){
+   if(seen.has(field)||field.disabled||field.readOnly||field.type==='search')continue
+   seen.add(field)
+   const btn=document.createElement('button');btn.type='button';btn.textContent='AI 填写';field.after(btn)
+   btn.onclick=async()=>{
+    const original=field.value,context=field.closest('form,dialog'),key=document.querySelector('#heading b')?.textContent
+    const seed=original.trim()||context?.querySelector('textarea')?.value?.trim()||key
+    if(!seed){btn.textContent='先输入关键词，再点此整理';return}
+    btn.disabled=true
+    try{
+     const r=await fetch('/api/natural-plan',{method:'POST',headers:{Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token,'Content-Type':'application/json'},body:JSON.stringify({op:'fill',field:field.placeholder,seed})})
+     const x=await r.json()
+     if(!field.isConnected||field.value!==original||key!==document.querySelector('#heading b')?.textContent)return
+     if(!x.value){btn.textContent=x.error||'重试';return}
+     if(original&&!confirm('是否采用本机模型草稿？\n'+x.value))return
+     field.value=x.value.slice(0,field.maxLength>0?field.maxLength:2000);field.dispatchEvent(new Event('input',{bubbles:true}))
+    }catch{btn.textContent='填写失败，重试'}finally{btn.disabled=false}
+   }
+  }
+ }
+ new MutationObserver(wire).observe(document.documentElement,{subtree:true,childList:true})
 })()

@@ -1,0 +1,3044 @@
+[
+ {
+  "id": "001",
+  "title": "Gemini AttemptCompletion 工具激活失败",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/001-gemini-attemptcompletion.md",
+  "sha256": "8b346a34bc73ce4588980113622e117695808d58142c5bdd59835b336af84c74"
+ },
+ {
+  "id": "002",
+  "title": "Plugin esbuild 生产构建失败",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/002-plugin-esbuild-build.md",
+  "sha256": "1155f861f17db58889a1a2c5a61f7bcb5b841794b6cbef634431b81dd51bd35d"
+ },
+ {
+  "id": "003",
+  "title": "线程切换数据泄漏",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/003-thread-switching-data-leakage.md",
+  "sha256": "9c7bac9f9578305f896b288e6c63e36d9a195b8d77a42044261d29bfe7d707c3"
+ },
+ {
+  "id": "004",
+  "title": "Chat 消息流和重试问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/004-chat-streaming-retry.md",
+  "sha256": "baf6501460b1095a6a7bc520c0187a63081cdee1f03e06fa5c554730e6647d27"
+ },
+ {
+  "id": "005",
+  "title": "Electron \"Object has been destroyed\" 崩溃",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/005-electron-object-destroyed.md",
+  "sha256": "e5b9903911d32100ca0acc354b3f21894bf2bc552ec71eb7fb473e2b4214311b"
+ },
+ {
+  "id": "006",
+  "title": "Plugin Provider Models 竞态条件",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/006-plugin-provider-models-race.md",
+  "sha256": "566c7b270b6775febae694e3da9ec3cf4d5097235f95b3a9b1ab8b3072dea12c"
+ },
+ {
+  "id": "007",
+  "title": "Gemini Proxy JSON Schema 兼容性",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/007-gemini-proxy-json-schema.md",
+  "sha256": "055f09ee0f4657de24972af4a49f3e7f14da081d72ee8522c888fc33aaf5659b"
+ },
+ {
+  "id": "008",
+  "title": "OAuth 和 MCP 连接问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/008-oauth-mcp-connection.md",
+  "sha256": "7c522a37d880a45dc88de81bca9c465ef3b4cccd78d763e8e41a496e961f476c"
+ },
+ {
+  "id": "009",
+  "title": "Infographic 渲染问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/009-infographic-rendering.md",
+  "sha256": "81549d0c55128b505aa6a54bd350267eeff51aff7c83482a92fe6b8c1e41d97a"
+ },
+ {
+  "id": "010",
+  "title": "OAuth/MCP Token 管理问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/010-oauth-mcp-token-management.md",
+  "sha256": "4c5ccd8e40ae93fdeb575c45c4a76a102ea6c962a8090792c4f0c512d627f8ec"
+ },
+ {
+  "id": "011",
+  "title": "全量工具目录泄漏到 LLM 请求（145 tools）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/011-full-tool-catalog-leak.md",
+  "sha256": "15f8ab71c706d79b44a36991536074191fad6b8518a385594e462ba300d40c50"
+ },
+ {
+  "id": "011",
+  "title": "Theme 主题系统问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/011-theme-system.md",
+  "sha256": "dd167c5e1f21bf7445809dd2ce27af8c205ca75bd985a70a6d38379096345dfb"
+ },
+ {
+  "id": "011",
+  "title": "线程消息被陈旧快照吞噬（消息消失 bug 家族）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/011-thread-state-snapshot-clobber.md",
+  "sha256": "ff32e0067e937ed5b8220085adb23418c60a28761c80d60f8ec99ae07e4bcff3"
+ },
+ {
+  "id": "012",
+  "title": "广播事件语义歧义打断 UI 状态机（Regenerate 三连环）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/012-ambiguous-broadcast-semantics.md",
+  "sha256": "93174e52c9439923dbdb7b0b5a363dc2e472389d0f21995eb04db1d84abd7248"
+ },
+ {
+  "id": "012",
+  "title": "WebFetch/WebSearch 反爬虫检测问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/012-webfetch-websearch-antibot.md",
+  "sha256": "7491c5a26348a7e75c4a669a764b9bba80b732e8420ce7f952e410cf25de6736"
+ },
+ {
+  "id": "013",
+  "title": "Subagent 流式传输和持久化问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/013-subagent-streaming-persistence.md",
+  "sha256": "0e77025421b17d36180ee0cb431b1f4fd418d76a5a148a630b50d6467eb3262e"
+ },
+ {
+  "id": "014",
+  "title": "数据导出功能问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/014-export-functionality.md",
+  "sha256": "27be85cc6d343332e675d95d1331d40e6660d1daa604a20b7d23a8f39fd1a82e"
+ },
+ {
+  "id": "015",
+  "title": "Skills 自动选择问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/015-skills-auto-selection.md",
+  "sha256": "a343c88e8ae83021be374674269760d6e509dcdc607192dc731d89f5bae4c195"
+ },
+ {
+  "id": "016",
+  "title": "Artifact Sidebar 与 Preview 功能问题事故报告",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/016-artifact-sidebar-preview.md",
+  "sha256": "4d2a7cc4059cb596db132ec4a862f5ee40da2c280f09576e47f94eb559705c28"
+ },
+ {
+  "id": "017",
+  "title": "Claude Subscription OAuth 实现演进",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/017-claude-subscription-oauth.md",
+  "sha256": "045d3a86c31ac084ac9d841867f682814ed3961b7d3639cd60dddb1cc37e6ece"
+ },
+ {
+  "id": "018",
+  "title": "ACP/Codex 集成问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/018-acp-codex-integration.md",
+  "sha256": "6e91a43dc0685221059e3d0a67aa946bdccec670780b40627bc4144b4e2c48ba"
+ },
+ {
+  "id": "019",
+  "title": "Streaming Delta 性能与实时更新问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/019-streaming-delta-performance.md",
+  "sha256": "a4baded32f71e1dc8fd1761988a475a5dc9acb8f0ea0be68d5f7b5af2aa2cbca"
+ },
+ {
+  "id": "020",
+  "title": "Gallery Masonry 图片布局问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/020-gallery-masonry-layout.md",
+  "sha256": "b871fda40d47d1ae6c157feeae4332495363ef2ea49fef6342578fe2306cea25"
+ },
+ {
+  "id": "021",
+  "title": "Thread Sidebar DOM 管理问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/021-thread-sidebar-dom.md",
+  "sha256": "c1dfd9fe065a0e545b4b05418acca0404434935aa89932ab3881966057458f9b"
+ },
+ {
+  "id": "022",
+  "title": "Diff View UI 和语法高亮问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/022-diff-view-ui.md",
+  "sha256": "0186fda61fc06621d2250d35bdf8ae35aaf1881e0bf62e83db46dc267fc5e59d"
+ },
+ {
+  "id": "023",
+  "title": "Prompt Apps 功能问题事故报告",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/023-prompt-apps.md",
+  "sha256": "e53137c1f2fa96621e89d79fbec5e28e24e3da2f6cd46ca386dc26abea07447f"
+ },
+ {
+  "id": "024",
+  "title": "Memory 系统与 sqlite-vec 原生模块加载故障事后分析",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/024-memory-sqlite-vec.md",
+  "sha256": "d7b83ce153c39ac41f1c7c7a382f08f39140b3a4ad8a16f6a4be1ed89e778278"
+ },
+ {
+  "id": "025",
+  "title": "Chat 自动滚动、加载状态和消息版本问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/025-chat-scroll-state.md",
+  "sha256": "336f149b85e9ee3698ad7cf469ca31ee5998f35f21c8f5f46928ad08a3fd4ae3"
+ },
+ {
+  "id": "026",
+  "title": "Build/CI 与跨平台构建故障事后分析",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/026-build-ci-crossplatform.md",
+  "sha256": "5fed722d69f81c388affff76ae3f7976ea81d9b543ac5da9d1d2a3dec1a39f54"
+ },
+ {
+  "id": "027",
+  "title": "消息压缩功能问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/027-compact-messages-feature.md",
+  "sha256": "10839531d431de19dc554f6d120c684c2f4327ff620427db223ae6ca320d7446"
+ },
+ {
+  "id": "028",
+  "title": "Gemini模型AttemptCompletion问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/028-gemini-attemptcompletion.md",
+  "sha256": "76e47334d34c322d1153adb5081ed954db1585f27af0b99b0fc3ea72e415f052"
+ },
+ {
+  "id": "029",
+  "title": "线程切换数据泄露问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/029-thread-switching-data-leakage.md",
+  "sha256": "c1e8d8c33a4f8aaad794aa0f64eb78316668e2a481476003e8d48141c944eaba"
+ },
+ {
+  "id": "030",
+  "title": "插件工具集成问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/030-plugin-tools-integration.md",
+  "sha256": "9059fab0e61d9393cd27b790580caa696de559c9902ace5bc8dec32afd37c77b"
+ },
+ {
+  "id": "031",
+  "title": "Electron对象销毁错误",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/031-electron-object-destroyed.md",
+  "sha256": "ef93dac590903894aff916b8c36f056b46192364f09487357e51b65fffa80e0f"
+ },
+ {
+  "id": "032",
+  "title": "UI界面显示问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/032-ui-display-issues.md",
+  "sha256": "e524f1fcb4395ed15c5bd1ce16b2cd8a98d135420d502559eb93d30b2903a65c"
+ },
+ {
+  "id": "033",
+  "title": "事后分析工作流",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/033-postmortem-workflow.md",
+  "sha256": "40a7eded4de89f4965c76fffc3824b02072ae23101759d3e2f95e69b3c9f2489"
+ },
+ {
+  "id": "034",
+  "title": "聊天消息处理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/034-chat-message-handling.md",
+  "sha256": "ed9b096949025ec56e63158638633ebe1fb9fe30a7a04aba67cae373316a22a8"
+ },
+ {
+  "id": "035",
+  "title": "工具状态管理异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/035-tool-state-management.md",
+  "sha256": "ff7cc5e603ebeea22c3e52bb92b28e47383d1ede2a54ef79670a0db3d9e9d9ce"
+ },
+ {
+  "id": "036",
+  "title": "网络代理配置问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/036-network-proxy-configuration.md",
+  "sha256": "fe94d56c221e9db428cd88df2c208906d26f509d7e8cde8ce20985e110272bb1"
+ },
+ {
+  "id": "037",
+  "title": "OpenAI提供商选项配置修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/037-openai-provider-options-config.md",
+  "sha256": "0d97ca34db595e755918ee614a8c1a084c67a5d1b9ae0906b0f8c1f4bd8697d5"
+ },
+ {
+  "id": "037",
+  "title": "插件系统架构重构",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/037-plugin-system-architecture.md",
+  "sha256": "42ff17f7399192eaf97bb2ae459b752bcc9980e9425fe1f75f8b7ff73128c562"
+ },
+ {
+  "id": "038",
+  "title": "网络代理配置支持",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/038-network-proxy-configuration.md",
+  "sha256": "a1dd49f8e99cab2d0a314fdce0009254614aba741deb7a552d879cf30f221b1a"
+ },
+ {
+  "id": "039",
+  "title": "插件提供商用量统计解析问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/039-plugin-provider-usage-parsing.md",
+  "sha256": "8b3a09a76d24ef41d63d3e7f258f69cbe35e343b22bf0a6a163882d6f502995b"
+ },
+ {
+  "id": "040",
+  "title": "macOS窗口标题栏控件显示问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/040-macos-title-bar-controls.md",
+  "sha256": "14e75208a62cf9ec41bceb3ef56aa574f629366795831ffec78a996cc5e24416"
+ },
+ {
+  "id": "041",
+  "title": "Strudel音频引擎集成与播放",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/041-strudel-audio-engine-integration.md",
+  "sha256": "294550cdff6a62a5353409e7d954cad0cf3b5272887e764b8e2cb4894a7a2d2d"
+ },
+ {
+  "id": "042",
+  "title": "音频可视化与分析器配置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/042-audio-visualization-analyzer.md",
+  "sha256": "6be70882dedaf3eb6840eea99b05c98e9d4eb27382a90b33c8e6c6e9a1c19430"
+ },
+ {
+  "id": "043",
+  "title": "PM-043: Streaming Write Tool 创建部分文件名",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/043-streaming-write-partial-paths.md",
+  "sha256": "29254e2ac705d5181b4347d5618676d264b0807d15ccab0f62153624e9dedfd8"
+ },
+ {
+  "id": "044",
+  "title": "Bash工具功能完善",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/044-bash-tool-improvements.md",
+  "sha256": "1c8dba739eb69e30c376e9eacc864618221beff9fbfab0ddd348cfb248dba216"
+ },
+ {
+  "id": "045",
+  "title": "工具数据解析兼容性",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/045-tool-data-parsing-compatibility.md",
+  "sha256": "bdbed09e8fdb23ec5013682fe755d6ca8007abbd9d0f861a9a8ef891f60c1857"
+ },
+ {
+  "id": "046",
+  "title": "Cannot create BrowserWindow before app is ready",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/046-browserwindow-before-ready.md",
+  "sha256": "cd3aebd12e7cc36f8ea3904af8f42b03ecabe2d4d2d49b3e9a9ec468e5321db7"
+ },
+ {
+  "id": "047",
+  "title": "Git PR功能优化和修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/047-git-pr-workflow-fixes.md",
+  "sha256": "994be9e810188017e7e9785b6ea21781eb1cafb58aa3ede09e1258affb07e63f"
+ },
+ {
+  "id": "048",
+  "title": "流媒体和API处理问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/048-streaming-api-handling.md",
+  "sha256": "b8534de40666007e96b767837f2560266dad93ee465db7ebbe42dee01027d225"
+ },
+ {
+  "id": "049",
+  "title": "Telegram机器人集成开发",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/049-telegram-bot-integration.md",
+  "sha256": "c9f2f70c302bda5905a3f7718e41e22b30f72dbca54b81d8f1403dc141b51c84"
+ },
+ {
+  "id": "050",
+  "title": "Telegram设置界面优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/050-telegram-settings-improvements.md",
+  "sha256": "d649cd92c7d387d6855a030320b9e63720c3908f15d5ab0ab863013e8ac4cac8"
+ },
+ {
+  "id": "051",
+  "title": "Telegram消息功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/051-telegram-messaging-fixes.md",
+  "sha256": "58b54e1330e85c7f96d0e8e6a6254bf0ddab36ff50bca96596b444c79e392003"
+ },
+ {
+  "id": "052",
+  "title": "工具调用检测和处理故障",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/052-tool-call-detection-handling.md",
+  "sha256": "858ac6146d9ef3e09083b6206fb6d88bdccbd545c3856e50e69f8b0477483444"
+ },
+ {
+  "id": "053",
+  "title": "反应检测服务配置问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/053-reaction-detection-service-config.md",
+  "sha256": "6224522282c3ab942c151783d80617b9b7bdb127247c5aefe841cd34b83ff285"
+ },
+ {
+  "id": "054",
+  "title": "Telegram机器人功能完善",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/054-telegram-bot-enhancements.md",
+  "sha256": "dd6badf7efc3d5e5de98c67be8c4d8dcca3ca41133ad1b92209e28f18cf00d41"
+ },
+ {
+  "id": "055",
+  "title": "图片生成功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/055-image-generation-fixes.md",
+  "sha256": "4ecc6cf84c9a4d2f70db642dfcd9b8601a91e2f85989558cf0ca8c7f60e47af9"
+ },
+ {
+  "id": "056",
+  "title": "ALMA工具环境配置问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/056-alma-tool-environment-setup.md",
+  "sha256": "b6060e1b5a79e66f1b4fe1f15eb6aa68a049c273a7614e2087cfe644cc7322bb"
+ },
+ {
+  "id": "057",
+  "title": "Gemini图像生成功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/057-gemini-image-generation-fixes.md",
+  "sha256": "798edae36f53234e266fb8cc0a8a84d12b79849a3330ccd5fbfc93c25c719ad3"
+ },
+ {
+  "id": "058",
+  "title": "SOUL.md 文件路径配置问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/058-soul-file-path-configuration.md",
+  "sha256": "475d6a6a30135a066d8479673cd528cecf8eb4b22d4980fbee55f866fffba2f4"
+ },
+ {
+  "id": "059",
+  "title": "默认模型验证和图像模型限制",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/059-default-model-validation.md",
+  "sha256": "da01f6a519379cf836f04c3f8f54b3628dff4eb07aff1ad38646d16d70149d72"
+ },
+ {
+  "id": "060",
+  "title": "Shell 工具环境变量和路径配置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/060-shell-environment-configuration.md",
+  "sha256": "be9897ba8fffaca1566056d78dbef28d00d35171d790b389370a14addee75a25"
+ },
+ {
+  "id": "061",
+  "title": "默认模型验证和图像模型限制",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/061-default-model-validation.md",
+  "sha256": "c71c5e5ea167bcdaa6232cb90ffa3824350d33ea3a8d4cb698fc8b3b238c2d0e"
+ },
+ {
+  "id": "062",
+  "title": "SOUL.md文件路径配置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/062-soul-file-path-configuration.md",
+  "sha256": "ec1232e619054019d937d65d5e8bb3c2944794181e3e28ebe0168b95490adf6c"
+ },
+ {
+  "id": "063",
+  "title": "群聊功能优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/063-group-chat-functionality.md",
+  "sha256": "97bef54d16af2f803809f55a12123380b059030e60a267c7a26c875b0f7ea360"
+ },
+ {
+  "id": "064",
+  "title": "群聊功能优化与修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/064-group-chat-functionality.md",
+  "sha256": "6a5244535fbaec56dc0bd793c5ed91879323eb7558144192a609cdd66bac74b0"
+ },
+ {
+  "id": "065",
+  "title": "群聊心跳监控功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/065-group-chat-heartbeat-monitoring.md",
+  "sha256": "9a6ecdc9b56014fe4e651a9e6f664a393274293d15ea7e9999599e7e458ac42e"
+ },
+ {
+  "id": "065",
+  "title": "Telegram机器人聊天处理优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/065-telegram-chat-handling.md",
+  "sha256": "7e716430c8bbd5cdc32d44c5232979131a1955325af174f658336e56509a8110"
+ },
+ {
+  "id": "066",
+  "title": "心跳告警去重功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/066-heartbeat-alert-deduplication.md",
+  "sha256": "f956658220a9ae073da8484b987ddab067aebff981eb70b2614cf3bcdf6b4f57"
+ },
+ {
+  "id": "067",
+  "title": "Telegram机器人AI模型集成问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/067-telegram-bot-ai-model-integration.md",
+  "sha256": "4cea3c888f46a44bb9346bfef73652bdee06e5e69beed389880f6c0986fd4550"
+ },
+ {
+  "id": "068",
+  "title": "Telegram机器人服务修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/068-telegram-bot-service-fixes.md",
+  "sha256": "679efd2d02dbb54850fbeb8ea55f729645cef7415cd9f883bfafb550dae37e0f"
+ },
+ {
+  "id": "069",
+  "title": "心跳服务配置优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/069-heartbeat-service-configuration.md",
+  "sha256": "ab9bb7325b68eb6d4c6576c3a9aa77c765a8c59a9b86ddca1bf66e342a476e27"
+ },
+ {
+  "id": "070",
+  "title": "心跳服务与消息发送同步问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/070-heartbeat-message-sync-issue.md",
+  "sha256": "51535ad052958c5fe4d3f6182b5295e168e9d5909a0ad683f285ce9244c31391"
+ },
+ {
+  "id": "071",
+  "title": "语音消息发送问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/071-voice-message-sending.md",
+  "sha256": "3de9e7e5eef44ccf7a7494f0c4db981d252407785a2f21c1b0c8b8593360ca85"
+ },
+ {
+  "id": "072",
+  "title": "服务超时和资源管理优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/072-service-timeout-resource-management.md",
+  "sha256": "260f7a1751cf35302560456dfb10f078f78cc57b2086c7573f38946a51a05799"
+ },
+ {
+  "id": "073",
+  "title": "图像处理和上下文收集功能",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/073-image-context-collection.md",
+  "sha256": "8b36b81c569f26ab846d41b6b1f9edaad5b420aa7e098ba9f6313f4dd657484a"
+ },
+ {
+  "id": "074",
+  "title": "自我反思技能日记功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/074-self-reflection-diary-fixes.md",
+  "sha256": "d93e4cf710faede912ec50ac4531d895df60fbcd9fa9fde64653d115ae3a68cf"
+ },
+ {
+  "id": "075",
+  "title": "Detect按钮功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/075-detect-button-functionality.md",
+  "sha256": "336d923988059369eba72e91e4bbaf25e762f91e3592fbda1c1337797df0e8dd"
+ },
+ {
+  "id": "076",
+  "title": "Detect按钮功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/076-detect-button-functionality.md",
+  "sha256": "b47e4435c643c22c2f536f12f3d5d580d859cc382ff4741b11f5e5611c8e6474"
+ },
+ {
+  "id": "077",
+  "title": "Discord消息桥接功能故障",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/077-discord-bridge-messaging-failures.md",
+  "sha256": "e93a9103e12d856441ca02a4308314d2cc298308d838ff0559dc1d91a3a50727"
+ },
+ {
+  "id": "078",
+  "title": "Discord消息处理问题修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/078-discord-message-processing.md",
+  "sha256": "5ec91389e133f39de44b283834929a3a2f4e432b0c2c85a732510639a098917b"
+ },
+ {
+  "id": "079",
+  "title": "Discord桥接媒体文件处理问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/079-discord-bridge-media-handling.md",
+  "sha256": "8fc615853f23eb151c84425d77085adba55530afa8b5ea492c3a1f3a613fd736"
+ },
+ {
+  "id": "080",
+  "title": "TTS模型下载功能故障",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/080-tts-model-download-issues.md",
+  "sha256": "9b7e14cb184b4ec81f89f84d10b6fdb10b4ea33622e328748f9f71e4f9dd82a4"
+ },
+ {
+  "id": "081",
+  "title": "TTS测试功能配置错误",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/081-tts-test-configuration-issues.md",
+  "sha256": "463ee7e29a83ae9a30f63c731909a6ad7496845c43c008c019c40d339a8d3f6f"
+ },
+ {
+  "id": "082",
+  "title": "Chrome Relay工具集成问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/082-chrome-relay-integration.md",
+  "sha256": "b3b41d6dadca3ebac75fbe5b85bc7794eeacf64de922567f3c2ae6b9060f7d97"
+ },
+ {
+  "id": "083",
+  "title": "系统提示和消息处理优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/083-system-prompts-messaging.md",
+  "sha256": "7d48b797accc80e38221756c0dfc1f3b7ad85bc08cf278954dd6b95fabbae4f2"
+ },
+ {
+  "id": "084",
+  "title": "Discord桥接工具检测机制缺陷",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/084-discord-bridge-tool-detection.md",
+  "sha256": "e39af12385f562cfc2b82aacd359018f7d55a0b364db489c92bae8901969413c"
+ },
+ {
+  "id": "085",
+  "title": "界面滚动和布局问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/085-ui-scrolling-layout-issues.md",
+  "sha256": "d9230fb48687b6cfcc3af0a4113228a5769a7cd9f3239d9517021246c555c51b"
+ },
+ {
+  "id": "086",
+  "title": "技能系统类型和搜索功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/086-skills-type-and-search-fixes.md",
+  "sha256": "422de2de6094fc93b49b4af6043e0acb8f95a95bbdbd804fc5cfe0f5273b8640"
+ },
+ {
+  "id": "087",
+  "title": "聊天流式处理和工具执行优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/087-chat-streaming-tool-execution.md",
+  "sha256": "fd46a704ad5da8710d408af47b35d5a843da2146811f67d997d660d483047f39"
+ },
+ {
+  "id": "088",
+  "title": "PM-088: Telegram Conversation History Lost Due to Stale Message ID False Positive",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/088-telegram-stale-message-id-reset.md",
+  "sha256": "b9128a47e8d6d62e4caa66e60eed8ee1dc8fb4e56dc0a43fed22a28d14d2a42f"
+ },
+ {
+  "id": "089",
+  "title": "工具权限管理用户体验",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/089-tool-permission-ux.md",
+  "sha256": "c1e2c17d5b52404e6e91578fe4e01f0296b28c3dc59338522e7718d376363018"
+ },
+ {
+  "id": "090",
+  "title": "OpenAI工具模式验证修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/090-openai-tool-schema-validation.md",
+  "sha256": "a8b95f5ae6c9827f698041295a35e3bc5a4e3e17e65ef5aa9a94bddf39f650b4"
+ },
+ {
+  "id": "091",
+  "title": "数据库迁移和外键修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/091-database-migration-foreign-keys.md",
+  "sha256": "28652d985f6ab7d681c0ef99733ac6d364e35e371db3fe4c4a8da14968e4ab53"
+ },
+ {
+  "id": "092",
+  "title": "智能体执行和任务管理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/092-agent-execution-task-management.md",
+  "sha256": "ddb238740de2088128d0014462288d07c5e8043c5827f25c0a48b038036011f5"
+ },
+ {
+  "id": "093",
+  "title": "智能体日志持久化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/093-agent-logs-persistence.md",
+  "sha256": "abb6330b790e9193e5831e7781cff4f3f3012f7bc55f5282040283a8e5fd37c9"
+ },
+ {
+  "id": "095",
+  "title": "模型ID解析和配置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/095-model-id-resolution-config.md",
+  "sha256": "f732d7464d7d00fb6d19707bf392087eaadedb0fffef530430052c4d566f776b"
+ },
+ {
+  "id": "096",
+  "title": "系统启动恢复机制",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/096-startup-recovery-mechanism.md",
+  "sha256": "9c153a789a8f35dbf68638b7321f27696d9cadf15d36d87aefffafb4c5c6eb43"
+ },
+ {
+  "id": "097",
+  "title": "提示词优化和性能改进",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/097-prompt-optimization-performance.md",
+  "sha256": "ac1f37c32fa40a2cad43875d660a8610cacec922978b994fbb702baf34609756"
+ },
+ {
+  "id": "098",
+  "title": "任务管理器功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/098-task-manager-fixes.md",
+  "sha256": "d711939b487749c899863ca947733cc40a643fb85427b0cc67a5a7711b29a433"
+ },
+ {
+  "id": "100",
+  "title": "MCP工具名称未清洗导致OpenAI API验证失败",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/100-mcp-tool-name-sanitization.md",
+  "sha256": "1e2ccf831f029aa045c342dd20f87f78a8ab22cce6258178cc663b14921f3406"
+ },
+ {
+  "id": "102",
+  "title": "用户界面展开和滚动异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/102-ui-expansion-scroll-issues.md",
+  "sha256": "6f5a2fa595292942b251b83e2ba258be1d6c0c42c9809cf049226a4557387c9c"
+ },
+ {
+  "id": "103",
+  "title": "推理与工具调用消息间距回归",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/103-reasoning-tool-spacing.md",
+  "sha256": "0131e0f698c47750a4c5652ac6e87a71bb79f35fe5fef94d6dcea4fb5ea0f290"
+ },
+ {
+  "id": "104",
+  "title": "微信渠道集成与语音消息发送问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/104-weixin-integration-voice.md",
+  "sha256": "3bbfe994a670a717fc3195ff5989af59a77fa751de7e953247d1ef3eccbb38ef"
+ },
+ {
+  "id": "105",
+  "title": "技能提取与推理事件流触发异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/105-skill-extraction-reasoning-events.md",
+  "sha256": "35cc57fabf65259c2194061989faa3af2a19fc18b056b31bd766591812035b2d"
+ },
+ {
+  "id": "106",
+  "title": "Copilot 实现对齐与兼容性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/106-copilot-implementation-alignment.md",
+  "sha256": "a5f5705319fb4f1f54fc5c2e60643d7a177a608bb498518096726231c2d70155"
+ },
+ {
+  "id": "107",
+  "title": "Copilot 生成失败错误处理与可观测性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/107-copilot-generation-errors.md",
+  "sha256": "02a9bb78b250cf3034b8ed8e2eb8f90f12be4119e4e8b1487440cd9780b90ff7"
+ },
+ {
+  "id": "108",
+  "title": "IPv4 优先网络请求与 Telegram 连接修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/108-ipv4-telegram-fetch.md",
+  "sha256": "f78a1579a9ad00a952c856886a7e1616db3bac1df09111373cf709e54a0db1c3"
+ },
+ {
+  "id": "109",
+  "title": "API错误处理与异常信息修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/109-api-error-handling.md",
+  "sha256": "59af35adc467d5c2518b55fcb0e070de9cd4e420c6d7adc07403e0b3f8db549a"
+ },
+ {
+  "id": "110",
+  "title": "电脑控制点击与前台焦点争抢问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/110-computer-use-focus-lockdown.md",
+  "sha256": "6511d162b65fbe1ef351a9c9cbc84923ed0ec1e9484d5a3264c72817dcbb3996"
+ },
+ {
+  "id": "111",
+  "title": "电脑控制目标应用定位与启动链路问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/111-computer-use-app-targeting.md",
+  "sha256": "2196b566b8b3ca3baddecf5ceb0e548dc500ff6112d6afad0b2b389a55c60637"
+ },
+ {
+  "id": "112",
+  "title": "QuickChat Hummingbird 捕获信息未正确注入",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/112-quickchat-hummingbird-capture.md",
+  "sha256": "70ed65e95d48bdb2abec351fc7d37096ef1aacbfec9d9474e98f3ff4bb3589f9"
+ },
+ {
+  "id": "113",
+  "title": "截图与图像在工具/MCP链路中的传递问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/113-image-relay-mcp-tools.md",
+  "sha256": "013e70a2b99bd7e878bc56a93c309fd28eb251a2ec6a73d92fc20456810d2542"
+ },
+ {
+  "id": "114",
+  "title": "computer-use 图像结果传递与结构保真问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/114-computer-use-image-output.md",
+  "sha256": "5cae57f640c02301367e527ad0d2d468676b9ac4b8419ff2fecca79ce2dec33a"
+ },
+ {
+  "id": "115",
+  "title": "computer-use 动作执行后的截图与上下文传递问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/115-computer-use-post-action-capture.md",
+  "sha256": "f5aca105fb256bb1fd68ff4fdfb18b57f2cfd8511d68269043cc98d1da38e747"
+ },
+ {
+  "id": "116",
+  "title": "聊天流式渲染与滚动状态同步问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/116-chat-stream-scroll-sync.md",
+  "sha256": "b1f6b8d8e848e3ed1ad3e71f0734341c912e303d5f39688cf0c084dedf5a5d47"
+ },
+ {
+  "id": "117",
+  "title": "聊天消息列表间距异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/117-chat-message-spacing.md",
+  "sha256": "75901401fd812c85cf448c608742fabd507ad38d15d6dad63c1ee4ca75b3d1c5"
+ },
+ {
+  "id": "118",
+  "title": "流式消息渲染与滚动异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/118-streaming-render-scroll.md",
+  "sha256": "5ffec6ea4e18b202713588b3b99b37fe3462ba48f98c672924b592d90d084e6f"
+ },
+ {
+  "id": "119",
+  "title": "新建聊天握手动画协调异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/119-new-chat-handshake-animation.md",
+  "sha256": "0bab058c3b01437a4cd4d8dbb68406d34327d8dabf03849496db20b462c79b7f"
+ },
+ {
+  "id": "120",
+  "title": "线程切换后消息列表空白",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/120-thread-switch-empty-messages.md",
+  "sha256": "a9d8c0c91f5b93b920c52dbfdfe1fa2a5ae243614e17a2abd2e0671a0b27ae18"
+ },
+ {
+  "id": "121",
+  "title": "聊天生成中止导致的线程状态与持久化异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/121-chat-abort-state-sync.md",
+  "sha256": "6d164e0342e0f32e511e156e6d29517150d41e19dad685e47bc39f9396ad92b8"
+ },
+ {
+  "id": "122",
+  "title": "原生通知默认切换与能力对齐问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/122-native-notification-parity.md",
+  "sha256": "5f90cbe646538f14c8b9fe35231307f799229adc7b7dcacc18486d265be78f92"
+ },
+ {
+  "id": "123",
+  "title": "原生通知入场退场动画与显示时序异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/123-notification-animation-timing.md",
+  "sha256": "f6a4078c44194148a8dc90b1f0697db2e04be8f173620d8ab64b8b3e42545790"
+ },
+ {
+  "id": "124",
+  "title": "原生通知视觉样式与主题适配修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/124-notification-visual-theming.md",
+  "sha256": "91050c49f1578685b1a205be7217db09689e513bb6988e1399e146ac8dadb1ba"
+ },
+ {
+  "id": "125",
+  "title": "原生通知手势关闭交互问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/125-notification-swipe-dismiss.md",
+  "sha256": "09f8308fe903bebc319cae18854d78b5db031f542f8b6d2828517b140308bf1e"
+ },
+ {
+  "id": "126",
+  "title": "Generative UI Widgets 在主聊天路径上失效",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/126-generative-ui-active-tools.md",
+  "sha256": "e5bac71ae3b18923309689ed4637f763b1e0853b4c7a66def8e997beb8cb3d0d"
+ },
+ {
+  "id": "127",
+  "title": "生成式界面 activeTools 回归修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/127-generative-ui-active-tools.md",
+  "sha256": "98378762f465a3a450dfa3dc7673570d08dd97b411a76752664121ca579ac099"
+ },
+ {
+  "id": "128",
+  "title": "聊天流式渐显动画异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/128-chat-streaming-fade.md",
+  "sha256": "f60466b2c32f4ddf08b17062c1c0affccb92083f1979dd0c6fa2068bc1a62431"
+ },
+ {
+  "id": "129",
+  "title": "聊天流式淡入动画恢复问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/129-chat-streaming-fade.md",
+  "sha256": "b5313f120752f8cff1404376e603ebb4e73dd3981e463b645551f7ce845120e8"
+ },
+ {
+  "id": "130",
+  "title": "电脑控制在 iPhone Mirroring 下的文本输入修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/130-iphone-mirroring-text-input.md",
+  "sha256": "12420d03b96a1897b0e4cfe9c15fdae86796fcde09f5965a49aa2181c6f26ccc"
+ },
+ {
+  "id": "131",
+  "title": "Windows 下卡顿与闪烁",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/131-windows-flicker-and-jank.md",
+  "sha256": "44171e4dbe7a5dca6c5befb301680b66fa4321f0221851d6bcde0496cf788d59"
+ },
+ {
+  "id": "132",
+  "title": "macOS Liquid Glass 视觉效果回退修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/132-macos-liquid-glass.md",
+  "sha256": "5bc2623ede121f45d0f7c69e8a36d16e87d28b21deeeb4424e9182f45054854b"
+ },
+ {
+  "id": "133",
+  "title": "Appshots 快捷键守护进程与路由触发故障",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/133-appshots-hotkey-daemon-routing.md",
+  "sha256": "0e3d8c42ea8eae89631cc322395a9cd37e693a5e3393f450d691e3cf0cdfa1ea"
+ },
+ {
+  "id": "134",
+  "title": "Appshots 截图飞行动画与落点定位问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/134-appshots-animation-targeting.md",
+  "sha256": "38da0b368d5fe330995bdd75de14d539cb2ac68489a1b4cf4798c27a1e9587aa"
+ },
+ {
+  "id": "135",
+  "title": "Appshots 快捷键在守护进程空闲退出后静默失效",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/135-appshots-hotkey-daemon-idle-shutdown.md",
+  "sha256": "2235ba71fb489b6422f9b018b7addca8e19fa5b605dd0d60caf744df4296c8f2"
+ },
+ {
+  "id": "135",
+  "title": "主进程内存暴涨与 OOM 排查修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/135-main-process-memory-oom.md",
+  "sha256": "3945ef4f573f38a105bfc4163a091e25ed042a5ff2e9e10ac3c33e84fd465752"
+ },
+ {
+  "id": "136",
+  "title": "活动记录器性能卡顿优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/136-activity-recorder-jank.md",
+  "sha256": "5b48e1046c21ad036c8f9fd53edaf9ce8f5b675b65ddf1ae2e976cf3c46e6ae5"
+ },
+ {
+  "id": "137",
+  "title": "网站文档部署路由与产物清理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/137-docs-deploy-routing.md",
+  "sha256": "55697bb1ca1362b9117e8281bcc6c9bd31ada3574051c07cb67c09063d8387a8"
+ },
+ {
+  "id": "138",
+  "title": "Claude 订阅回复抓取与转录补全问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/138-claude-subscription-response-recovery.md",
+  "sha256": "4d3929b8deef6d1b64e51069a8f4b5c2dde90b7ca76072bb9328908f367356a9"
+ },
+ {
+  "id": "139",
+  "title": "Claude 订阅文本来源切换与模型适配问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/139-claude-subscription-transcript-source.md",
+  "sha256": "f36f46f872a2edf3bd813a56c0d89d02f619bb6510cc1b4c60000ad1b4ebccb5"
+ },
+ {
+  "id": "140",
+  "title": "Turn-end reason 静默丢失与一等公民 Tracing 基础设施",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/140-agent-operation-tracing.md",
+  "sha256": "ffadb082b48c56750d33acc40efdb81d0ac736e92ff069d7730e2a0d54f9b1a7"
+ },
+ {
+  "id": "140",
+  "title": "图片编辑引用与多图参数修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/140-image-edit-reference-handling.md",
+  "sha256": "53be672c009357ee08b4c0de2629180711f11fba3a27912f9a3b11341d54147c"
+ },
+ {
+  "id": "141",
+  "title": "焦点环被裁剪的界面溢出问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/141-focus-ring-clipping.md",
+  "sha256": "74c6ec15c5d830ee313f1a1d35ee585e868a091b98b7dd777302603ce44ccb0e"
+ },
+ {
+  "id": "142",
+  "title": "关于页徽章与 Logo 展示样式问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/142-about-badge-layout.md",
+  "sha256": "64673b3698e6abf6af5dee02652ea2bfd4e07a61afc9dec0882df232a1138bdd"
+ },
+ {
+  "id": "143",
+  "title": "压缩后 Context Usage 不降 & 下一次发送重复触发压缩",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/143-compaction-ineffective-token-budget.md",
+  "sha256": "081c073cc9cc29a3ad42b4d34a6dd8861605f5fa52c8a1db2a46ac66172fd025"
+ },
+ {
+  "id": "144",
+  "title": "有序/无序列表标号与文本被拆到两行 + 标题渲染扁平",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/144-streamdown-list-marker-detached.md",
+  "sha256": "14459f025e0b7cc1f690fdb29ef2607d575bfc6f27267ffc167e162ca5b0024f"
+ },
+ {
+  "id": "145",
+  "title": "聊天消息列表滚动抖动修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/145-chat-scroll-jitter.md",
+  "sha256": "0f35116c72cdef3a8af0e300a82cc75045f20b6142adfd6f40d75135be7ab10a"
+ },
+ {
+  "id": "146",
+  "title": "标签栏圆角同心嵌套修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/146-tab-pill-radius-nesting.md",
+  "sha256": "b324ac8e9559081ef3adc50a486a9ccdcea5166390a96250c8272ac437429977"
+ },
+ {
+  "id": "147",
+  "title": "统一UI悬停/选中态为灰色",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/147-unify-hover-color-muted-grey.md",
+  "sha256": "8188a5852ceb7c17a7215b575698eb2e6a7ecee48d8f936496690b35f32fedf4"
+ },
+ {
+  "id": "148",
+  "title": "构件面板全屏模式布局与交互修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/148-artifact-fullscreen-panel-fixes.md",
+  "sha256": "778c1dbaee943f80b00617818a3962ecaa0014183d3cf5af44a88ba0ffc80536"
+ },
+ {
+  "id": "149",
+  "title": "Artifact 面板导致顶部区域与按钮重叠",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/149-artifact-panel-overlapping-elements.md",
+  "sha256": "e54255d93cef08e299dbc6967caa16d78e9ffc61ee9ea1408015786ae1ec4ccc"
+ },
+ {
+  "id": "150",
+  "title": "修复实时编程模块视觉错误",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/150-fix-live-coding-block-visuals.md",
+  "sha256": "c5440f3be254a46af574f145fd5a500acb34630818fc0600294470757085ae6a"
+ },
+ {
+  "id": "151",
+  "title": "推理工作量显示问题修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/151-composer-reasoning-effort.md",
+  "sha256": "288d8c19e3c88b6ff879c7dfb0f925696c8840f0235b0cbd08be1c230b7306ee"
+ },
+ {
+  "id": "152",
+  "title": "侧边栏卡角与窗口圆角保持同心",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/152-sidebar-concentric-corners.md",
+  "sha256": "e3a04c31c03b93e8957ef0da540c7eac93e133320d627bb105d34671a577514c"
+ },
+ {
+  "id": "153",
+  "title": "预览功能改进",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/153-preview-improvements.md",
+  "sha256": "1da38c9e942ac11403bf30fe3aac05c96b62243a7bf47469a86c66a573e7833b"
+ },
+ {
+  "id": "154",
+  "title": "聊天自动滚动和底部固定问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/154-chat-autoscroll-pin-bottom.md",
+  "sha256": "947f7db5e0871f60ff760feb379e6ed9a0d93e6bf40a889331258ba1ecc4f953"
+ },
+ {
+  "id": "155",
+  "title": "消息消失（线程状态破坏）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/155-vanishing-messages-thread-state.md",
+  "sha256": "9c243ecf66503cab715a5a10e9912093e641ac661b67806f13daa2ef6594d858"
+ },
+ {
+  "id": "156",
+  "title": "重新生成时界面闪烁",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/156-regeneration-ui-flash.md",
+  "sha256": "0bf9d712b4a31cb153a6e2f8295ecd46dd7e21de4f4ee9b4100f5e5691c7ffc2"
+ },
+ {
+  "id": "157",
+  "title": "AI SDK v7 迁移问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/157-ai-sdk-v7-migration-issues.md",
+  "sha256": "52813a7adb27c186d7130dd1c0903336ab30b6bed11407ace4fade3fec60e4a3"
+ },
+ {
+  "id": "158",
+  "title": "写作器UI细节问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/158-composer-visual-glitches.md",
+  "sha256": "f7d849226b23c82430603ae3753730da8aba0e2b045bc59e503d4da0fbcf05b9"
+ },
+ {
+  "id": "159",
+  "title": "工件侧边栏UI修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/159-artifact-sidebar-ui-fixes.md",
+  "sha256": "63f52f303e5af34594b937a23d8477f4887bb7685c45f7314b1ba150f881014b"
+ },
+ {
+  "id": "160",
+  "title": "macOS菜单栏托盘图标样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/160-tray-icon-macos-glyph.md",
+  "sha256": "21891eb1e29cbb53f2cb7705211729bb27c47d6baf6ee8bf23c15b71e2ef4a16"
+ },
+ {
+  "id": "161",
+  "title": "聊天生成错误与模型选择修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/161-chat-error-model-preservation.md",
+  "sha256": "4a7339894129d64c5fc0a95a068cf548b86153868c4e458ba69d32117154b6e3"
+ },
+ {
+  "id": "162",
+  "title": "聊天线程状态事件锁定与回归测试",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/162-chat-thread-state-regression-tests.md",
+  "sha256": "82bfcf6f50c7ff3f5fa78f1442770639d200fb554013f0bf93c74ee3c7117b98"
+ },
+ {
+  "id": "163",
+  "title": "Windows 98 主题实现与修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/163-win98-theme-implementation.md",
+  "sha256": "f763101a8a5e542d7b5f66ecd58c61d1ce03741abb1869416cbaa259016cd98f"
+ },
+ {
+  "id": "164",
+  "title": "Win98主题样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/164-win98-theme-fixes.md",
+  "sha256": "8e4e1ee7d88c0716839be593b89a13bf8a136bf821b373dbf6b842cb79fdfbfe"
+ },
+ {
+  "id": "165",
+  "title": "Win98 主题发送按钮样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/165-win98-send-button-fixes.md",
+  "sha256": "51157e0c4276a9e091d98d28679847c64b164dcaada2ba2ddc7bfb7245f7bee9"
+ },
+ {
+  "id": "166",
+  "title": "Win98主题计数徽章样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/166-win98-badge-positioning.md",
+  "sha256": "cd111f9fc3c6d95d224c4f0052a407b347f2afc1947365d0286640d15e29db51"
+ },
+ {
+  "id": "167",
+  "title": "Win98 主题面包屑定位修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/167-win98-breadcrumb-positioning.md",
+  "sha256": "82354b3ca19597fadd00b49fcf97c0337bc9f0e8a2705299b5fe100690fae629"
+ },
+ {
+  "id": "168",
+  "title": "Win98 主题工件停靠栏样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/168-win98-artifact-dock-styling.md",
+  "sha256": "418f716f7b4017d7d35dfb92677ee5521858ca0970b7c85fbf23c78d4dcb6b9b"
+ },
+ {
+  "id": "169",
+  "title": "聊天功能弹窗修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/169-chat-capabilities-popover-fixes.md",
+  "sha256": "d360c786e9c082b0d8d5faa1dc87756d07a09d3ae04916ca13b0fc6b9cf89c41"
+ },
+ {
+  "id": "170",
+  "title": "主题上下文状态与闪屏修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/170-theme-context-state-fixes.md",
+  "sha256": "4af13e2db63d9aeeb99ff4b39ecd29fbfdc4e23be0d855be8bc31171054d55aa"
+ },
+ {
+  "id": "171",
+  "title": "动态主题切换窗口形状修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/171-live-theme-window-corner-fix.md",
+  "sha256": "57cab6cdf463a705285385b0600d66cf5578970987448bb433425799aee05ea7"
+ },
+ {
+  "id": "172",
+  "title": "Win98主题样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/172-win98-theme-styling-fixes.md",
+  "sha256": "980cef3fd5b0de3b83da7bf6fb3c4d7b9fa081b477da879cd64431c3b305a221"
+ },
+ {
+  "id": "173",
+  "title": "设计模式选框支持真实鼠标操作",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/173-design-mode-marquee-real-mouse.md",
+  "sha256": "8f4e3ef9414cf0b93c425d5afeca3064be6c9c6c00be41cc1cc86c7d7aae3872"
+ },
+ {
+  "id": "174",
+  "title": "区域悬停高亮对齐",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/174-region-hover-highlight-alignment.md",
+  "sha256": "65d7df71d0e50d2399a14dae0a7dd2fa23137a7569ad9f1ad74066d73ae69bb7"
+ },
+ {
+  "id": "175",
+  "title": "聊天加载卡死修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/175-chat-loading-stuck.md",
+  "sha256": "cda146e49685b365236ac9a0ea6ebbfa37e5e45c0b1367ce9c9dff7ea2d383ba"
+ },
+ {
+  "id": "176",
+  "title": "Win98 主题视觉优化",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/176-win98-theme-visual-polish.md",
+  "sha256": "6dffc006b8fe2d394a2f6dd2b39e664e3c6b4648726b16986795ddcb999a7118"
+ },
+ {
+  "id": "177",
+  "title": "复古窗口圆角渲染修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/177-retro-window-corner-arc-fixes.md",
+  "sha256": "e6406af0a0072ea0d262b16fa345dee295be3b90d41ca5872333bc2ad319b254"
+ },
+ {
+  "id": "178",
+  "title": "复古主题滑块样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/178-retro-theme-slider-styling.md",
+  "sha256": "ccff4cbb7a7ecda28702ed64d1ea79e12bed6052a5d05c30fc478ead4f48bfda"
+ },
+ {
+  "id": "179",
+  "title": "停靠栏和标签页布局对齐修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/179-dock-and-tab-layout-alignment.md",
+  "sha256": "cd81154081829f6d91191f74e8dd86370e3ae44703d214fe3103f642d32d57c9"
+ },
+ {
+  "id": "180",
+  "title": "WinXP悬停与标签页视觉效果修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/180-winxp-hover-and-tab-visual-fix.md",
+  "sha256": "0344788732123c87a13fe61b70ab854ed0d1b84643883ce8c397ee6bb2ef507a"
+ },
+ {
+  "id": "181",
+  "title": "Longhorn主题视觉修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/181-longhorn-theme-visual-fixes.md",
+  "sha256": "8f19544dc0f3f0ef2626c5cc07487e41bf7bfcb45e7e73414ec855d2f40b329b"
+ },
+ {
+  "id": "182",
+  "title": "Longhorn 主题样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/182-longhorn-theme-fixes.md",
+  "sha256": "eca2184e3394378145df7413c9c45e6fb496cd435098f3255547c0776749d26e"
+ },
+ {
+  "id": "183",
+  "title": "聊天预生成状态闪烁问题修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/183-chat-pregeneration-status-flash.md",
+  "sha256": "a58cb973ab6e99c9a900c2c4eb48cd4455005aa3767d590640531a9037a24875"
+ },
+ {
+  "id": "184",
+  "title": "代码块头部 UI 调整",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/184-code-block-header-ui.md",
+  "sha256": "d4bc26a92e9726ec74d97072e2e4f07f4ebeda38478ac77b531349da0cb80791"
+ },
+ {
+  "id": "185",
+  "title": "计算机使用功能的画中画集成修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/185-computer-use-pip-integration.md",
+  "sha256": "a9a7d0602e914e1882f26fbc463f9406ed5a5c23a0cad503dcd6b99b7bdd3f89"
+ },
+ {
+  "id": "186",
+  "title": "Windows 并行任务时\"无响应后自动退出\"",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/186-windows-parallel-task-freeze-exit.md",
+  "sha256": "4a8cdff26315104787aca531e0ad56beee0f5372d4b017549f78877290de711a"
+ },
+ {
+  "id": "187",
+  "title": "计算机使用功能实现",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/187-computer-use-api.md",
+  "sha256": "dda6216f3cad8674457eaa6b3cf56976e1a6b3053a55b505df72e85074535c61"
+ },
+ {
+  "id": "188",
+  "title": "子代理流式内存溢出与空结果消息修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/188-subagent-oom-empty-message.md",
+  "sha256": "9e141cf0127d3896a1add008fced95d24b212234a3821bd1cceedfe1e31f0835"
+ },
+ {
+  "id": "189",
+  "title": "计算机使用按键报告与元素索引修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/189-computer-use-reporting-fixes.md",
+  "sha256": "f05be49cf96c31d69ed0985424e31fb3b67791854c2926c2cc2af64a77ad5a24"
+ },
+ {
+  "id": "190",
+  "title": "Crew面板跳转与导航修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/190-crew-panel-navigation-fix.md",
+  "sha256": "a945c669fce71b2c3fc7341074d3415c1ea0f6441fc4895a988eb9fd42e30eeb"
+ },
+ {
+  "id": "191",
+  "title": "Chrome Relay 收据准确性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/191-chrome-relay-receipt-accuracy.md",
+  "sha256": "d5724cef9ccff8aab810f94bc3ca39d011bdae26cc2c8a2ae20c8d26950ee252"
+ },
+ {
+  "id": "192",
+  "title": "电脑使用焦点窃取修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/192-computer-use-focus-theft.md",
+  "sha256": "2914771ff0bbb723e1f931f74fcc0ec7672bb66d1256f2860e248e7d641859e5"
+ },
+ {
+  "id": "193",
+  "title": "加载动画显示修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/193-loading-animation-fixes.md",
+  "sha256": "6ae9c04fc8691bffef97907976e955ae1d70c8dca64e5ff920d5831471d3f388"
+ },
+ {
+  "id": "194",
+  "title": "线程数据完整性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/194-thread-data-integrity.md",
+  "sha256": "a668cdac3aa51b8d9aee37ef473ec250a23662f08febee6a49fa5570f11a6d72"
+ },
+ {
+  "id": "195",
+  "title": "Windows 98 扫雷器 UI 改进",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/195-win98-minesweeper-ui-refinements.md",
+  "sha256": "f8b07030d70290ba025a01f444b8297bcba98e028af2484d80a0650a48e61294"
+ },
+ {
+  "id": "196",
+  "title": "长会话中渲染进程 OOM 崩溃（\"闪退后自己重启\"）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/196-renderer-oom-live-stream-payloads.md",
+  "sha256": "a5ef8b362ae96db55544c130d437173a9af93351d86f3d809a6fd51b3d030365"
+ },
+ {
+  "id": "197",
+  "title": "主进程 V8 heap OOM——AI SDK 逐 chunk 全量克隆风暴",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/197-main-process-oom-uimessage-clone-storm.md",
+  "sha256": "9ccfca42cd841abd0c0417ea678e0d8c013cd0c438f6878fac78ce99c4f624f0"
+ },
+ {
+  "id": "198",
+  "title": "截图编辑器工具栏与标注颜色选择改进",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/198-capture-editor-redaction-ui.md",
+  "sha256": "5a46d4abba5ecbfdb57ab8e63e8af9d66229182ebb37cb18bb386b0f364ce3e9"
+ },
+ {
+  "id": "199",
+  "title": "引用时间线悬停选择问题修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/199-reference-hover-select-fixes.md",
+  "sha256": "8c8972b284b133288e1c790d146669051749b76173ed4dfb60afc8f10a1243c0"
+ },
+ {
+  "id": "200",
+  "title": "触觉棘轮与时间线交互修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/200-haptic-ratchet-timeline-interaction.md",
+  "sha256": "f4294a4606c1843c72fe629c9fb48ba9b885216b62a85cb0edd366a76d4a5f39"
+ },
+ {
+  "id": "201",
+  "title": "时间线悬停卡片修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/201-timeline-hover-card-fixes.md",
+  "sha256": "c6e965d9916bab3c3e4bd61abd2e8a26f196806e859fb0c55fc621a4d8ce1445"
+ },
+ {
+  "id": "202",
+  "title": "Crystal 结晶功能开发",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/202-crystal-feature-development.md",
+  "sha256": "8a3d1de413d96d124f5ae9a6f88c6ef5124d39d5c9743cabf237e322cd4f8410"
+ },
+ {
+  "id": "203",
+  "title": "预览底部编辑器停靠与接近行为修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/203-preview-composer-dock-proximity.md",
+  "sha256": "6c9017cc0f8602758b6fb9877789eeb839ac562847ba64fdd76d040f3c7846a3"
+ },
+ {
+  "id": "204",
+  "title": "预览专注模式编辑器生命周期与胶囊样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/204-preview-focus-mode-composer.md",
+  "sha256": "cdffd7aea22aadc31a4817c2840aab934a1f4e4c15149258f277be6bb2eee2ee"
+ },
+ {
+  "id": "205",
+  "title": "引用选择器与线程转录源修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/205-references-picker-transcripts.md",
+  "sha256": "2863e3143aba4d6c2df26d96bf18c109beebcf87eb0017db56ff8312ed972d97"
+ },
+ {
+  "id": "206",
+  "title": "预览区点击折叠交互修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/206-composer-collapse-behavior.md",
+  "sha256": "a5d598a58575db6f5b5aa80c9cdbb8c6ba9120b8ab8a9596027de7c3ba558190"
+ },
+ {
+  "id": "207",
+  "title": "侧边栏停靠与专注模式布局修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/207-dock-focus-mode-layout.md",
+  "sha256": "a921773d3f076e37358938a1eb23ea9c0c766ebf15c137a0cf67e0a61da5694e"
+ },
+ {
+  "id": "208",
+  "title": "顶栏输出按钮停靠修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/208-top-strip-outputs-button-dock.md",
+  "sha256": "7af1c59b56fb65f191ab79833197ad1cdcc0638cba0d3e11af5039b3ce698b86"
+ },
+ {
+  "id": "209",
+  "title": "工作区差异查看器修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/209-workspace-diff-viewer-fixes.md",
+  "sha256": "ba75aaabf3a423e302031854156647ca4b6f5321c2fd69b0262b7c13f9dadd1d"
+ },
+ {
+  "id": "210",
+  "title": "流式生成期间整页卡顿（主线程饱和）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/210-streaming-jank-main-thread-saturation.md",
+  "sha256": "e687d5b3bf42fa9ae5ae4521b8bc8c3e8811b202cc2f32c6d190bb7e74270136"
+ },
+ {
+  "id": "211",
+  "title": "输出净化与诊断地址采集修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/211-output-sanitization.md",
+  "sha256": "2f0131cb7f07286924f6f588923212fe521aa1332c04c372c8d7155610dee508"
+ },
+ {
+  "id": "212",
+  "title": "图片上下文成本处理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/212-image-context-cost-handling.md",
+  "sha256": "ad87de77575d2f19f260c5760d0c2c4c7809dce7591563e448053938f6cac587"
+ },
+ {
+  "id": "213",
+  "title": "评估框架修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/213-eval-framework-fixes.md",
+  "sha256": "53541811301575c681bddd6f60b93d71af8a5266fa0d6850c56241ac398f9a23"
+ },
+ {
+  "id": "214",
+  "title": "应用冻结与空白重试修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/214-app-freeze-retry-fixes.md",
+  "sha256": "e36353ec7d558af65eb76a9fd507acb7d35484299b732e6b51844e367c9c7610"
+ },
+ {
+  "id": "214",
+  "title": "原生生图工具（hosted tool）报错且图片不展示",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/214-hosted-image-generation-tool.md",
+  "sha256": "429ed5df9dd0c157ee29500128e57c4f471439f94737889b40bb339275c7cfb3"
+ },
+ {
+  "id": "215",
+  "title": "FrontierHarness 评估框架修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/215-frontierharness-eval-fixes.md",
+  "sha256": "2f6fe4c3b59899c9d5a9be2894768348d2d1d906a62e48d4c6bad8677c9e88d5"
+ },
+ {
+  "id": "216",
+  "title": "托管图片生成工具结果处理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/216-hosted-image-generation-tool-results.md",
+  "sha256": "6ba5ff1d49d8d20dd6fbf8bd466642c6d7a54a6cdba595e95fa69efbd34be3b2"
+ },
+ {
+  "id": "217",
+  "title": "FrontierHarness 评估更新",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/217-frontierharness-eval-updates.md",
+  "sha256": "c248c7b171b2e54f231129620fce22292df30b3d30952b668c960105c3529dca"
+ },
+ {
+  "id": "218",
+  "title": "图像生成模型配置强制执行",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/218-image-gen-model-enforcement.md",
+  "sha256": "de33e85a22b6d93f58d0dd99ba95645dbe5091c8b95b9a068037b91e2c5071cc"
+ },
+ {
+  "id": "219",
+  "title": "工具视觉与图像载荷处理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/219-tool-vision-image-payload.md",
+  "sha256": "bf903c73f8a16d321dcc081918b6c96f025b77978fadf951825041124efce342"
+ },
+ {
+  "id": "220",
+  "title": "回合结束事件扇出与回填",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/220-turn-end-event-fanout.md",
+  "sha256": "7e4adedd17742c730f2a3659a0d899b799eabaca0b570225a034de83275a5e9b"
+ },
+ {
+  "id": "221",
+  "title": "代理图像处理与上下文压缩修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/221-image-context-and-delivery.md",
+  "sha256": "42751c0196809ab2e48c384fd135c7275977e2adfc00c26f4a880b817be59612"
+ },
+ {
+  "id": "222",
+  "title": "代理提示词规则加固",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/222-prompt-rule-hygiene.md",
+  "sha256": "93623e12582a8fda58d4ada67b8f5c2b7d4c142180552d0f2ed92dc781963eec"
+ },
+ {
+  "id": "223",
+  "title": "Bash 命令输出与超时控制",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/223-bash-command-resource-limits.md",
+  "sha256": "c1bdbe956680f262930be49ea18fcf9cf7e07d790b104fe470bf9dd3f52a2eba"
+ },
+ {
+  "id": "224",
+  "title": "生成重试与输出文件处理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/224-generation-retry-output-handling.md",
+  "sha256": "b98eaa653c1f8cc096d726f3f0c459b2d1ea22a9b3e4f23ff0ebcfd1175c01e7"
+ },
+ {
+  "id": "225",
+  "title": "Been：提交勾选框、项目接力、时间语义与跨 Thread 原文读取",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/225-been-handoff-reminder-and-time-recall.md",
+  "sha256": "8d281384739217f8a65ce4136c9a485faf47a804bb4d0efeb73a621c0997eaa0"
+ },
+ {
+  "id": "226",
+  "title": "多轮会话中断后无响应：取证进行中",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/226-zachary-multiturn-no-response.md",
+  "sha256": "0eb7f209841c99f44f24a9db0fd0a6696f4a21d0a0e1a27aa203c46df42f9032"
+ },
+ {
+  "id": "227",
+  "title": "Read 字节分页跳过未读行",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/227-read-byte-pagination-skips-unread-lines.md",
+  "sha256": "d23ab5d7ce5dead903a71522c60c82d7f0b8e5704f20cfb60616719878cb735e"
+ },
+ {
+  "id": "228",
+  "title": "二次工具压缩保留错误完整性回执",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/228-compaction-preserves-false-complete-receipt.md",
+  "sha256": "c9ca45f46baaae6db8cccb8583f54979080438f8c94dcebe3b2dc1c58c35a645"
+ },
+ {
+  "id": "229",
+  "title": "线程发现 CLI 的 JSON、帮助与范围契约",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/229-thread-list-cli-json-help-and-source-scope.md",
+  "sha256": "acac0f7fe625f09157e1167cf820602ea158193f999d3afa36089cd6568458c8"
+ },
+ {
+  "id": "230",
+  "title": "RTK 安装包路径与执行链路",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/230-rtk-packaged-path-and-shell-invocation.md",
+  "sha256": "5ae1171770f5177ba740a22278a41aae075541deda6bef6277cf906e61584eb5"
+ },
+ {
+  "id": "231",
+  "title": "v0.4.40：发布范围与验收边界",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/231-v0440-release-scope-and-gates.md",
+  "sha256": "b6515f45172d0c6a9e55bba649de4eeb07a8026a6c5608dfce81b928e7bf1774"
+ },
+ {
+  "id": "232",
+  "title": "Discord feedback: menu positioning, HTML toolbar and Gemini continuation",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/232-discord-menu-preview-and-gemini-continuation.md",
+  "sha256": "060d8804d3240991cc6cae859af8bdf589702fa13ae5ec5af63888188fc9cacd"
+ },
+ {
+  "id": "233",
+  "title": "Alma v0.4.41 release",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/233-v0.4.41-release.md",
+  "sha256": "17e6fab942ce055dc930f722d28d0c777aadca3b654025938b62e8846997dd44"
+ },
+ {
+  "id": "234",
+  "title": "Cross-thread reminders and lightweight time clues",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/234-time-clues-and-read-only-boundaries.md",
+  "sha256": "16388ce195862dcc46f829b3b0a41466eb348e343f07c2930d55af5de4fcf768"
+ },
+ {
+  "id": "235",
+  "title": "时间线索对话框对齐与紧凑布局修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/235-time-clues-ui-layout.md",
+  "sha256": "cd6fcaad03064109dc6dfc8b767e4c26493568d2784bfb593907085d1bfc3064"
+ },
+ {
+  "id": "236",
+  "title": "任务卡片与智能体面板 UI 修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/236-task-card-agent-panel-ui.md",
+  "sha256": "b93cc4dd736036795adf6ca80546c3a790119ef3bd72f60c940179e4cbbc052b"
+ },
+ {
+  "id": "237",
+  "title": "代码块头部样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/237-code-block-header-copy.md",
+  "sha256": "f67514c313016416154d12001bcc0bba58263c5e7ebbf2bca2ab73fe66f4d402"
+ },
+ {
+  "id": "238",
+  "title": "任务卡片头部样式修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/238-task-card-header-layout.md",
+  "sha256": "91391e4c4a5c4a6824dadbaaaf767c2279ecf538a9584f5953d7dc19590593d0"
+ },
+ {
+  "id": "239",
+  "title": "AI 模型流式响应与代理兼容性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/239-ai-model-streaming-fixes.md",
+  "sha256": "fc026db9d78ae0bfce464de948fd54fba25bc56ae846de332ab9c78cea661105"
+ },
+ {
+  "id": "240",
+  "title": "聊天消息统计行图标与对齐修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/240-chat-tally-line-icons-alignment.md",
+  "sha256": "a96af70e3783db94888c935bb34583dd73e507789dac99e4497ee080f6d73192"
+ },
+ {
+  "id": "241",
+  "title": "聊天消息发送时间提示与日期分隔修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/241-chat-send-time-tooltip-day-divider.md",
+  "sha256": "5b37f2b81598d0949e8145a33357f636611f9fd970a02c25bcb9289d5b5ec8e9"
+ },
+ {
+  "id": "242",
+  "title": "活动时间线开关与轨道对齐修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/242-activity-rail-timeline-switch-alignment.md",
+  "sha256": "39ce23b822417b70b510630aef2023bbe70f0f1dfcc0fb816ed9a7540a353084"
+ },
+ {
+  "id": "243",
+  "title": "聊天上下文信息展示调整",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/243-chat-context-presentation.md",
+  "sha256": "64040a8f620720276191724cc119d267a28c060d679942d0b30bfc3f2c4a34f1"
+ },
+ {
+  "id": "244",
+  "title": "聊天实时工具活动高度跳动",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/244-chat-live-tool-activity-height.md",
+  "sha256": "90343ca547c31b75b0808eea50d4750d139cecb268b713a84718e1bbf006a0d5"
+ },
+ {
+  "id": "245",
+  "title": "时间线索未读点修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/245-time-clues-unread-dot.md",
+  "sha256": "8e1aee27234b8e8a744d03516720b4dfc4ca049f0979f6d29cf86c9da4c246f8"
+ },
+ {
+  "id": "246",
+  "title": "工件坞窄布局问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/246-artifacts-dock-narrow-layout.md",
+  "sha256": "8dd5193a69c0dd70a2ac132f38f7239587e6acae22cdcb18432fb4e67d933bb6"
+ },
+ {
+  "id": "247",
+  "title": "消息行间距调整",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/247-message-row-gutter-widening.md",
+  "sha256": "533f2a119163340340a7f6097ddf72fb9c7b871e10599b09f53c0be0d6430261"
+ },
+ {
+  "id": "248",
+  "title": "手动压缩把上下文从 88% \"压\"到 513%",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/248-manual-compaction-513-percent-giant-turn.md",
+  "sha256": "8535ba09863f091c84f0dff3d2cc9aeff4871432fb00328a0fed698e93b5675e"
+ },
+ {
+  "id": "249",
+  "title": "上下文压缩回归修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/249-compaction-regression-fixes.md",
+  "sha256": "35ba1e12cc063c7ed7a99c3a7fcf0ad16596a9e3ba1f1fd7410a8765d1c7fb6a"
+ },
+ {
+  "id": "250",
+  "title": "团队连接稳定性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/250-team-connection-stability.md",
+  "sha256": "e6a93862bcf679926282f05b8e0631142215cd2709ab0c9c1c30680a56bac9b9"
+ },
+ {
+  "id": "251",
+  "title": "项目模型与思考级别配置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/251-project-model-thinking-config.md",
+  "sha256": "939250679b4ff731260ca94ea0a9ff2c4a2df9ff23a2189902d17988cb339df6"
+ },
+ {
+  "id": "252",
+  "title": "聊天引用与提及修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/252-chat-reference-mention-fixes.md",
+  "sha256": "7a7a886edbec310b643a90afa56682dfe5dab9c8424117513188361a23f17525"
+ },
+ {
+  "id": "253",
+  "title": "侧边栏对齐修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/253-sidebar-alignment-fixes.md",
+  "sha256": "48f25440034e5cd4d15d932eeb143fa45d8d85b84ba24e9f4464b822e9eee2e0"
+ },
+ {
+  "id": "254",
+  "title": "上下文压缩触发与线协议修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/254-compaction-trigger-and-wire.md",
+  "sha256": "36e60cd997962eb4ce92bb980d51907d2066038d88a0e894a0ad756967ba9884"
+ },
+ {
+  "id": "255",
+  "title": "团队频道同步与邀请修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/255-team-channel-invite-sync.md",
+  "sha256": "be319978ad82b229695e14aa92d2e4eafdf2d77f561c07cd52e35634256b630c"
+ },
+ {
+  "id": "256",
+  "title": "导航栏历史按钮布局修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/256-nav-history-buttons-layout.md",
+  "sha256": "f59ebc2b8dc6a0535ef1b4391c53ece8b18d56b965765ce6aacf45cc5ff289d9"
+ },
+ {
+  "id": "257",
+  "title": "后台代理运行时的对话轮次状态修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/257-background-agents-turn-state.md",
+  "sha256": "8e950c7b6f937b94ee4220d0a7a4d71f8a6549e8cbaabc9751b7cd4fa7c21d39"
+ },
+ {
+  "id": "258",
+  "title": "时间线索引用处理",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/258-references-time-clues.md",
+  "sha256": "b8e08c3189bc34ebdd6c85eaaf260e1c9ffcf222a3331d82a8def491a793f1bb"
+ },
+ {
+  "id": "259",
+  "title": "工件查看器界面问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/259-artifacts-viewer-ui-issues.md",
+  "sha256": "ec560ebf916106667ac73d70a9f22702ace95ff1de47bf6ae1a95306af643fb9"
+ },
+ {
+  "id": "260",
+  "title": "时间线索日历弹出与日期选择修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/260-time-clues-calendar-fixes.md",
+  "sha256": "61c5958d2bcb0f3d5c8d9d854c0cfee9982a899bc765076b06fe649d6b2c15cd"
+ },
+ {
+  "id": "261",
+  "title": "Agents 设置页面 UI 修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/261-agents-settings-ui.md",
+  "sha256": "88b3f672f5d05b468d9d83d1a8b2fe18a47e20d81e63d38501b1647dcc321cdd"
+ },
+ {
+  "id": "262",
+  "title": "引用面板与编辑器界面修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/262-references-composer-ui-fixes.md",
+  "sha256": "05af3c5f20bb84a6aba405d696b75bd5211e6ccef98a81855e7291330671714e"
+ },
+ {
+  "id": "263",
+  "title": "引用功能界面修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/263-references-ui-fixes.md",
+  "sha256": "17e0a3472599743c474b7d99135c8dc508f6dfc14f058af13a163b31e5d0d921"
+ },
+ {
+  "id": "264",
+  "title": "iOS 聊天视图滚动与回复定位修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/264-ios-chat-scroll-reply-position.md",
+  "sha256": "8afc44e36d3bdf51a865752a4fe69dde1055f0e76dc0371b2d2d5f24be2743c8"
+ },
+ {
+  "id": "265",
+  "title": "临时引用过期与编辑器焦点修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/265-temporary-reference-expiry-caret.md",
+  "sha256": "cce38196f6619d156c1c1288f754dff131c4dae52cd700a263d95aca5b98c209"
+ },
+ {
+  "id": "266",
+  "title": "手机端「渲染不出 message card」——两台桌面端争抢同一中继配对",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/266-mobile-relay-pairing-takeover-war.md",
+  "sha256": "e7b7d9acc847667b231f2804b3b855c2be206c6c650b7438c18790bab886ade6"
+ },
+ {
+  "id": "267",
+  "title": "手机端「有些 thread 不显示消息」「新 thread 发送后看不到，退出再进才有」",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/267-ios-relay-tunnel-liveness-and-instant-send.md",
+  "sha256": "a227b213577b712f69888098080dd956e36940344b396f4b78f5252e9fc462cd"
+ },
+ {
+  "id": "268",
+  "title": "手机端「实机测试仍不渲染 message」——写进隧道 ≠ 送到 Mac",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/268-ios-send-written-is-not-delivered.md",
+  "sha256": "67277b193caefef1d341fa8d4ff19d77c741bf148410500cc7fe7ece29b66176"
+ },
+ {
+  "id": "269",
+  "title": "移动中继消息发送可靠性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/269-mobile-relay-send-reliability.md",
+  "sha256": "5ee85b936e7284bc5080b98a7866fb3823db0290bbf57e82c6b8c3b2992d07e1"
+ },
+ {
+  "id": "270",
+  "title": "手机端「不渲染 message」三轮修复后仍报问题依旧",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/270-ios-no-messages-phone-evidence.md",
+  "sha256": "c92fa2b83c66892b19618841041b7f9395ae12a4fe9e467214e0ca8a8a8b62f4"
+ },
+ {
+  "id": "271",
+  "title": "iOS 聊天界面修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/271-ios-chat-view-fixes.md",
+  "sha256": "958273ae74500cce7903edc2afd865e1091ce4602c0c7022f4dc7d32869cfbdb"
+ },
+ {
+  "id": "272",
+  "title": "iOS 1.28 部分 thread 打开后不渲染任何 message 卡片（回归）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/272-ios-blank-thread-lazy-end-marker.md",
+  "sha256": "264b6cdb167a28789601255564d9abd6ea3710ffb2f3e7b932f8a387d10993e4"
+ },
+ {
+  "id": "273",
+  "title": "iOS 生成中工具卡折叠时不显示命令/描述，生成结束才出现",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/273-ios-tool-row-blank-while-generating.md",
+  "sha256": "5b50f29fec9b159ffd1f6ddc5d4b2e8e8ea3a5bc37ebfde2210a85fae935b1e5"
+ },
+ {
+  "id": "274",
+  "title": "iOS线程生成期间UI状态修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/274-ios-thread-generation-ui-state.md",
+  "sha256": "4957ca7f44895bd3a04f608171d4eb9d0a49bd9d9433016a77a9d189b6aaf8f4"
+ },
+ {
+  "id": "275",
+  "title": "iOS 镜像终端把模拟器自动应答当作键入转发给 Mac PTY",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/275-ios-mirror-terminal-echoes-emulator-replies.md",
+  "sha256": "4d0a3f560d01b33289aa79c0c92b2a1714e30c680fb7542db1397603f0947994"
+ },
+ {
+  "id": "276",
+  "title": "推理级别设置未保持一致",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/276-reasoning-level-settings.md",
+  "sha256": "933014bb0ae65887d67c82aeb947b0d7b8543a594e3f6ca71235b10891e4fd85"
+ },
+ {
+  "id": "277",
+  "title": "推理按 Token 拆分导致每词换行的问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/277-reasoning-token-line-wrap.md",
+  "sha256": "5297f88c7a444acbaa6b5a65b9c53472c9902a7ea3dda5f5e8eb9df86ea48030"
+ },
+ {
+  "id": "278",
+  "title": "提供程序设置页显示与选项名称修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/278-provider-settings-display-fixes.md",
+  "sha256": "9649ce0b2f0d735de2af0af1d6e14f3c7466c0ffdab02d5a0355a02a34c4c21c"
+ },
+ {
+  "id": "279",
+  "title": "项目卡片咨询与继续指引修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/279-project-card-consult-pointers.md",
+  "sha256": "1b9cc2732ab5e16ac70fcdc88e1d9cce2099bae33f65a59508235640cb57128b"
+ },
+ {
+  "id": "280",
+  "title": "iOS 听写权限崩溃",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/280-ios-dictation-permission-crash.md",
+  "sha256": "c4d7d2be54f18a1b1f24fb3c54c9883e17492d64e13e99a64567fbfeca004f26"
+ },
+ {
+  "id": "281",
+  "title": "活动追踪功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/281-activity-tracking-fixes.md",
+  "sha256": "67330703f091e3447cab13f6bb5b9cf38676c17376be1a68bb479624d5e7583e"
+ },
+ {
+  "id": "282",
+  "title": "切换线程中途的界面状态问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/282-mid-turn-thread-switching-state.md",
+  "sha256": "27300022871083d4a5d95f9cd805e5796891967093a46848f4dc277baa7e7511"
+ },
+ {
+  "id": "283",
+  "title": "溢出归档指针上下文中的读取工具",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/283-overflow-archive-read-tool.md",
+  "sha256": "2faa1351975645679aca00c5ebfa2a31661cb516688748c3507a04fa151c6eee"
+ },
+ {
+  "id": "284",
+  "title": "iOS消息发送在弱网下的持久化与重连",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/284-ios-message-sending-weak-network.md",
+  "sha256": "05a1f2e140df5e23034677af8272a0c714598cb4eccfa82455d96a19a4c80847"
+ },
+ {
+  "id": "285",
+  "title": "Mac屏幕画面缩放与拖动异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/285-mac-screen-zoom-pinch.md",
+  "sha256": "5d775077197965c54c82b99ec8c850a5f494ea39e5ab3e6080b4a09e2d7a2aa4"
+ },
+ {
+  "id": "286",
+  "title": "附件上传与预览修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/286-attachment-upload-preview.md",
+  "sha256": "7f493e0e9c4ca06cc07aeadd487c695eafeae205d30ef6b1efa0bb067a528487"
+ },
+ {
+  "id": "287",
+  "title": "Discord 消息发送异常修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/287-discord-send-edge-cases.md",
+  "sha256": "15326b00374a1d08f4ccb380cec464a5a80699d5a9dda96cf1e0204bd015c450"
+ },
+ {
+  "id": "288",
+  "title": "文件监听导致主进程内存问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/288-file-watcher-memory-issues.md",
+  "sha256": "330828dfe0b8737e77a04e9362857737cf972435482953db2720f69157af578f"
+ },
+ {
+  "id": "289",
+  "title": "窗口关闭与托盘退出阻塞修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/289-quit-tray-blocking.md",
+  "sha256": "091358d1edb76504afca1e01c5710aa04cb6cf1072023a8f699ea3b2addb0125"
+ },
+ {
+  "id": "290",
+  "title": "iOS界面视觉回归修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/290-ios-ui-regressions.md",
+  "sha256": "6b0a0e4c678afa43c461d69d87e67d692822af7524119b065261c03c58a608cf"
+ },
+ {
+  "id": "291",
+  "title": "官网 macOS 下载 404 —— feed 先于产物上线",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/291-mac-download-404-feed-before-artifact.md",
+  "sha256": "50e30f733e7e1f1e653a4d9f09f9252e23cb6cd25469ccad20f7695c58fb16cb"
+ },
+ {
+  "id": "292",
+  "title": "iPad 界面布局与侧边栏显示问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/292-ipad-layout-sidebar-glass.md",
+  "sha256": "c341d0b3d89069b57b1f6c3e1a527e19b927799eb95097f1b377ba4eeb3c1742"
+ },
+ {
+  "id": "293",
+  "title": "iOS 代理标签页会话状态异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/293-ios-agent-tab-session-state.md",
+  "sha256": "a26da0ce4e01ea3d178d04797abfb6125b5ffcf4a73a9331ed6015bfa1208d91"
+ },
+ {
+  "id": "294",
+  "title": "iPad侧边栏布局问题修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/294-ipad-sidebar-layout-fixes.md",
+  "sha256": "d325ff697b760cf70ac6d16582cb8b659fced03f5ff6d9b3b324a1788b1d0434"
+ },
+ {
+  "id": "295",
+  "title": "发布闸门把 builder-debug.yml 当成 feed，v0.4.239 拒绝发布",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/295-publish-gate-builder-debug-as-feed.md",
+  "sha256": "4b6524120a8efb78bf9a7679385a2c7c658f2bc822bd524c1f84bc2f7e0cbf8e"
+ },
+ {
+  "id": "296",
+  "title": "Herdr 侧边栏界面修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/296-herdr-sidebar-ui-fixes.md",
+  "sha256": "a6b96fb146f38efed302b94f1dd32469451d5daad0a3285a645c887b9f982ef5"
+ },
+ {
+  "id": "297",
+  "title": "Herdr 界面修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/297-herdr-ui-fixes.md",
+  "sha256": "007cf89037f648cd64e9658356b80cf737c301efd873de6b0d03d7267c59b181"
+ },
+ {
+  "id": "298",
+  "title": "iOS 中继与局域网发现及 VPN 兼容性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/298-ios-relay-lan-discovery.md",
+  "sha256": "d4a2bed470dc1a6d4d6ac615ad3264ab2cf6e5f54faf5f53ae0a6e6963f3582d"
+ },
+ {
+  "id": "299",
+  "title": "修复 iOS Agent 徽标与菜单图标显示问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/299-ios-agent-logo-icons.md",
+  "sha256": "31249b92a7d678c00bd90561a9e85abe4333ef07bd0cfad45af25de00fbe3c03"
+ },
+ {
+  "id": "300",
+  "title": "iOS模拟器断线重连修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/300-ios-simulator-reconnect.md",
+  "sha256": "f4ec07671fa99bf120882ef0035d6eddd0ff791b764922ac5ba1e16a6bd95bb7"
+ },
+ {
+  "id": "301",
+  "title": "子代理胶囊样式与点击修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/301-subagent-pill-ui-fixes.md",
+  "sha256": "b602df7d419d72ee040d9bbbaf6ee89a2bf212b01d7ff4366de30577fa7b7b55"
+ },
+ {
+  "id": "302",
+  "title": "侧边栏玻璃栏布局修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/302-ipad-sidebar-glass-bar-layout.md",
+  "sha256": "25c49952ecd2da9e61993f39daea5a8d13325efa1768ad2477a5a7978cabefda"
+ },
+ {
+  "id": "303",
+  "title": "Herdr.app Claude 会话发现与自动化输入修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/303-herdr-claude-session-input.md",
+  "sha256": "891dc4a0612ac52b26b6bd482fb4491c1c2416fc460abdfe9cb005b2cd13f068"
+ },
+ {
+  "id": "304",
+  "title": "iOS 代理面板按钮显示与问题队列行为修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/304-ios-agent-pane-ui-queue.md",
+  "sha256": "bbe96ea4a97470cd56cb34262edce4535c4d2d37b39458e82d1005f1c32bf207"
+ },
+ {
+  "id": "305",
+  "title": "herdr 聊天功能修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/305-herdr-chat-command-session.md",
+  "sha256": "a3172d10f0fe37ba334caf3b29b3f0a233db32ba8ab677675c312476741593fb"
+ },
+ {
+  "id": "306",
+  "title": "安卓界面与iOS视觉一致性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/306-android-ios-ui-parity.md",
+  "sha256": "7a74bd8c211401a789b625eaa287e25e36f7667771dce5f344056d8495233557"
+ },
+ {
+  "id": "307",
+  "title": "Android 标注工具与 iOS 对齐",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/307-android-annotate-tool-parity.md",
+  "sha256": "639420c7fc52bb5b98bcb1b2b50abed0ca966311a02f4164ebf771e294b738e4"
+ },
+ {
+  "id": "308",
+  "title": "工具键换行与连字符对齐",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/308-android-tool-key-hyphenation.md",
+  "sha256": "e6465b8be9fead9bd290419e9c13bd9f23db230ce34fab836daa1f25b413c52e"
+ },
+ {
+  "id": "309",
+  "title": "AskUserQuestion 未答复处理与显示修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/309-ask-user-question-handling.md",
+  "sha256": "94854dda438981a616e6998ef0338a14371342bdbe44666ad1e8beaa1523a240"
+ },
+ {
+  "id": "310",
+  "title": "Android 菜单与弹窗对齐 iOS",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/310-android-menu-popover-parity.md",
+  "sha256": "f99ba6b632d6c3cb4421a6cfbc979adcea545f7091711746b3bcdc102ecb1e85"
+ },
+ {
+  "id": "311",
+  "title": "Android 字体与文本换行对齐 iOS",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/311-android-typography-leading.md",
+  "sha256": "c9831294e051444d8b2911c226e7dd1ca9c7fd18271696637370e20e4780d193"
+ },
+ {
+  "id": "312",
+  "title": "Android 间距与行高对齐 iOS",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/312-android-spacing-metrics.md",
+  "sha256": "52b26c6bc5b3aac3aad416559cb53be37dec81778f13120bd4058548cb5322cd"
+ },
+ {
+  "id": "313",
+  "title": "Android 玻璃效果对齐 iOS",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/313-android-glass-effects.md",
+  "sha256": "8387ddb6fd56208d17f539978a30a5a3291e8cbfe5f04d5e093fac0cf5499c11"
+ },
+ {
+  "id": "314",
+  "title": "Android SF Symbols 图标对齐 iOS",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/314-android-icons-sf-symbols.md",
+  "sha256": "5cda69bcdf661f6852b90cc911a4411b5063e30cb5da8397c14ab1f253dae68e"
+ },
+ {
+  "id": "315",
+  "title": "iOS Duo 显示布局修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/315-ios-duo-display-layout.md",
+  "sha256": "a6c42f6ec7e668ca7b9b74459b22e618f79122f6cbe2d9b87800a8c26443c4ee"
+ },
+ {
+  "id": "316",
+  "title": "修复空内容助手消息问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/316-hollow-assistant-messages.md",
+  "sha256": "fc096108e6f9d066522b4fb9e8cca9901fab8949e9fc294050c07c8e358d84f7"
+ },
+ {
+  "id": "317",
+  "title": "iOS 聊天 Markdown 渲染崩溃与滚动卡顿",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/317-ios-chat-markdown-rendering.md",
+  "sha256": "5daf6a89eb1eed5fb833ee6b00cb22f77212f6144873c61855ce7b6b56ff9678"
+ },
+ {
+  "id": "318",
+  "title": "Alma 个人页与侧边栏布局调整",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/318-alma-personal-sidebar-layout.md",
+  "sha256": "081c73ba68cfad7755cf509f3bdd63c2332fa2ecc29c0319c99d8f0152bced93"
+ },
+ {
+  "id": "319",
+  "title": "聊天列表搜索栏位置与键盘收起",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/319-chat-search-field-keyboard.md",
+  "sha256": "332cda652d8798eed5dfdf231af16c2dfb8b210851935bf5630f0b194922b104"
+ },
+ {
+  "id": "320",
+  "title": "Android 静默流修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/320-android-silent-stream.md",
+  "sha256": "a30faba0a060d1564d0171cb325c21b30efebd1edcd1cf672e2be7235878451c"
+ },
+ {
+  "id": "321",
+  "title": "聊天列表导航与状态异常修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/321-chat-list-navigation-glitches.md",
+  "sha256": "0ef7ff184c791a7cb93914cddb18e98e5e9914803c0b8336fa21aa86e1925cde"
+ },
+ {
+  "id": "322",
+  "title": "iOS 代理组件视图崩溃冻结修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/322-ios-agent-artifact-view-crash-freeze.md",
+  "sha256": "2dceacfd5b45f0489044d606d3bb517b5cc005bf4be3cb3b8c1b5e2c0d22018b"
+ },
+ {
+  "id": "323",
+  "title": "修复超长对话及智能体运行导致的卡死与渲染性能问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/323-long-chat-hang-performance.md",
+  "sha256": "c5d86783caa086efbbf66cf2d2ec72ac3988c2ed5458306b7bb798250d350142"
+ },
+ {
+  "id": "324",
+  "title": "个人页顶部模糊区域调整",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/324-personal-page-top-blur.md",
+  "sha256": "9f853b2a99094366a7b5a87b115631609a5f1d29b866a5c4cfb60711f7519c0a"
+ },
+ {
+  "id": "325",
+  "title": "herdr聊天会话状态修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/325-herdr-chat-session-state.md",
+  "sha256": "9a3d31d2eabd681f30c0419b7017d54e55b67461be917e98a6b569acfb54f30b"
+ },
+ {
+  "id": "326",
+  "title": "PM-326 手机远程屏幕：一次请求超时就杀掉整条守护进程连接",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/326-screen-capture-daemon-disconnected.md",
+  "sha256": "44c51f39740aa6be01e2e33df4162cff21a9195cb40931fc2861daf59c96f118"
+ },
+ {
+  "id": "327",
+  "title": "个人代理回复处理修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/327-personal-agent-reply-handling.md",
+  "sha256": "94c8ba1c7336cf31814bbfd026de2f3a10c1b5247c75c3bed5a4e3839aeb58c0"
+ },
+ {
+  "id": "328",
+  "title": "个人运行任务与会话芯片界面修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/328-personal-session-running-task-ui.md",
+  "sha256": "dc29f61dbd6ee4c2db05414515829691026de4e9c7e32449eadd29122dc9a848"
+ },
+ {
+  "id": "329",
+  "title": "Herdr Pi 窗格会话处理异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/329-herdr-pi-pane-session.md",
+  "sha256": "76cce8cfaa2b6d92dd8a5a5cb064362c580422704d335f8aa8d62fcc53b5234d"
+ },
+ {
+  "id": "330",
+  "title": "个人后台运行无输出仍显示通知气泡问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/330-no-output-notice-bubbles.md",
+  "sha256": "380461ec2b8f390123200e71522a1f03e078da3b33e31157532e0aea01ba8378"
+ },
+ {
+  "id": "331",
+  "title": "iOS 会话界面性能修复（待机发热与列表卡顿）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/331-ios-session-performance.md",
+  "sha256": "b6dc95adf214c026396004bacbbd0b68f1eca1caf0f288c14c8a8d76242e43d3"
+ },
+ {
+  "id": "332",
+  "title": "Alma 形象显示异常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/332-alma-visual-glitches.md",
+  "sha256": "0252d5b17662bda4c8b8c5c7126969ce5c0a52e7a3fe594d9e8c99d882918f76"
+ },
+ {
+  "id": "333",
+  "title": "个人主聊天里露出压缩标记、同一回复说两遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/333-personal-chat-machine-text-and-double-replies.md",
+  "sha256": "b3e090caff3e86f725ae829a72a4c59dae7c4aaea8ce19b1f5c0b73d4185a536"
+ },
+ {
+  "id": "334",
+  "title": "iOS Alma 动画冻结修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/334-alma-mascot-animation-freeze.md",
+  "sha256": "5968b26cd2924c55208a4f04111731c9a82955a3aeb247c975ce4b56acdfe613"
+ },
+ {
+  "id": "335",
+  "title": "附件图片处理修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/335-user-image-attachment-handling.md",
+  "sha256": "5e9922b614195464d7361a56d6daec211d6a03930c14eff34d75219d020d9035"
+ },
+ {
+  "id": "336",
+  "title": "个人代理对话修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/336-personal-agent-conversation-correctness.md",
+  "sha256": "b41ee58531932765214ea73da21137798ede8fddfaf330aa653e56e7940fd929"
+ },
+ {
+  "id": "337",
+  "title": "Compacting 条在错过 context_compacted 后不再挂起",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/337-compaction-strip-hang.md",
+  "sha256": "3a9dc299ddca6b3af5f5d5ba800540227eecb5b11885bac75723c5ca214b0c8c"
+ },
+ {
+  "id": "338",
+  "title": "herdr 终端屏幕条纹与视图跟随修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/338-herdr-terminal-screen-fixes.md",
+  "sha256": "abe09633ebb19021cd56dcc63be6dd841d3f7a71d5f54e0df7ad7dbe7b4e3456"
+ },
+ {
+  "id": "339",
+  "title": "Herdr Codex 面板线程审批与消息同步问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/339-herdr-codex-pane-thread-reviewer-sync.md",
+  "sha256": "4149a4bf2b98ec458328af8ef4e155806cad3f610e472c714bc28918f2448c9b"
+ },
+ {
+  "id": "340",
+  "title": "iOS Personal 主对话发送后整页空白（94ce6452 之后的残余路径）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/340-ios-personal-send-blank-tail-move.md",
+  "sha256": "5583507fec69a8d3536ad150ddb6ff4aacd4fd0912f584cc258aec7bfe9dec7b"
+ },
+ {
+  "id": "341",
+  "title": "ACP 智能体生命周期与技能路径修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/341-acp-agent-lifecycle-skills.md",
+  "sha256": "c045930df85bdcbd182d8a4de9838be7c426e50957240fa1fbd59ddbce7a55f2"
+ },
+ {
+  "id": "342",
+  "title": "Herdr 卡片文件夹名称显示修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/342-herdr-card-folder-name.md",
+  "sha256": "aa941c938ed9a812a38b8690948c36729c7313d7e54f7684fb21c65eaf33baa0"
+ },
+ {
+  "id": "343",
+  "title": "iOS 输入框长按说话交互修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/343-ios-composer-hold-to-talk.md",
+  "sha256": "bc89cf87512d6f87143ad4f88495dc76099eb7bee0a8c7316f8f64ed552ffa0c"
+ },
+ {
+  "id": "344",
+  "title": "聊天输入区交互修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/344-chat-composer-input-fixes.md",
+  "sha256": "15a07147bb609558d878311272a0232ad08a6d3b9207cb8a4ab7b56cca44c748"
+ },
+ {
+  "id": "345",
+  "title": "桌面端主进程卡顿与“自己退出”",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/345-desktop-main-process-stalls.md",
+  "sha256": "4bf6f2b1d5d75c465fcb360685d3ff6efe24dbd72f1db6a3a8c4b7fa1eda6695"
+ },
+ {
+  "id": "346",
+  "title": "桌面端主进程卡顿与嵌入模型内存占用",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/346-desktop-main-process-stalls.md",
+  "sha256": "cc21a2bc2ff92605a26ff3b60904067ac13a46784cd7f4e4855b41a522d51ad5"
+ },
+ {
+  "id": "347",
+  "title": "桌面端界面布局与渲染修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/347-desktop-ui-layout-rendering.md",
+  "sha256": "b8972c88f7e08bb9191e8ddd2ba136ca0a58ba3ef2f854d002cdd7a2cba7aff0"
+ },
+ {
+  "id": "348",
+  "title": "Herdr 快照与拓扑处理修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/348-herdr-snapshot-topology.md",
+  "sha256": "26cc5601619b3097535b8724a86cb98d8f1b9d9d9ac492f36e02afd4492cdad5"
+ },
+ {
+  "id": "349",
+  "title": "macOS 12 兼容性修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/349-macos-12-compatibility.md",
+  "sha256": "844b4adf8665d329c1d6ac25603e49d1eb7e1b84df6d37530d1f61d23c0dff89"
+ },
+ {
+  "id": "350",
+  "title": "iOS 远程桌面\"控制\"选择窗弹出后自己关掉（反复复发）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/350-ios-control-picker-self-dismiss.md",
+  "sha256": "5fdce782a1ab4ba4be6ccc4135c44e078a661ceed77eca48887e9578bb8c213e"
+ },
+ {
+  "id": "351",
+  "title": "手机远程桌面画面老是卡住（静止不动，也不恢复）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/351-screen-live-picture-freezes.md",
+  "sha256": "73bcb07070c810e7ac58f55dcf4d4ef75052a5912bb15391b9fa1561ced066d3"
+ },
+ {
+  "id": "352",
+  "title": "macOS 上主窗口全屏过一次以后一直铺满屏幕，缩不回来",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/352-macos-window-stuck-full-size.md",
+  "sha256": "d68f26e670507c16719562c890923c0ff98cc8edb6ea0f08888f2f5d33dfe2f5"
+ },
+ {
+  "id": "353",
+  "title": "更新后侧栏一直转圈、模型选不了，重开 Alma 没用，只有重启电脑能好",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/353-desktop-stuck-on-leftover-server.md",
+  "sha256": "8200ac2b42bc1c7a58ea10e4d9393969e921886976a277c42cdddd9fc8546a87"
+ },
+ {
+  "id": "354",
+  "title": "iOS 外观选「跟随系统」后，设置页停在上一次选的浅色/深色",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/354-ios-appearance-system-stuck.md",
+  "sha256": "642f4330a232853c05cd2da8799c2bed592f59326758a43cedeed1eb516f8920"
+ },
+ {
+  "id": "355",
+  "title": "键盘弹起时 iPad 侧栏搜索框比右侧 composer 低 20pt",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/355-ipad-sidebar-search-below-composer-with-keyboard.md",
+  "sha256": "21575442d62d9976ca3086561db9f66f819a8130a2a1903bbf2f16289dddc126"
+ },
+ {
+  "id": "356",
+  "title": "herdr 自动归档把还在用的聊天关掉了",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/356-herdr-auto-archive-closed-chats-in-use.md",
+  "sha256": "e5dd99340eaa8a53932a3f344474ed083f11c150be5ed8a7f2b9bb0bdfa043c0"
+ },
+ {
+  "id": "357",
+  "title": "上下文压缩之后，助手忘了自己正在做的任务",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/357-compaction-drops-active-task.md",
+  "sha256": "6688b7b8b57f78794edaa4c30298797abd43bc8ac3086024209e069988b3cc2c"
+ },
+ {
+  "id": "358",
+  "title": "上下文压缩的产出又乱又脏，还丢硬事实",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/358-compaction-summaries-messy-and-lossy.md",
+  "sha256": "10bcd15148892b0e5a93c6539d1b270342de79ff2cc95ab7fe9270e82cfd14a0"
+ },
+ {
+  "id": "359",
+  "title": "「适配手机屏幕」顶栏压住 Mac 菜单栏、画面上下不满",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/359-fit-to-phone-top-bar-over-mac-menu-bar.md",
+  "sha256": "89adff6997f1a2370fe9c6029b4865ed45bf84e04791073d8358efefe5154008"
+ },
+ {
+  "id": "360",
+  "title": "「适配手机屏幕」半折叠时画面缩成一小块、点击点不到看到的位置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/360-fit-to-phone-stale-display-and-touch-misalign.md",
+  "sha256": "507388f5389af0915c2dd36cd9c5872d924ad631a20617396d4dae2a0400a4e0"
+ },
+ {
+  "id": "361",
+  "title": "iPhone Duo 展开横握时，远程桌面全屏页打开后自己关掉",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/361-ios-full-screen-self-dismiss-duo.md",
+  "sha256": "ad9abdc453e4a6a080a62ddb04928879d09591094820d1be63f775013e5642ba"
+ },
+ {
+  "id": "362",
+  "title": "「适配手机屏幕」新屏上一个窗口都没有，手机只看到壁纸",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/362-fit-to-phone-empty-display-no-accessibility.md",
+  "sha256": "f0f5be8c0598e1a147e0d24c70fce3359503cd9bb2a3450ed6746e2406052a76"
+ },
+ {
+  "id": "363",
+  "title": "唤醒休眠的 pi 对话后，历史消息全部消失",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/363-herdr-woken-pi-chat-history-vanishes.md",
+  "sha256": "a6955e7062db92954f2d124da647ac31fe6676fad720a11c080fce2aac51149b"
+ },
+ {
+  "id": "364",
+  "title": "发出的消息浮入两次（一修再修、反复回归）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/364-sent-bubble-floats-in-twice.md",
+  "sha256": "304df9681e3bbd4187310217746fcd65d9426acdde05c549a1fee579bbb7edeb"
+ },
+ {
+  "id": "365",
+  "title": "无 Node 的 turn 里 Task / run_script 报 \"unknown turn\"",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/365-nodeless-turn-task-unknown-turn.md",
+  "sha256": "5318e9cfae88c8b39d5f7bbf6462525c8274ce08fb18491ca18626b9aee9af79"
+ },
+ {
+  "id": "366",
+  "title": "iOS 代理聊天在键盘起落后整页空白，要滑一下或收起键盘才回来",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/366-herdr-chat-blank-around-keyboard.md",
+  "sha256": "bea4e8cf3dd5f7eb1e4d9dc2c33cf3f136bd8c6a7cc84c5488c467df694bef3f"
+ },
+ {
+  "id": "367",
+  "title": "手机上新建的代理聊天，首条消息在底部又出现一次",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/367-herdr-first-message-shown-twice.md",
+  "sha256": "26bacc7e29cb73e28c3442280ceb8dfb3f14c0225a75a84f89ff0b3a29cbd66c"
+ },
+ {
+  "id": "368",
+  "title": "几百个睡着的 herdr chat，各自的 shell 把整台 Mac 拖死",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/368-herdr-sleeping-chats-shells-freeze-mac.md",
+  "sha256": "b91c3e4e7326a8f86c4cc9f68bab530b3a34c1f176a067b7982046b901496518"
+ },
+ {
+  "id": "369",
+  "title": "Alma 上创建的 Claude Code 报「Not logged in」，同一台电脑的 Terminal 手动打开正常",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/369-herdr-background-session-claude-not-logged-in.md",
+  "sha256": "7267bab5755e17bd39f8b4c5a0bbd327de8e0a22eb83d4e344ac865ade66779a"
+ },
+ {
+  "id": "370",
+  "title": "远程桌面画面卡住、点击没反应，退出重进才好（检测盲区）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/370-screen-live-stuck-picture-undetected.md",
+  "sha256": "097e98b48d41b5727fa06498a53403d7fbecf19e1303f3ab1d131b8217f457c5"
+ },
+ {
+  "id": "371",
+  "title": "手机版又变得卡顿、不跟手（PM-331 同类问题复发）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/371-mobile-lag-forever-loops-again.md",
+  "sha256": "4379dfa1e963bc9846ead9432850a85ab185b5c03216c17fb621a4469a149acb"
+ },
+ {
+  "id": "372",
+  "title": "回复流式输出时，手机版的聊天列表和聊天页仍然每条消息重算（PM-371 续）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/372-mobile-120hz-per-message-list-rerender.md",
+  "sha256": "4dd25523c6e580f31d8fd715290693ec44ffa1168739754663f3bece7771ec5a"
+ },
+ {
+  "id": "373",
+  "title": "Android 流式输出每次刷新都把整段对话的派生数据重算一遍（PM-372 续）",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/373-android-stream-flush-whole-thread-derive.md",
+  "sha256": "6d5e7ce41b74ab2fcdea7f29280febb95086d637bce7a92672e167039269a5ea"
+ },
+ {
+  "id": "374",
+  "title": "手机端每次打开 / 返回一个页面，都把整个对话列表重新算一遍、每一行重新建一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/374-mobile-page-push-rebuilds-whole-list.md",
+  "sha256": "023be754969ce44696456f2aa616056f70efbb84059fbb7c6bda48b64e2fcebf"
+ },
+ {
+  "id": "375",
+  "title": "iOS 对话列表的行变成纯黑、左右滑动操作消失",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/375-ios-row-traits-inside-equatable.md",
+  "sha256": "02ac228e87ed1c16c7b5eb1f53a5dd4ba31bb1431fec427604cf635e7389e5ce"
+ },
+ {
+  "id": "376",
+  "title": "iPhone Duo 上 Alma ↔ herdr 切换，每次都先把 herdr 整个列表重建好几遍才开始滑",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/376-ios-duo-side-switch-rebuilds-herdr-list.md",
+  "sha256": "900628385162c77926e82d6b6f5c2a87300380e10464a6f226b3c57a9b397f7e"
+ },
+ {
+  "id": "377",
+  "title": "Android 每次打开一个页面，滑入动画的开头都先跳一下",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/377-android-push-spring-starts-before-page-composed.md",
+  "sha256": "7b6012449c08be8930d440e2177bd7aef20ff51252da79e3f820213c80d259ff"
+ },
+ {
+  "id": "378",
+  "title": "手机端点开一个对话，点击那一帧在主线程上读文件、解析 JSON",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/378-mobile-chat-open-reads-cache-on-main-thread.md",
+  "sha256": "a4da0c5b11d6464cb53d72e8a4b503c3263550dfc86bbdf1f88f6876592f22c8"
+ },
+ {
+  "id": "379",
+  "title": "打开对话时，返回按钮旁的未读角标把整个对话列表扫了 n² 遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/379-mobile-back-badge-quadratic-lead-child-scan.md",
+  "sha256": "78c4dc9dec56a1ffca7d11c040d65c9b924e194562d0ae8a0569d07184e1df88"
+ },
+ {
+  "id": "380",
+  "title": "iOS 别的对话每更新一次，打开的对话页和首页就整个重算一次",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/380-ios-chat-page-redone-on-every-list-update.md",
+  "sha256": "5f71f16e7e1e28e14bbf0af1d1b2c471f60da308cdb1e5e272091d2265e5f700"
+ },
+ {
+  "id": "381",
+  "title": "别的 agent 状态每变一次，打开的 agent 对话页就整页重算一次",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/381-agent-page-redone-on-every-herdr-update.md",
+  "sha256": "c40f5a6e4c1e8251b946b42da906501cc45900ca291b68af75c6b14bc02705bf"
+ },
+ {
+  "id": "382",
+  "title": "打开 agent 对话后，压在下面的 agents 列表仍随 herdr 每次变化整页重算",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/382-agents-list-redone-under-open-chat.md",
+  "sha256": "c910c451842f13d97a6290351e87aad9ab3731d76808265ac492e89e5945a775"
+ },
+ {
+  "id": "383",
+  "title": "Android 对话页的输入框随回复每次刷新、随顶栏按钮整块重组",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/383-composer-redone-on-every-flush-and-tap.md",
+  "sha256": "4c8e441d28a9df8a17632bedb68c5a575b0924b31113dac53b82208518af3bf4"
+ },
+ {
+  "id": "384",
+  "title": "Android 每次打开、返回对话，聊天列表所有可见行都重建一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/384-android-list-rows-rebuilt-on-every-push-pop.md",
+  "sha256": "b3b059f53a522a3e54af9a4c9289b3b6473d597e5b1149a9cc1444e61e6acf9a"
+ },
+ {
+  "id": "385",
+  "title": "Android 每次打开对话，都要重做可见回复的语言判断，返回角标也要对每个对话读一遍设置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/385-android-chat-open-redoes-translate-detection-and-badge-reads.md",
+  "sha256": "b7e600319edb44979139873a6f1872aaf91deb18fba3d543b6bee089988efb0e"
+ },
+ {
+  "id": "386",
+  "title": "iOS 每打开一个对话都新建一个远程屏幕模型，它的通知监听从不注销",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/386-ios-every-chat-open-made-a-screen-model-whose-observers-never-left.md",
+  "sha256": "ddf36670127ba55acf093e07186e703dfb923a7f48f5d78eee524d1b3fc585f9"
+ },
+ {
+  "id": "387",
+  "title": "睡着的 herdr chat 占满了 Mac 的全部 pty，新 chat 打不开",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/387-herdr-sleeping-chats-took-every-pty.md",
+  "sha256": "e75ae0dd0bf1bbfbffe3ff90b8e446ff53531a4d7554b1cd40652b0a6aa0b6c7"
+ },
+ {
+  "id": "388",
+  "title": "Android 每次打开设置，都要把一张 1024 px 的应用图标 PNG 重新解码一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/388-android-settings-open-decoded-a-1024px-icon.md",
+  "sha256": "efdbf8735582d2bb403b2554e6d7b85d01db943e4412c3a5d577e9448f5b1165"
+ },
+ {
+  "id": "389",
+  "title": "iOS 远程桌面横屏转竖屏后白屏，只剩右边一条窗口边",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/389-phone-display-moved-window-went-off-it.md",
+  "sha256": "8324d242ac4dc766f2369b193ea6e40df55a2f75decea5e2bb245f684be53f6d"
+ },
+ {
+  "id": "390",
+  "title": "iOS 对话页、输入框、消息行每次计算界面都要从 UserDefaults 读两个效果开关",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/390-ios-chat-page-read-effect-switches-from-userdefaults-every-body.md",
+  "sha256": "80daa8342c0ec28228ef915c72f203dbad48e745a3028a8313e27669c3ed2274"
+ },
+ {
+  "id": "391",
+  "title": "Android 每次更新后 Alma 自己的代码都以解释方式运行，直到手机闲置充电时才编译；iOS 输入框每次计算都读系统语言",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/391-android-updates-run-interpreted-until-idle-dexopt.md",
+  "sha256": "fb5b500837340cda82ad17012644ff33b19e971cf1649a22fbf465c8d7da3e34"
+ },
+ {
+  "id": "392",
+  "title": "Android 每次打开一个正在工作的 agent 对话，都要在主线程重新解码 Alma 工作动画的整张图",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/392-android-agent-chat-open-decoded-busy-sprite.md",
+  "sha256": "c8a56e30fbba6bf7802c87f82b81e41cdc97a80a93327ce4a4df5b0b4a4b1e31"
+ },
+ {
+  "id": "393",
+  "title": "iOS 手机上切换 Alma / herdr 标签、打开 agent 对话时，两边的整张列表都要重建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/393-ios-phone-tab-switch-rebuilt-both-lists.md",
+  "sha256": "360260db0e4d0ad1f12bb1ad2b0d20a1f52b22c0f73313b77d03c48d0bb1b4c7"
+ },
+ {
+  "id": "394",
+  "title": "iOS 手机切标签时，Alma 整页仍会重跑，\"新建标签页\"菜单每次整套重算",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/394-ios-tab-switch-binding-read-and-toolbar-menu.md",
+  "sha256": "62f58f6e09bc39952e47684b314a5994c78334466aad5e7cad0f84f085a2f994"
+ },
+ {
+  "id": "395",
+  "title": "终端被系统一次性结束后，herdr 的工作区从列表里消失；重启电脑后，有的 agent 对话只剩一个终端",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/395-herdr-terminals-ended-by-shell-update.md",
+  "sha256": "0481ae9ddf484b59324d2700b0f91a19b17d4f27e48049e6c0ff92d3ce9b91c3"
+ },
+ {
+  "id": "396",
+  "title": "Linux 桌面版随机崩溃——WebKit 的垃圾回收用信号停住主线程，信号帧写进了 Go 的堆",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/396-linux-webkit-gc-signal-on-go-stack.md",
+  "sha256": "5442f79c04f6d387fb624fd8b1ad612d6da0a66a171fa532021977e3fdc2bfee"
+ },
+ {
+  "id": "397",
+  "title": "iOS 滚到一条长回复时，整条在那一帧里才开始建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/397-ios-long-reply-built-in-the-frame-it-scrolls-in.md",
+  "sha256": "4efd1c2a1741d155e3b9ef899945ed14766a75550ffbf8ccd09a068a4b7c797a"
+ },
+ {
+  "id": "398",
+  "title": "iOS 手机打开和返回页面时，herdr 列表右上角两个没打开的菜单都会整套重建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/398-ios-bar-menus-built-on-every-push.md",
+  "sha256": "bb752114bdc5a20c92d36b60f3a0bdbd900b63d30c349009a8b1b9085572e4fd"
+ },
+ {
+  "id": "399",
+  "title": "Android 上回复写到一半就不动了，回合结束也不补全",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/399-android-streamed-reply-stops-halfway.md",
+  "sha256": "4f2e799dca3ea9063f072e5f06081302677721ec095cfa5f5214891566d67753"
+ },
+ {
+  "id": "400",
+  "title": "iOS 代理聊天的消息列表还是会整页消失，把懒加载栈换掉",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/400-herdr-chat-list-blank-lazy-stack.md",
+  "sha256": "45a24f17458fdc55011487247dbd596f27cf1b22c626a3a5601339b4b1a52fbf"
+ },
+ {
+  "id": "401",
+  "title": "iOS 列表里的\"工作中\"点阵和转圈，每一帧都占用主线程",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/401-ios-working-marks-drawn-by-the-main-thread.md",
+  "sha256": "7ca327388b69b7891c602cddbfb2d070678876c9b61ff27f8b46cd0e3f86d199"
+ },
+ {
+  "id": "402",
+  "title": "iOS 工作中文字的扫光，每一帧都占用主线程",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/402-ios-working-label-lit-on-the-main-thread.md",
+  "sha256": "4cc355e32554e2d48e1cbb0e4009de01ae1c8f763c4c26731d151b2066b7c752"
+ },
+ {
+  "id": "403",
+  "title": "iOS 生成回复时的小球，每一帧都由主线程画",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/403-ios-thinking-orb-drawn-on-the-main-thread.md",
+  "sha256": "da903fcc886ab74657129718cd4e10e0eee44c13a01f30f14ed8de11edd86039"
+ },
+ {
+  "id": "404",
+  "title": "— agy's subagents missing from the Subagents panel (ACP)",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/404-agy-acp-subagents-missing.md",
+  "sha256": "73cf31df31038a468dcdee95fe88942f04ba84e2aeb01febb03be11455e44c86"
+ },
+ {
+  "id": "405",
+  "title": "Android 回复越长，写出来的每一步越贵",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/405-android-long-reply-redrawn-whole-at-every-step.md",
+  "sha256": "f2afd35338f854ead1dd23f25e890a4c86de798305a2db327f1a3270eaeaabc6"
+ },
+ {
+  "id": "406",
+  "title": "iOS Agent 对话滚到一条长回复时，整条在那一帧里才开始建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/406-ios-agent-chat-rows-built-in-the-frame-they-scroll-in.md",
+  "sha256": "99e6d96cdc58cbb9875f908e0f86f27cdafdd4ce7b5affeefd85e3cbe69a7dd5"
+ },
+ {
+  "id": "407",
+  "title": "Claude 对话一多，herdr 每 2 秒把所有对话记录重读一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/407-herdr-poll-reread-every-claude-transcript.md",
+  "sha256": "646e9eb27cf41b5a3b64c7c9f2b911eb7f91f49bc1d3c0812b947c7bf2ac00d5"
+ },
+ {
+  "id": "408",
+  "title": "每个对话文件夹的 git 状态过几分钟就全部重算",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/408-git-asked-again-for-every-chat-folder.md",
+  "sha256": "6e978f78eaadff47b8eb2bbe30a033e62cee41429f56bdbcaacff29f619244d7"
+ },
+ {
+  "id": "409",
+  "title": "iOS 打开或离开一个对话，整页重算 4–14 遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/409-ios-chat-pages-run-again-as-they-open.md",
+  "sha256": "ae5222ac47bee3ea9d874ac23988d5ae9fbd4ff11b2b614fda6bb85a6feb86d0"
+ },
+ {
+  "id": "410",
+  "title": "macOS 上 git status 的多线程互相等待，CPU 白花一倍多",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/410-git-status-threads-wait-on-each-other-on-macos.md",
+  "sha256": "35dc847b32f8dfa66ed78f2240cdc9e2b677a1b99624fc7c284b5f68b7b48b4c"
+ },
+ {
+  "id": "411",
+  "title": "\"在此对话中允许\"被 agent 记成了永久规则",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/411-allow-in-this-chat-saved-for-every-chat.md",
+  "sha256": "933a31abf7d8a2b624c45f003d0f2f53a5bb9d8614c3242dc2276869d2063438"
+ },
+ {
+  "id": "411",
+  "title": "Android 滑动 Agent 对话时，每一帧都把整段对话重新分组几十遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/411-android-agent-chat-regrouped-for-every-rail-tick.md",
+  "sha256": "4f3951621258c44794cc635116878c11bcccdeba80843eea41ff206852753714"
+ },
+ {
+  "id": "412",
+  "title": "回合被打断后，上下文从 60% 涨到 400%",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/412-stopped-turn-dropped-its-compaction.md",
+  "sha256": "a8ffebf7c84290268f4936d6f2923e1957177cd1cac868f9864995df4069d9d9"
+ },
+ {
+  "id": "413",
+  "title": "用量只有网关的十分之一",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/413-usage-counted-only-the-last-request.md",
+  "sha256": "8870b9829508d06d469740a21e3a2d038e6b44b750a350a60a04fb82caf9aceb"
+ },
+ {
+  "id": "414",
+  "title": "Android 上任何一个对话有动静，都要在主线程上把整个对话列表重算一遍，聊天页盖着它也照算",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/414-android-chat-list-rebuilt-for-every-update.md",
+  "sha256": "00cbe5721d29ade52e37887260ecb779f401c67f26c582b809973d0f483409db"
+ },
+ {
+  "id": "415",
+  "title": "往 4 人以上的 Bot 房间发一句话，整个 alma-server 就不再响应",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/415-room-of-four-froze-the-server.md",
+  "sha256": "02e26fac126b9d14a2b4dfdee6fee6f183caad3563ad42ca78bded4bdbe21d07"
+ },
+ {
+  "id": "416",
+  "title": "每次启动都把所有 agent 对话重读一遍，只为找回已经起好的名字",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/416-every-start-reread-all-agent-chats.md",
+  "sha256": "11d585f575dc0f59540629984d45aa989ef5e15eeb4129aee15dbdc3ed91fb60"
+ },
+ {
+  "id": "417",
+  "title": "每轮对话都跑一遍本地向量模型，结果却没人等",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/417-every-turn-ran-a-model-nobody-waited-for.md",
+  "sha256": "1daa7680ef572b903f62122f8706ccc163667a2277e9b1a8f020396a51d172d4"
+ },
+ {
+  "id": "418",
+  "title": "只当客户端的电脑没有自己的设置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/418-client-only-computer-had-no-settings.md",
+  "sha256": "f31d237e97d03ee04cdddb1157a1e8b5f14c8e4b17e28824687ee11cdf7a1299"
+ },
+ {
+  "id": "419",
+  "title": "只有一个聊天变了，手机却把整份列表重收、重建、重写一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/419-one-changed-chat-was-the-whole-list-again.md",
+  "sha256": "0e19e62fc7c464a61855095993d1e307e980402f9415dbae57e91c574b15b601"
+ },
+ {
+  "id": "420",
+  "title": "iOS 打开对话，先搭了一屏最老的消息再扔掉",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/420-ios-opening-a-chat-made-its-oldest-rows-first.md",
+  "sha256": "e0942de2f001920527c3949d9370adabf750c785b034a4a6af2032122ce4bcfd"
+ },
+ {
+  "id": "421",
+  "title": "iOS 页面忙的时候打字，刚打的字母会被抹掉",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/421-ios-letters-typed-while-the-page-was-busy-were-lost.md",
+  "sha256": "51e985b50311eb605c6ccea46898d8c6cee1881c3cd242818604c5f7ca2f5288"
+ },
+ {
+  "id": "422",
+  "title": "Android 上打开一个对话，第一帧要等 40 到 60 毫秒",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/422-android-first-open-of-a-chat.md",
+  "sha256": "7eb95006f5df2ab3ac0cb9a84d53480d0927660a49f875b6f4a042c75d1e7d7d"
+ },
+ {
+  "id": "423",
+  "title": "iOS 点 agent 的通知启动 App，只到 herdr 列表，没有打开那个 agent",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/423-ios-agent-page-asked-for-at-launch-was-lost.md",
+  "sha256": "b23ff584da8580f9fd0afd6e34ff7ab693378057016cb88c9fccb1f8a6ad3805"
+ },
+ {
+  "id": "424",
+  "title": "Android 上点开对话，要等整页做完才开始滑动",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/424-android-a-page-was-made-whole-before-it-moved.md",
+  "sha256": "7698e795a6422569ce33c2af1f2c7db2eb1c5e33be8f7951b5e9eafeec6dba8a"
+ },
+ {
+  "id": "425",
+  "title": "Android 上一打开弹层，整个 App 掉到 60 帧",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/425-android-sheets-ran-at-60.md",
+  "sha256": "84833aa18dc6adeac0710be59e450763ec80555c3fb82b33426bc2652c28cc9a"
+ },
+ {
+  "id": "426",
+  "title": "iOS 点开对话、打开聊天列表，页面没有推入动画，直接跳出来",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/426-ios-pages-opened-without-moving.md",
+  "sha256": "f60245136b19439b841a3c55d13d8e83e1d80c71818c12d02ff10507f4b893f0"
+ },
+ {
+  "id": "427",
+  "title": "iOS 有些页面从左边缘滑动返回没有反应",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/427-ios-swipe-back-dead-under-the-lists-slide.md",
+  "sha256": "a63cfc37081d8cbe4e1e95f72568431591c57b220b801b0d6f24380ca7c61893"
+ },
+ {
+  "id": "428",
+  "title": "iOS 打开 agent 对话时先停一下，页面才开始滑",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/428-ios-agent-page-built-things-nobody-saw.md",
+  "sha256": "22825c55dc8876ebfa373f6eace150d2d9d2ff4b6a77da0e24160a0100a0bd41"
+ },
+ {
+  "id": "429",
+  "title": "桌面端有个小动画在转，整个窗口就一直占着显卡",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/429-desktop-a-spinner-kept-the-gpu-awake.md",
+  "sha256": "5dd18dead14603790735914c304b4b1e49e2ccb249d08794f8a1e97b0c841a0b"
+ },
+ {
+  "id": "430",
+  "title": "Herdr 侧栏每一帧都把上百行全部重建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/430-desktop-agents-list-built-every-row.md",
+  "sha256": "d532d599c7f80eef07e0781fd3af5fa7076ef8ad98e8859064b9fc370cfd65aa"
+ },
+ {
+  "id": "431",
+  "title": "Android 上一个呼吸的圆点，让整屏每秒重画 120 次",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/431-android-a-breathing-dot-redrew-the-screen-at-120.md",
+  "sha256": "3c8aa6a34c2e77e9b21d807671822c45d59f5c013bcb5b80c751870f1559f59d"
+ },
+ {
+  "id": "432",
+  "title": "iOS 上等待时的小动画，每一帧都叫醒 App",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/432-ios-waiting-marks-woke-the-app-every-frame.md",
+  "sha256": "4401149277b78b374881f9ee3b58e5e36643ade81eab80e456ba8e98a2075602"
+ },
+ {
+  "id": "433",
+  "title": "iOS 上 agent 每写一条，输入框就跟着重做一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/433-ios-composer-redrawn-with-every-step.md",
+  "sha256": "f07d9cce0f6cf0422401f45921cc8c785bb5224a2464cab7d89e2e29c24e2daf"
+ },
+ {
+  "id": "434",
+  "title": "在 agent 对话框里每敲一个字，都把整份 3.8 MB 的设置重写一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/434-every-letter-rewrote-the-whole-settings-store.md",
+  "sha256": "a493cd05f9ee848f33abd9fc650312ed9ea75f081e9eeb685e9a0f27f6e585ba"
+ },
+ {
+  "id": "435",
+  "title": "iOS 上带表格的回复滚进屏幕时要顿一下",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/435-ios-a-table-took-two-frames-to-scroll-in.md",
+  "sha256": "901697c0993f8f216a0a760ef1562707802c24b24069ef6f10622f8116b81346"
+ },
+ {
+  "id": "436",
+  "title": "Android 写回复时，每写一步字屏幕要画两遍，整个聊天页也跟着重算一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/436-android-each-written-step-was-drawn-twice.md",
+  "sha256": "f94333633ce3dd9d3a52e51462c80bb0d0283bb029a6670a72550f2a2f648078"
+ },
+ {
+  "id": "437",
+  "title": "窗口每画一帧，都把整份 agent 列表重新拆分、排序、复制好几遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/437-every-frame-copied-the-agents-list-over-and-over.md",
+  "sha256": "0d35baf864f0c0fb4f4f539ff54795ec8f0546de5b194239199ca9827fe3ec53"
+ },
+ {
+  "id": "438",
+  "title": "Android 代理每写一行，新的一行都先画在输入框底下，下一帧才拉上来",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/438-android-a-new-row-was-first-drawn-under-the-composer.md",
+  "sha256": "02bd172d16c1b649eb8b14420d986419cecb17138aa92f3bd9adffa8960b1c16"
+ },
+ {
+  "id": "439",
+  "title": "iOS 快速滑 agent 对话时，每来一条长回复就停几帧",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/439-ios-long-replies-stopped-a-fast-scroll.md",
+  "sha256": "f608490ad69e9adc9bec184bf59820468ab4e0d44a22d9fa654473c8cd7d589e"
+ },
+ {
+  "id": "440",
+  "title": "Android 长按一条长回答，菜单要等整条回答重新排完；小菜单的窗口先空一帧",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/440-android-a-long-press-laid-out-the-whole-reply.md",
+  "sha256": "09eed3f4d9ba81fbacf2a5d9f22bb2ad399fd2de9ac7bef60cca5482867cabc8"
+ },
+ {
+  "id": "441",
+  "title": "iOS Alma 自己的对话快滑时碰到长回复就停一下；等着的行被一起丢掉重做",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/441-ios-alma-chats-stopped-at-long-replies.md",
+  "sha256": "f676853b217f04e89bc87bae8c15b9cde5313c3b21c539e490b9b5af8fe9fe7f"
+ },
+ {
+  "id": "442",
+  "title": "Android 长按菜单每次都新开一个系统窗口，要等好几帧；改成画在页面自己的窗口里",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/442-android-the-long-press-menu-opened-a-window.md",
+  "sha256": "45040745235c0ea085e1361e934f31f5edf46a17e7fd6e92af6c7d151ef7187f"
+ },
+ {
+  "id": "443",
+  "title": "iPhone Duo 合上后，agent 对话还按展开时的宽度排",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/443-ios-duo-page-kept-the-open-width.md",
+  "sha256": "35d5d8dca9f3bb59d3cde343d3fc5e27bca5bddc58651b9f98dcaa8843c3c90e"
+ },
+ {
+  "id": "444",
+  "title": "Android 按钮下拉菜单每次都新开一个系统窗口；和长按菜单一样，改成画在页面自己的窗口里",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/444-android-drop-down-menus-opened-a-window.md",
+  "sha256": "6f30ebf0d1c39739cd78c7bcae99765546bbb12b073179847f4e5e9aca2fb238"
+ },
+ {
+  "id": "445",
+  "title": "Android 提示框和确认框每次都新开一个系统窗口；改成画在页面自己的窗口里",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/445-android-alerts-opened-a-window.md",
+  "sha256": "28b4351ea4b16f3fe9c83a8f55b887838dcc65c9e31bfe6dd2b8d6169f5e80a7"
+ },
+ {
+  "id": "446",
+  "title": "iPhone Duo 侧轨变矮时，切到终端的按钮不见了",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/446-ios-duo-rail-dropped-the-terminal-switch.md",
+  "sha256": "f6a5f2ac01169d893835f8dcda5cdd835cce0dbec1ab72b9744040f9bb6c5748"
+ },
+ {
+  "id": "447",
+  "title": "8 人房间接龙乱序、HELD 风暴、接完停不下来",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/447-eight-member-relay-held-storm-and-wrap-up-chatter.md",
+  "sha256": "babb068af0ac09538829ad3efde2b712fe02f292810cc4fc98cde0dfaa125c1d"
+ },
+ {
+  "id": "448",
+  "title": "任何网页都能调用本地 API",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/448-any-web-page-could-use-the-local-api.md",
+  "sha256": "93de3a63f5aebd4e818f06a324f6ffa568ac333090bd0a070faa0a783d24ffec"
+ },
+ {
+  "id": "449",
+  "title": "iOS 回复一边写一边把整段重新排版；改成新文字到了才排一次",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/449-ios-streaming-reply-laid-out-again-every-step.md",
+  "sha256": "358c0b7c753223e3607b5ce45e88f7d2441744f07f4880477c3782c536b55df3"
+ },
+ {
+  "id": "450",
+  "title": "Bot 群聊的内部线程「Room lane · …」出现在最近对话里",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/450-bot-room-lanes-in-the-chat-list.md",
+  "sha256": "1da7814e87a3b51efe615a65fc0a6e91cb78099cf30d3bb36718d5b3e4335d5c"
+ },
+ {
+  "id": "451",
+  "title": "Android 底部弹层每次都新开一个系统窗口；改成画在页面自己的窗口里",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/451-android-sheets-are-layers-of-the-page.md",
+  "sha256": "b7dcc67102ea891311eed22f2d64b288bc47684d20c9ce3b0cfad3710e23e492"
+ },
+ {
+  "id": "452",
+  "title": "Android 聊天点一下就闪退——后台线程头一回碰到的单例，状态比正在画的那一帧还新",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/452-android-state-made-mid-composition.md",
+  "sha256": "98215279c2f1ac5798a15e591f43637245558629c167e5d156950059fc18718b"
+ },
+ {
+  "id": "453",
+  "title": "iOS 对话里的一段文字、一个列表，生成一次就要一帧多",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/453-ios-one-block-of-a-reply-took-a-frame.md",
+  "sha256": "b9aeb53ea2f1a394e63395f15f07fe0a574fd7dda7791e1e2a640f132fefd950"
+ },
+ {
+  "id": "454",
+  "title": "房间里 @ 机器人的中文名，经常认不出来",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/454-bot-mention-by-chinese-name.md",
+  "sha256": "fbe6d6fd394169cbeacddeae171c686ec876cd71fbc928cf730f6a113529f524"
+ },
+ {
+  "id": "455",
+  "title": "Android 看图越翻越占内存：每翻一张就多留一张全尺寸原图；大图改成画在页面自己的窗口里",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/455-android-picture-viewer-kept-every-full-size-picture.md",
+  "sha256": "0d2dab7a6888e98da82d6e1d7d4ea0c99dc75003aa743a06fbfa38ce48a158f6"
+ },
+ {
+  "id": "456",
+  "title": "停止操作按 Esc 重复问题",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/456-agent-stop-esc-repeat.md",
+  "sha256": "6761d7f4781f5a5e43d2021c69122e12b3829ee2a146d1b61e70b47f458cd4f9"
+ },
+ {
+  "id": "457",
+  "title": "PM-457: a terminal's history stopped at 256 KB, its newest lines missing",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/457-herdr-history-stopped-at-the-cores-window.md",
+  "sha256": "09a02a0b865b0b04b38d2140aaee4e4a88db267327bea3f0aa34e252fe137a7f"
+ },
+ {
+  "id": "458",
+  "title": "a model's own options, Extra Body and headers never reached the chat request",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/458-a-models-own-options-never-reached-the-request.md",
+  "sha256": "d95fd28e7021d211b5e1fdd0be9c19e11d55a30d243b16eb6960a6a50e15879b"
+ },
+ {
+  "id": "459",
+  "title": "iOS 看图把整张原图交给系统去画；往 Agent 对话里加图时在主线程上压缩",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/459-ios-picture-pages-kept-full-size-and-attachments-packed-on-main.md",
+  "sha256": "fc093365d33b034d1b7178ae2b4e3cd56ec5141faa3ddecebb4b129dcc7b5b22"
+ },
+ {
+  "id": "460",
+  "title": "输入框里的附件小图标，背后留着整张照片",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/460-android-attachment-chips-kept-the-whole-photo.md",
+  "sha256": "cc4f8f24cf3647975a1e4e7355819d7fe2e18bc665e466a95aacbe362dbe0640"
+ },
+ {
+  "id": "461",
+  "title": "iOS 对话里的一张表格，生成一次就要一帧多",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/461-ios-table-built-whole-took-a-frame.md",
+  "sha256": "9ac3b6b1c4c56e9af4645b9b11592011988796a68f3cb795e4f7a8531516fc82"
+ },
+ {
+  "id": "462",
+  "title": "Android 10.02 还是闪退——后台量字时，替 Compose 建了它自己的「表情字体」状态",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/462-android-emoji-state-made-by-the-read-ahead.md",
+  "sha256": "562f5a36f81b9ddd20159cbc0717801e3565c8d4c7a9c8a5b37cee210b11077a"
+ },
+ {
+  "id": "463",
+  "title": "every agy log read from the start, every two seconds, by a chat nobody looked at",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/463-agy-logs-read-from-the-start-every-two-seconds.md",
+  "sha256": "4233480063fceb419ea3a86cda6c30f2aa55610247d98f7cd9375cd2bc0fd6dc"
+ },
+ {
+  "id": "464",
+  "title": "\"Activity Recorder (enabled)\" came and went with the recorder's store, and took the prompt cache with it",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/464-activity-hint-followed-the-store-not-the-switch.md",
+  "sha256": "4d0e2f071111d62522f75cc899db74ac76eaea591ddc874360706e8904d438e2"
+ },
+ {
+  "id": "465",
+  "title": "iOS 对话里，自己发的气泡和每段回复的语言判断都在滑动时付钱",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/465-ios-own-bubble-and-language-check-paid-on-every-row.md",
+  "sha256": "c796db6ac8c8fb652b74c94197851aedbdf80a084edd385935a861532fa1727c"
+ },
+ {
+  "id": "466",
+  "title": "a quit forgot the turns it cut off",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/466-quit-forgot-the-turns-it-cut-off.md",
+  "sha256": "8c90f1df1d0b482aa45f8bcd6a8fa17de939620c920e3140809d29c7ff64ef05"
+ },
+ {
+  "id": "467",
+  "title": "iOS 启动后第一次开聊天，要用的东西全在滑入的那一帧里现做",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/467-ios-first-chat-of-a-launch-made-everything-in-the-slide.md",
+  "sha256": "2f7ba6547a669693637fd46174478335340668f832f64b1ca410e816592f2888"
+ },
+ {
+  "id": "467",
+  "title": "退出或更新导致对话轮次丢失",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/467-quit-forgot-turns.md",
+  "sha256": "91ce1b2667ba1ac8661a32d0267e6dc2410cc3d50fb11ad85545008e34354cc1"
+ },
+ {
+  "id": "468",
+  "title": "手机上存任何一个值，所有读过设置的页面都跟着重建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/468-any-saved-setting-rebuilt-every-page-that-reads-one.md",
+  "sha256": "842c3e93f1014d70838bc30956af554b14c8fa198e670e6b17b9423613cc838a"
+ },
+ {
+  "id": "469",
+  "title": "a stop left the compaction open",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/469-a-stop-left-the-compaction-open.md",
+  "sha256": "5ced6f9b033309ac491dfa853e60a7f6005f73f933cae7925da7c9b0ea117036"
+ },
+ {
+  "id": "470",
+  "title": "上下文压缩处理修复",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/470-context-compaction-handling-fixes.md",
+  "sha256": "ed51bbc6687d409998eaf96129e637b90d9153707a75e95fc41271da1032d3f0"
+ },
+ {
+  "id": "471",
+  "title": "her own chat was left out of the paced reply",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/471-her-chat-was-left-out-of-the-paced-reply.md",
+  "sha256": "f8fcaf86569b4060890a5f3a538a4b62f4963f6eb07ca7af93f05fd7a73e57d6"
+ },
+ {
+  "id": "472",
+  "title": "键盘一动，输入框就把整份草稿重新排几遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/472-the-draft-was-measured-again-for-every-width.md",
+  "sha256": "d6a83511a314449e1f68b99950d1cefc98ee6eddcd2b6971396121826ded9eab"
+ },
+ {
+  "id": "473",
+  "title": "启动后第一次切到 herdr，整页都在那一下点按里现建",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/473-ios-herdr-tab-was-built-inside-its-first-tap.md",
+  "sha256": "c2b3cb15580ee9f548825528d18f7a6e118544bcf07b1967be64ebf901bcd5f1"
+ },
+ {
+  "id": "474",
+  "title": "five days of chat and nothing remembered",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/474-five-days-of-chat-and-nothing-remembered.md",
+  "sha256": "31aaa1823ee566c71c0b673ebb72adf263f42be189f5bfd369b63a533fb360aa"
+ },
+ {
+  "id": "475",
+  "title": "The bot editor forgot what was just saved",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/475-the-bot-editor-forgot-what-was-just-saved.md",
+  "sha256": "b1cb9486197c095622ae061e4ff291b0e439e9994891c53c630b6f19abb84638"
+ },
+ {
+  "id": "476",
+  "title": "折叠的 iPhone Duo 上，输入框比右边标签栏高一截",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/476-duo-composer-stood-above-the-rail.md",
+  "sha256": "01b983296fdb99725d7d1f2a12631076a99b92a8e181f142148f09075c3dfcda"
+ },
+ {
+  "id": "477",
+  "title": "· A computer that changed relays stayed on the old one",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/477-a-computer-that-changed-relays-stayed-on-the-old-one.md",
+  "sha256": "79bdedc8db105decd976c3ad4935a13a0f1f6bcdc217e2190c0a2ce9cd344ac4"
+ },
+ {
+  "id": "478",
+  "title": "iOS 带网址的段落写完时会跳一下；网站图标改成先留好位置",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/478-ios-a-link-moved-the-words-after-it.md",
+  "sha256": "e916e7e6927d909ee8d8306409bc295228bf31f7373510a0627666c865830f46"
+ },
+ {
+  "id": "479",
+  "title": "Chats stayed on the old chat folder after it was moved",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/479-chats-stayed-on-the-old-chat-folder.md",
+  "sha256": "6737d9e0bf00ec2423d3a464b44a1b1edb1690a1a71b87d5e668e265954b044e"
+ },
+ {
+  "id": "480",
+  "title": "工具模型稍慢一点，后台调用就被掐断",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/480-a-slow-tool-model-was-cut-off.md",
+  "sha256": "dcc4a4e7bdfa07dd63f882b640931d99556dbcec725a41c4e565f53777d488ee"
+ },
+ {
+  "id": "481",
+  "title": "main 每推送一次，每个分叉很远的 worktree 都重新合并一遍",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/481-every-push-remerged-every-worktree.md",
+  "sha256": "1915447736669c15406069ac1fd653202e13776c8867dc391d496f22b1230862"
+ },
+ {
+  "id": "482",
+  "title": "终端列表每 2 秒的轮询，重复问了太多次",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/482-the-terminal-poll-asked-too-much.md",
+  "sha256": "d58c3d8ea6282eee2b98ed0b4060b2ca812de8df818a9dea597e7e8803fa44d9"
+ },
+ {
+  "id": "483",
+  "title": "a swarm outlived its archived main chat",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/483-a-swarm-outlived-its-archived-main-chat.md",
+  "sha256": "c5aab38ab10ed5c59ebe216a22cebc0c6afeeb482c917ea76da62f96dd95ff98"
+ },
+ {
+  "id": "484",
+  "title": "a long plan pushed the chat away",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/484-a-long-plan-pushed-the-chat-away.md",
+  "sha256": "a2060cc1c0694eb94e137a9cec17aa1edfe1e9bf83705ac256f0648b22a92128"
+ },
+ {
+  "id": "485",
+  "title": "Two plugin hooks nobody called",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/485-two-plugin-hooks-nobody-called.md",
+  "sha256": "feedfbeb8f8ed6293e5d5dc310a94daa4d6bc61c21db7670072c005b8b6e3df8"
+ },
+ {
+  "id": "486",
+  "title": "A short model list took the window with it",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/486-a-short-model-list-took-the-window-with-it.md",
+  "sha256": "fc8ebd76aa9b1a3c864e82b84b8f9c325f7632017a793dbd7e5c3b9d8298cbe3"
+ },
+ {
+  "id": "487",
+  "title": "手指按在对话上的那段时间，什么都没做",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/487-a-chat-waited-for-the-finger-to-lift.md",
+  "sha256": "ef934fc84bd34187c2db582398f4be2f6f34b1bfdcf756345672db2b2354fb5f"
+ },
+ {
+  "id": "488",
+  "title": "A window picked for one chat was every chat's",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/488-a-window-picked-for-one-chat-was-every-chats.md",
+  "sha256": "6d5004ec68396586ccfc3f4003d8a16392f3ac600e3e4b7a32afa6337df3db87"
+ },
+ {
+  "id": "489",
+  "title": "空值也要转类型，而旧手机上没有那个类型",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/489-a-null-was-cast-to-a-class-the-phone-lacks.md",
+  "sha256": "e21a1a7ba33d0dee82ac2a127761e754863c3a8bdfa8451820793fdc90508f41"
+ },
+ {
+  "id": "490",
+  "title": "The Agents button was in nobody's menu",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/490-the-agents-button-was-in-nobodys-menu.md",
+  "sha256": "66b1e2e7d41c225eaa1f6f8e3b95fcbb0457c821f223794d7b6b1868109f2956"
+ },
+ {
+  "id": "491",
+  "title": "was not a unit",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/491-seven-hundred-was-not-a-unit.md",
+  "sha256": "3065b77bf68dbe0e89aa436229337aea193ded19e9a48b9a5e349dc90a37e3c8"
+ },
+ {
+  "id": "492",
+  "title": "The card had no first half",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/492-the-card-had-no-first-half.md",
+  "sha256": "04914f617da6f4cd6702adb328944f9e13f674d5e01b0380cea26cb2fd1b95ea"
+ },
+ {
+  "id": "493",
+  "title": "在手机上点开一个文件，要等整份排完才看得到",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/493-a-file-was-laid-out-whole-before-it-showed.md",
+  "sha256": "af73b9f115d48dbd1df8b82fcb65c5a9a56662399cf592e523a984d41adc92d1"
+ },
+ {
+  "id": "494",
+  "title": "群里打断一个正在想的 Bot 之后，它好几分钟不理人；重启后它的回答进不了群",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/494-the-room-could-not-stop-its-own-bot.md",
+  "sha256": "b5a7398969796f7beaf2598aa70904cb04a3d9dd9eab1ad01daab7a5ecab470f"
+ },
+ {
+  "id": "495",
+  "title": "The size stopped at the page",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/495-the-size-stopped-at-the-page.md",
+  "sha256": "0c889d3af2fd153f4362832e0471a02e61590a627db9107824a8c948783dd93f"
+ },
+ {
+  "id": "496",
+  "title": "从文件里打开一张大照片，App 直接退出",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/496-a-big-photo-from-files-ended-the-app.md",
+  "sha256": "f752456531defc9eea1330d43edb2af8be22af7a4d5fa6e32eedadcb1f1b1f9a"
+ },
+ {
+  "id": "497",
+  "title": "竖着拍的照片，发给模型时是躺着的",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/497-an-upright-photo-reached-the-model-on-its-side.md",
+  "sha256": "a91ef27175e3e28045f9fbd0776d51b777ae8ac2284ef01c33892f7a87d20eec"
+ },
+ {
+  "id": "498",
+  "title": "照片方向修正",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/498-photo-orientation-fix.md",
+  "sha256": "1e88e5b3d6be7cb7468abf96157ce6305fadf4352c3056f6c5191c60320c03ee"
+ },
+ {
+  "id": "499",
+  "title": "A message pi took and dropped",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/499-a-message-pi-took-and-dropped.md",
+  "sha256": "5607579f07747857fdadf07215c5488749214fca867e8761f3cb37d235b7ff1a"
+ },
+ {
+  "id": "500",
+  "title": "A bot called by a teammate stayed silent",
+  "url": "https://github.com/yetone/alma/blob/35083d67fe34d9ebcef2f5e641c583896340c670/postmortem/500-a-bot-called-by-a-teammate-stayed-silent.md",
+  "sha256": "57999328e34cea9ae3f17fed9c98aeeef915ec267e43411fe6f4d43ba3ed27a3"
+ }
+]

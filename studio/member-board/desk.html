@@ -1,0 +1,26 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>暮景 · 成员工作板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(125deg,#20171040,#19181880),url(ART) center/cover fixed;color:#fff9f0;font:15px/1.64 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{margin:5vh auto;width:min(1050px,94vw);border:1px solid #fff3;background:linear-gradient(130deg,#fff1,transparent),#1f1c19cc;border-radius:26px;box-shadow:0 18px 50px #23150b47;padding:clamp(16px,3.5vw,40px);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}header,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #fff2;padding-bottom:22px}img{width:56px}h1{font-size:clamp(20px,2.5vw,26px);line-height:1.4;margin:4px 0 0;letter-spacing:.02em}small{color:#ddd4c6}button{font:inherit;background:#ffffff12;border-radius:40px;border:1px solid #fff2;padding:7px 14px;color:inherit;cursor:pointer}button:hover{background:#fff2}#play{background:#efd4a9;color:#332b23}footer{padding-top:16px;color:#ddd6c8;border-top:1px solid #fff2}input{accent-color:#f2d4ac;min-width:80px;flex:1}i{flex:1}
+BOARD
+.orbitDesk{margin:24px 0}.odHeader{margin-bottom:18px}.odInfo strong{font-size:15px}.odMember{padding:16px}.odGrid:not([hidden]){gap:14px}.odTask{font-size:14px}summary{color:#f0d3a7}
+</style><body data-olio="0" data-power=ac><main>
+<header><img src="ICON" alt=""><div><small>暮景　/　群聊工作板　·　模拟回放</small><h1>新用户第一次打开工作台</h1></div><i></i><button id=again>重播</button><button id=play>暂停</button></header>
+<div id=desk></div>
+<footer><small>分头检查</small><input id=seek type=range min=0 max=15000 aria-label="回放位置"><small>交叉复核</small><button id=motion>静态</button></footer>
+</main><script>
+ENGINE
+const panel=workbench(desk),names=['Codex','Gemini Neon','Gemini Carbon','Claude','DeepSeek','豆特'],jobs=['核对 Windows 安装包与启动入口','检查新用户能否发现开会入口','复验中断、重试与重复派发','检查窄屏排版和返回时的焦点','核对任务状态和进度口径','检查各方证据与未解决项'],review=['复查回稿落盘与重开结果','回看窄屏里的首次操作','复验快捷入口的错误反馈','对照两端的进度显示','检查已收与已验是否分开','比对两份独立复验的差异']
+let reduced=matchMedia('(prefers-reduced-motion:reduce)'),run=!reduced.matches,t=0,last=0,rev=0,raf
+function draw(){
+ const rows=names.map((name,i)=>{
+  let a=t>=2700+i*830,b=t>=8400+i*1080
+  return {id:name,name,active:!a||!b&&t>=7200,state:!a?'独立检查中':t<7200?'等待其他成员':'正在互评',steps:[{key:0,name:'首稿',detail:jobs[i],done:a},{key:1,name:'互评',detail:review[i],done:b}]}
+ })
+ if(panel.board.dataset.paused!==(run?'0':'1'))panel.board.dataset.paused=run?'0':'1';panel.update(rev,rows);seek.value=t;play.textContent=run?'暂停':'播放'
+}
+function tick(v){if(!run)return;t=Math.min(15000,t+Math.min(v-last,80));last=v;if(t>=15000)run=false;draw();if(run)raf=requestAnimationFrame(tick)}
+function toggle(v){cancelAnimationFrame(raf);run=v;last=performance.now();if(run&&t===15000){t=0;rev++}draw();if(run)raf=requestAnimationFrame(tick)}
+again.onclick=()=>{t=0;rev++;toggle(true)};play.onclick=()=>toggle(!run);seek.oninput=()=>{t=Number(seek.value);toggle(false)}
+motion.onclick=()=>{let on=document.body.dataset.power==='ac';document.body.dataset.power=on?'battery':'ac';motion.textContent=on?'动效':'静态'}
+document.onvisibilitychange=()=>{if(document.hidden)toggle(false)};toggle(run)
+</script></html>
