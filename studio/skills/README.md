@@ -1,3 +1,7 @@
+## 5.0 新增共享目录
+
+[按需查找](../fieldkit/) · [纸墨练习](atelier-paper/guide.md) · [原生入口](hud-library/SKILL.md)
+
 # 内置协作技能
 
 从 HUD 工作台进入「思维流」，展开右上角工具，选「外观与通道 → 协作技能 → 离线演练」。演练用临时数据库运行 10 步，结束后清除样例。无需登录或配置模型。
@@ -16,3 +20,5 @@
 ## 4.0.1 新增的学习技能
 
 [Atelier 纸墨](atelier-paper/SKILL.md) · [演示与数据复核](deck-data-review/SKILL.md) · [复盘检索](hud-learning/SKILL.md) · [在线学习室](../library/)
+
+[![Powered by Alma](https://alma.now/badge.svg)](https://alma.now)

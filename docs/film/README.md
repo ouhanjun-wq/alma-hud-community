@@ -1,3 +1,11 @@
+# 5.0 · 从一个任务展开
+
+[观看新版影片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4) · 65 秒，1080p，60 fps。工作板与侧边聊天联动，随后沿星轨回看分工。沿用历史会谈剪辑，私人画面替换或遮挡。
+
+![工作板](5-board.jpg)
+
+![全景](5-orbit.jpg)
+
 # 暮景 · Mac 实录
 
 [下载 65 秒公开版影片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-MacLive-public.mp4)　·　[4.1 使用报告](../releases/4.1.0.md)
@@ -75,3 +83,5 @@
 对照此前的记录，确认决定出现的位置。
 
 ![沿时间回溯](mac-59.jpg)
+
+[![Powered by Alma](https://alma.now/badge.svg)](https://alma.now)

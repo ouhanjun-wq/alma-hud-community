@@ -1,3 +1,840 @@
+// A single document observer releases detached portraits, including
+// cards removed as a group when switching layouts or closing a reader.
+const hudPortraitCleanup=new Map()
+const hudPortraitObserver=new MutationObserver(records=>{
+ if(!records.some(r=>r.removedNodes.length))return
+ for(const [node,dispose] of hudPortraitCleanup)if(!node.isConnected)dispose()
+})
+function hudBoardOrbit(node,index,name,identified,state,avatarKey){
+ const badge=document.createElement('b'),canvas=document.createElement('canvas')
+ const pixels=node.closest('#nodeLayer')?108:192
+ canvas.width=canvas.height=pixels;canvas.setAttribute('aria-hidden','true')
+ node.append(canvas,badge)
+ // Side panels run in about:blank. Prefer the host's packed artwork; only
+ // request a missing image from the authenticated local HUD origin.
+ badge.setAttribute('aria-hidden','true')
+ badge.style.borderRadius='50%'
+ badge.style.overflow='hidden'
+ const core=document.createElement('span')
+ core.style.cssText='display:block;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 29%,#fff9,transparent 38%),var(--tone,currentColor);box-shadow:inset 0 0 0 1px #fff4'
+ badge.append(core)
+ const boot=window.__HUD_BOOT__||window.__HUDCHAT_SHIM__||{}
+ const mark=identified?['gemini','antigravity','claude','dsh-flash','dot-coordinator','chatgpt'][index]:
+   /grok/i.test(name)?'grok':/cursor/i.test(name)?'cursor':/alma/i.test(name)?'alma':'hud-main'
+ const key=/^[a-z0-9_-]+\.png$/i.test(avatarKey||'')?avatarKey:mark+'.png'
+ const embedded=window.__HUD_AVATARS__||{}
+ const assets=[window.boardMarks?.[key.slice(0,-4)],embedded[key],window.boardMarks?.[mark],embedded[mark+'.png']].filter(Boolean)
+ const auth=state.token||boot.token
+ if(auth)try{
+   const u=new URL(state.baseOrigin||boot.apiBase||location.origin)
+   if(u.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(u.hostname)){
+     for(const file of new Set([key,mark+'.png'])){
+       const url=new URL('/avatars/'+file,u.origin)
+       url.searchParams.set('token',auth)
+       assets.push(url.href)
+     }
+   }
+ }catch{}
+ const image=new Image()
+ image.alt='';image.draggable=false;image.referrerPolicy='no-referrer'
+ image.onload=()=>{if(image.naturalWidth&&badge.parentNode===node)badge.replaceChildren(image)}
+ const load=()=>{const src=assets.shift();if(src)image.src=src}
+ image.onerror=load
+ load()
+ const g=canvas.getContext('2d'),tau=2*Math.PI,{cos,sin,pow,abs,max,min}=Math
+ g.setTransform(pixels/80,0,0,pixels/80,pixels/2,pixels/2)
+ g.lineCap=g.lineJoin='round'
+ const clamp=t=>min(1,max(0,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
+ const xy=(a,r)=>[r*cos(a),r*sin(a)]
+ let color='',light='',tint='',shine='',mode='',from=.1,target=1,power=0,clock=0,started=0,last=0,raf=0,ratio=0,oldRatio=0,ratioAt=0,seen=true,popped=0
+ const card=node.closest('.odMember,.miniFace'),board=node.closest('.orbitDesk,#pane-flow'),mq=matchMedia('(prefers-reduced-motion:reduce)')
+ const allowed=()=>state.motion!=='off'&&!document.hidden&&document.body.dataset.power==='ac'&&!mq.matches
+ let enhanced=true
+ const active=()=>enhanced&&allowed()&&board.dataset.paused!=='1'&&seen
+ const line=(a,w=1,c=color)=>{g.globalAlpha=clamp(a);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+ const arc=(r,start,span,a,w=1,c=color)=>{if(span<=0)return;g.beginPath();g.arc(0,0,r,start,start+span);line(a,w,c)}
+ const dot=(x,y,r,a,c=color)=>{g.globalAlpha=clamp(a);g.fillStyle=c;g.beginPath();g.arc(x,y,max(.01,r),0,tau);g.fill()}
+ function star(x,y,r,a){
+  g.beginPath()
+  for(let j=0;j<8;j++){let [u,v]=xy(j*tau/8,j%2?r*.29:r);g.lineTo(x+u,y+v)}
+  g.closePath();g.fillStyle=light;g.globalAlpha=clamp(a);g.fill()
+ }
+ function curve(fn,a,width,c=color,end=1){
+  g.beginPath()
+  for(let j=0;j<=92;j++)g.lineTo(...fn(j*tau/92*end))
+  line(a,width,c)
+ }
+ function comet(t,r,len,a,w){
+  for(let k=0;k<24;k++){let j=k/24;arc(r,t-len*(1-j),len/24+.005,a*j*j,w*(.24+.76*j))}
+  dot(...xy(t,r),w*.65,a,light)
+ }
+ // Neon: four-point light crosses a pair of inclined orbits.
+ function neon(t,q,u){
+  for(let i=0;i<2;i++){
+   g.save();g.rotate((i?.59:-.59)+.12*sin(t))
+   const f=a=>[cos(a)*34,sin(a)*(24+u)]
+   curve(f,q*.68,1.2,color,u)
+   const [x,y]=f((i?-1:1)*t+i*2+u*.8)
+   dot(x,y,5,q*.15);star(x,y,(i?3:5)+sin(t*3),q)
+   g.restore()
+  }
+  arc(26,0,tau,.2*q)
+ }
+ // Carbon: an aperture of three opposed, rotating facets.
+ function carbon(t,q,u){
+  for(let i=0;i<3;i++){
+   g.save();g.rotate(i*tau/3-t*.48)
+   const k=3*sin(2*t+i*.7)
+   g.beginPath();g.moveTo(21,-12);g.quadraticCurveTo(36+k,-3,24,17);g.quadraticCurveTo(39+k,0,24,-17);g.closePath()
+   g.fillStyle=color;g.globalAlpha=q*.55;g.fill();line(.95*q,1.15,light)
+   arc(33,-.85,1.42*u,.66*q,1.6)
+   dot(...xy(.63,33),1.6,q,light);g.restore()
+  }
+ }
+ // Claude: two continuous silk contours share a travelling fold.
+ function silk(t,q,u){
+  for(let j=0;j<4;j++){
+   const f=a=>xy(a,28+u*(3.1*sin(a*4-t*1.6+j*.58)+2.8*cos(a*2+t*.7+j*.24)))
+   curve(f,q*[.95,.49,.34,.82][j],j===0?1.9:1.05,j===3?light:color)
+  }
+ }
+ // DeepSeek: a crest moves up through three ripples and dissipates.
+ function tide(t,q,u){
+  for(let j=0;j<3;j++){
+   const v=((t/tau)*1.08+j/3)%1,r=22+v*14
+   curve(a=>xy(a,r+u*1.4*sin(3*a-t+j)),q*sin(v*Math.PI)*(1-v*.6),1.9-v*.9)
+  }
+  comet(-t+2.1,27,2.35,q,2.4)
+ }
+ // Dot: satellites gather in groups and then spread out.
+ function beads(t,q,u){
+  for(let j=0;j<22;j++){
+   const a=j*tau/22,beat=.5+.5*cos(a*3-t*2),k=smooth((u-j/40)*2.2)
+   dot(...xy(a+t*.25,27+4*beat),(.85+1.6*beat)*k,q*(.4+.6*beat),j%7===0?light:color)
+  }
+  arc(23,0,tau*u,q*.44,1)
+ }
+ // Codex: counter-rotating paired sweeps against a calibrated rim.
+ function compass(t,q,u){
+  for(let j=0;j<32;j++){
+   const a=j*tau/32
+   g.beginPath();g.moveTo(...xy(a,j%4?31:29));g.lineTo(...xy(a,33));line(q*(j%4?.32:.9),1.3)
+  }
+  comet(t,26,3.8*u,q,3.3);comet(-t*.72+3,30,2.5*u,q*.94,2.5)
+  arc(23,t+1.1,1.05*u,q*.82,1.25,light)
+ }
+ const sequences=[neon,carbon,silk,tide,beads,compass]
+ function render(now){
+  raf=0
+  if(!node.isConnected||!seen||document.hidden)return
+  const animate=active(),paused=board.dataset.paused==='1'
+  // The resting orbit travels at 6.5% of the active speed.
+  const frameInterval=mode==='run'||now-started<1150||now-ratioAt<900?32:mode==='hold'?65:120
+  if(animate&&last&&now-last<frameInterval){raf=requestAnimationFrame(render);return}
+  const dt=last?min(Math.max(65,frameInterval+16),now-last):0;last=now
+  if(animate)clock+=dt*(mode==='run'?1:mode==='hold'?.24:.065)
+  const q=allowed()?smooth((now-started)/[890,970,1120,1040,980,950][index]):1
+  power=from+(target-from)*q
+  const t=clock*tau/[3250,4600,3740,3350,4650,2950][index]+index*1.41
+  const k=allowed()?smooth((now-ratioAt)/780):1
+  const filled=oldRatio+(ratio-oldRatio)*k
+  g.clearRect(-40,-40,80,80)
+  dot(0,0,39,.6*power,shine)
+  arc(21.3,0,tau,.21,1.3)
+  arc(21.3,-Math.PI/2,tau*filled,.92,1.7,mode==='issue'?'#df965f':color)
+  g.save()
+  const d=1-power
+  const scales=[1-.26*d,1+.12*d,1-.19*d,1-.14*d,1-.12*d,1-.16*d]
+  g.scale(scales[index],scales[index])
+  g.rotate([.7,-.55,.18,-.36,.25,-.9][index]*d)
+  sequences[index](t,mode==='issue'?0:power,power)
+  g.restore()
+  if(mode==='issue'){for(let j=0;j<3;j++)arc(25,j*tau/3,1.72,.87,2,'#e89b60')}
+  if(popped&&animate){
+   const r=clamp((now-popped)/880)
+   arc(22+14*smooth(r),-1.57,tau*sin(r*Math.PI),.75*sin(r*Math.PI),1.6,light)
+  }
+  if(animate)raf=requestAnimationFrame(render)
+ }
+ function refresh(){
+  if(!node.isConnected)return
+  cancelAnimationFrame(raf)
+  enhanced=!document.body.matches('.still,.studio-still')&&hudPrefRead('studio-v2-live')!=='off'
+  const css=getComputedStyle(card)
+  color=css.getPropertyValue('--tone').trim()||'#c9a77c'
+  light=document.body.matches('[data-olio],.dark,[data-theme=dark]')?'#fff3df':color
+  shine=g.createRadialGradient(0,0,16,0,0,39)
+  shine.addColorStop(0,color+'00');shine.addColorStop(.53,color+'65');shine.addColorStop(1,color+'00')
+  last=0;render(performance.now())
+ }
+ function set(state,value){
+  if(state===mode&&ratio===value)return
+  const now=performance.now()
+  if(value!==ratio){oldRatio=ratio;ratio=value;ratioAt=now;if(ratio>oldRatio&&mode)popped=now}
+  if(mode!==state){from=power;mode=state;target=state==='run'?1:state==='hold'?.46:state==='issue'?0:.16;started=now}
+  refresh()
+ }
+ const observer=new IntersectionObserver(([e])=>{seen=e.isIntersecting;refresh()})
+ observer.observe(node)
+ const changes=new MutationObserver(refresh)
+ changes.observe(document.body,{attributes:true,attributeFilter:['data-power','data-olio','data-theme','class']})
+ changes.observe(board,{attributes:true,attributeFilter:['data-paused']})
+ if(!hudPortraitCleanup.size)hudPortraitObserver.observe(document.body,{childList:true,subtree:true})
+ hudPortraitCleanup.set(node,destroy)
+ function destroy(){cancelAnimationFrame(raf);observer.disconnect();changes.disconnect();hudPortraitCleanup.delete(node);if(!hudPortraitCleanup.size)hudPortraitObserver.disconnect();document.removeEventListener('visibilitychange',refresh);mq.removeEventListener('change',refresh)}
+ document.addEventListener('visibilitychange',refresh);mq.addEventListener('change',refresh)
+ return {set,destroy}
+}
+const hudBoardVoices=[
+ [/neon|gemini(?!.*carbon)/i,'#70d8eb','#096789','星','2 6','rotate(3deg) translateY(-19px) scale(.83)'],
+ [/carbon/i,'#cda6ff','#7141a3','棱','10 4 3 5','perspective(450px) rotateX(-64deg) scale(.9)'],
+ [/claude|sonnet|opus/i,'#ffb397','#99422c','绢','27 7','translateX(20px) skewX(-7deg) scaleX(.82)'],
+ [/deepseek|flash/i,'#9fc1ff','#315bb3','波','5 4 5 12','scale(1.055) translateY(-3px)'],
+ [/豆特|\bdot\b/i,'#f3cb81','#88530c','环','3 3 12 5','scale(.58) rotate(-4deg)'],
+ [/codex|gpt|astra/i,'#82dfc4','#146c56','束','17 3 4 5','translateX(-22px) scaleX(.62)']]
+// Size from the reading column, never the screen or the number of providers.
+function hudFitBoard(board,grid){
+ let count=0,scheduled=false,prior='',mounted=false
+ const pane=board.closest('#pane-workboard')
+ const fit=()=>{
+   scheduled=false
+   if(!board.isConnected){if(mounted){observer.disconnect();guard.disconnect()}return}
+   mounted=true
+   const width=board.clientWidth
+   if(!width||!count)return
+   const lens=board.querySelector(':scope > .ovShell:not([hidden])')
+   const height=(pane?.clientHeight||innerHeight)-118-(lens?.offsetHeight||0)
+   const floor=count>4?178:count>2?208:247
+   const max=Math.max(1,Math.min(6,count,Math.floor((width+9)/(floor+9))))
+   let cols=Math.min(max,Math.max(1,Math.ceil(width/395)))
+   // Prefer balanced lines. Use the additional column when it saves a row.
+   const want=Math.max(1,Math.floor((height+10)/191))
+   if(count<=3||Math.ceil(count/cols)>want)cols=max
+   if(count>cols)cols=Math.ceil(count/Math.ceil(count/cols))
+   cols=Math.min(max,cols)
+   const rows=Math.ceil(count/cols),cell=(width-(cols-1)*10)/cols
+   const budget=height/rows
+   const density=count<=2&&budget>=226&&cell>=278?'roomy':
+      (budget<144&&count>2)||cell<207?'tight':
+      budget<196||cell<266||count>=6?'compact':'normal'
+   const lines=budget>=158?2:1
+   const dense=density==='tight'&&cell>=260
+   const signature=[cols,density,cell<250,cell<310,lines,dense].join(':')
+   if(signature===prior)return
+   prior=signature
+   board.style.setProperty('--fit-columns',String(cols))
+   board.dataset.fit=density
+   board.style.setProperty('--fit-lines',density==='tight'?String(lines):'2')
+   board.toggleAttribute('data-dense-row',dense)
+   board.toggleAttribute('data-smallcard',cell<250)
+   board.toggleAttribute('data-no-wave',cell<310)
+ }
+ const request=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(fit)}}
+ const observer=new ResizeObserver(request)
+ observer.observe(board)
+ if(pane)observer.observe(pane)
+ // An observer on a persistent page must release a board removed on navigation.
+ const guard=new MutationObserver(()=>{if(!board.isConnected){observer.disconnect();guard.disconnect()}})
+ guard.observe(pane||board.parentNode||board,{childList:true})
+ grid.addEventListener('click',event=>{
+  const task=event.target.closest('.odTask')
+  if(!task||!task.hasAttribute('data-foldable')||getSelection()?.toString())return
+  task.setAttribute('aria-expanded',String(task.getAttribute('aria-expanded')!=='true'))
+ })
+ grid.addEventListener('keydown',event=>{
+   if((event.key==='Enter'||event.key===' ')&&event.target.matches('.odTask[data-foldable]')){
+     event.preventDefault();event.target.click()
+   }
+ })
+ return n=>{if(count!==n){count=n;request()}}
+}
+
+function createHUDWorkboard(root, state, graphMode=false){
+const preferences=state
+// Workbench progress is derived from observable receipts, never elapsed time.
+function odClocks(board,cards,add){
+ let timer,opened
+ const host=board
+ host.addEventListener('click',e=>{if(opened&&!opened.btn.contains(e.target)&&!opened.list.contains(e.target))opened.close()},true)
+ board.closest('dialog')?.addEventListener('cancel',e=>{if(opened&&board.isConnected){e.preventDefault();opened.close()}},{signal:(()=>{const a=new AbortController();new MutationObserver((_,obs)=>{if(!board.isConnected){a.abort();obs.disconnect()}}).observe(board.closest('dialog'),{childList:true,subtree:true});return a.signal})()})
+ host.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();opened.close()}},true)
+ const fmt=v=>v==null?'—':v<1000?'<1 秒':(v>=36e5?Math.floor(v/36e5)+':':'')+[Math.floor(v/60000)%60,Math.floor(v/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ // Keep live telemetry outside the board's layout signature. Only the open
+ // member requests new readings; closed cards still follow ordinary deltas.
+ const count=n=>{
+   if(!Number.isFinite(n)||n<0)return '—'
+   if(n<1000)return String(Math.round(n))
+   let scale=n>=1e9?3:n>=1e6?2:1
+   if(scale<3&&n/1000**scale>=999.95)scale++
+   return String(+(n/1000**scale).toFixed(1))+['','K','M','B'][scale]
+ }
+ const validCount=n=>Number.isSafeInteger(n)&&n>=0
+ const exact=n=>validCount(n)?n.toLocaleString('en-US')+' tokens':''
+ const fresh=(at,now,ms)=>Number.isFinite(at)&&at<=now&&now-at<ms
+ const measured=(v,now)=>v?.live===true&&v.basis==='实时实测'&&fresh(v.sampledAt,now,6500)&&Number.isFinite(v.value)&&v.value>=0
+ let loop,request,latestPaint
+ function stopRead(){
+   clearTimeout(loop);request?.abort();request=null
+ }
+ async function readOpen(){
+   const c=opened
+   if(!c||!board.isConnected||c.list.hidden)return
+   const id=c.session
+   if(!id||!c.active||c.btn.closest('[hidden]')||document.hidden||document.body.matches('.locked,.protected')||window.hudHistoryPaused){
+     c.fast=null;c.baseline=null
+   }else{
+     const auth=state.token||window.__HUDCHAT_SHIM__?.token
+     const origin=state.baseOrigin||window.__HUD_BOOT__?.apiBase||''
+     if(!auth)return
+     const guard=request=new AbortController()
+     try{
+       const res=await fetch(origin+'/api/workboard-meter',{method:'POST',cache:'no-store',redirect:'error',
+         headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({id}),
+         signal:AbortSignal.any([guard.signal,AbortSignal.timeout(3000)])})
+       if(!res.ok)throw Error('meter')
+       const payload=await res.json()
+       if(guard.signal.aborted||opened!==c||c.session!==id||!c.active||!board.isConnected)return
+       if(payload.id!==id||payload.sample&&payload.sample.id!==id)throw Error('scope')
+       c.fast={...payload,at:Date.now()}
+       latestPaint?.()
+     }catch{if(!guard.signal.aborted)c.fast=null}
+     finally{if(request===guard)request=null}
+   }
+   if(opened===c&&board.isConnected&&!c.list.hidden)loop=setTimeout(readOpen,document.hidden?3000:1000)
+ }
+ function reading(c,op,now){
+   const f=c.active&&fresh(c.fast?.at,now,2400)?c.fast:null
+   const match=u=>u?.threadId&&'alma:'+u.threadId===c.session
+   const local=state.boardMeter
+   const host=[local,f?.usage].filter(match).sort((a,b)=>b.at-a.at)[0]
+   const usable=host&&fresh(host.at,now,host.basis==='工作台实测'?6500:2500)
+   const streaming=usable&&host.state==='streaming'
+   let n=op?.sessionTokens,approx=false
+   if(validCount(f?.sample?.total))n=f.sample.total
+   if((usable||!validCount(n))&&validCount(host?.total)){
+     n=host.total;approx=!!(host.estimated||host.partial)
+   }
+   const graph=[op?.speed,f?.sample?.speed].filter(x=>measured(x,now)).sort((a,b)=>b.sampledAt-a.sampledAt)[0]
+   let v=null,est=false
+   if(c.active&&!(usable&&!streaming)){
+     if(streaming&&Number.isFinite(host.rate)&&host.rate>=0){v=host.rate;est=host.estimated&&!host.measured}
+     else if(graph)v=graph.value
+     else if(streaming&&Number.isFinite(host.estimate)&&host.estimate>=0){v=host.estimate;est=true}
+   }
+   if(!validCount(n))n=null
+   const speed=v==null?'—':(est?'≈':'')+v.toFixed(1)
+   return {n,approx,speed,v}
+ }
+
+ const rate=(n,d)=>n!=null&&d>0?+(1000*n/d).toFixed(1):'—'
+ return function sync(rows,s={}){
+  clearInterval(timer)
+  function paint(){
+   if(s.graphMode&&(document.body.dataset.view!=='flow'||document.body.dataset.flowLayout==='vertical'))return false
+   if(document.hidden&&board.isConnected)return true
+   if(opened&&!opened.btn.isConnected)opened.close();if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
+   let running=false
+   const now=s.now??Date.now()
+   rows.forEach((p,i)=>{
+    const c=cards.get(p.id);if(!c)return
+    if(!c.clock){
+     const ring=c.box.querySelector('.odRing')
+     const box=add(c.box,'div','otRows'),btn=add(ring,'button','otBtn'),watch=add(btn,'span','otWatch'),use=document.createElement('span')
+     btn.type='button';box.hidden=true;btn.setAttribute('aria-expanded','false')
+     box.id='timer-'+Math.random().toString(36).slice(2);btn.setAttribute('aria-controls',box.id)
+     c.list.before(box);c.clock={btn,watch,use,list:box}
+     let pinned=false,leave
+     function close(){if(opened===c.clock){stopRead();c.clock.fast=null;c.clock.baseline=null}clearTimeout(leave);pinned=false;box.hidden=true;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-pressed','false');if(opened===c.clock)opened=null}
+     function show(){clearTimeout(leave);if(opened===c.clock)return
+       opened?.close();opened=c.clock;box.hidden=false;btn.setAttribute('aria-expanded','true');latestPaint?.();readOpen()
+     }
+     c.clock.close=close
+     const hideSoon=()=>{clearTimeout(leave);if(!pinned)leave=setTimeout(close,180)}
+     btn.onpointerenter=e=>{if(e.pointerType!=='touch'&&!opened?.btn.matches('[aria-pressed=true]'))show()}
+     btn.onpointerleave=hideSoon;box.onpointerenter=()=>clearTimeout(leave);box.onpointerleave=hideSoon
+     btn.onfocus=()=>{if(btn.matches(':focus-visible'))show()};btn.onblur=()=>{if(!pinned)close()}
+     btn.onclick=()=>{if(pinned)return close();show();pinned=true;btn.setAttribute('aria-pressed','true')}
+     watch.innerHTML='<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" opacity=".26"/><g transform="rotate(-90 27 27)"></g><path d="M27 27L27 11" stroke-width="5"/><circle cx="27" cy="27" r="3" fill="currentColor"/><path d="M12 34A17 17 0 1 1 42 34" stroke-width="2.5" opacity=".62"/></svg>'
+     use.className='otUse'
+     use.innerHTML='<svg viewBox="0 0 54 16"><path/><g/></svg>'
+    }
+    const {btn,watch,use,list}=c.clock
+    if(s.graphMode){
+     if(!c.reading){
+      const meter=add(c.box,'div','mapReading')
+      c.reading={time:add(meter,'time',''),speed:add(meter,'span',''),amount:add(meter,'em','num')}
+     }
+     const {time,speed,amount}=c.reading
+     const text=p.active&&s.ops[i].at>0&&s.ops[i].at<=now?fmt(now-s.ops[i].at):p.elapsed
+     if(time.textContent!==text)time.textContent=text
+     if(speed.textContent!==p.speed)speed.textContent=p.speed
+     if(amount.dataset.original!==p.usage){
+      amount.dataset.original=p.usage;amount.dataset.originalTitle=p.fullUsage
+      amount.textContent=p.usage;amount.title=p.fullUsage
+     }
+    }
+    const coord=p.sourceIndex===-1||i>=s.size||p.id&&p.id===s.coord
+    const ops=Object.entries(s.graphMode?{node:s.ops[i]}:s.ops||{}).filter(([,o])=>o&&!o.private&&!o.privateNote&&o.visibility!=='private'&&!o.withdrawn&&!o.outdated&&(o.i===(p.sourceIndex??i)||coord&&o.i===-1)).sort((a,b)=>a[1].at-b[1].at)
+    const data=ops.map(([id,o])=>{
+     const post=s.posts?.find(x=>x.op===id),start=o.at>0?+o.at:null
+     const end=+o.ended||+post?.at||0
+     const live=!!(s.active&&start&&start<=now&&!end&&!post&&['sent','submitted','waiting','running','waiting-check'].includes(o.state))
+     running||=live
+     const d=start&&(live||end>=start)?(live?now:end)-start:null
+     const n=Number.isSafeInteger(o.tokens)&&o.tokens>=0?o.tokens:null
+     const name=o.name||({'-1':'拆分问题','-2':'整理议题',0:'独立首稿',1:'交叉复核',2:'定向回应',3:'汇总'})[o.stage]||'步骤 '+o.stage
+     return {name,live,d,n,stage:o.stage}
+    })
+    const current=data.filter(x=>x.live).at(-1)||data.filter(x=>x.d!=null).at(-1)||data.at(-1)
+    const sum=k=>data.some(x=>x[k]!=null)?data.reduce((a,x)=>a+(x[k]??0),0):null
+    const total=sum('d'),tokens=sum('n'),partial=data.some(x=>x.n==null)&&tokens!=null
+    const label=(s.allBoard&&!p.active?'已观察等待 ':current?.live?'进行中 ':current?'最近 ':'本步 ')+fmt(current?.d)+'　累计 '+fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':'')
+    const op=ops.at(-1)?.[1],clock=c.clock
+    if(clock.session!==(op?.sessionId||(p.room&&p.round?p.id:null))){clock.fast=null;clock.baseline=null}
+    clock.session=op?.sessionId||(p.room&&p.round?p.id:null)
+    clock.active=!!(p.active&&s.active&&s.now==null)
+    if(!clock.active){clock.fast=null;clock.baseline=null}
+    const live=reading(clock,op,now),reported=live.n
+    const usage=live.speed+' tok/s　'+count(tokens??reported)+(partial?'*':'')+' tokens'
+    const tip=p.name+' · '+label+' · '+(tokens==null&&reported==null&&live.v==null?'本步用量未上报':usage)+' · 点开查看每一步'
+    if(btn.getAttribute("aria-label")!==tip){
+     btn.setAttribute('aria-label',tip)
+     const dur=current?.d
+
+     const NS='http://www.w3.org/2000/svg'
+     const g=watch.querySelector('g');g.replaceChildren()
+     let acc=0
+     for(const [j,x] of data.entries())if(x.d&&total){
+      const seg=document.createElementNS(NS,'circle')
+      for(const [k,v] of Object.entries({cx:27,cy:27,r:24,pathLength:100,'stroke-dasharray':Math.max(.1,x.d/total*100-2)+' 100','stroke-dashoffset':-acc,opacity:.35+.65*(j+1)/data.length}))seg.setAttribute(k,v)
+      g.append(seg);acc+=x.d/total*100
+     }
+     watch.querySelector('path').setAttribute('transform','rotate('+(dur==null?45:(dur%60000*.006))+' 27 27)')
+     watch.querySelector('path').style.opacity=dur==null ? .42 : 1
+     let speed=live.v??'—'
+     use.querySelector('path').setAttribute('d',speed==='—'?'M5 8h16':Array.from({length:9},(_,j)=>{let h=1+Math.min(5,Math.log2(1+speed)*.62)*Math.sin(j*Math.PI/8)**2;return 'M'+(5+j*2.3)+' '+(8-h)+'v'+(2*h)}).join(''))
+     const dots=use.querySelector('g');dots.replaceChildren()
+     for(let j=0;j<8;j++){
+      const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',31+j%4*4.5);dot.setAttribute('cy',6+4*Math.floor(j/4));dot.setAttribute('r',1.55)
+      dot.setAttribute('opacity',(tokens??reported)>0&&j<Math.ceil(Math.log2(1+(tokens??reported)/100))?1:.19);dots.append(dot)
+     }
+    }
+    const lines=data.map(x=>[x.name+(x.live?(x.name==='等待观察'?' · 等待中':' · 进行中'):''),fmt(x.d),
+      x.live?'':x.n!=null&&x.d>0?'均 '+rate(x.n,x.d)+' tok/s':'',x.n==null?'':count(x.n)+' tokens',x.n])
+    if(!s.allBoard&&(i<s.size||s.size==null))for(const step of p.steps)if(!data.some(x=>x.stage===step.key))lines.push([step.name,step.done?'未记录':'待开始','',''])
+    if(tokens!=null&&reported!=null)lines.push(['会话累计','','',count(reported)+' tokens',reported])
+    if(clock.active&&reported!=null&&opened===clock){
+      if(clock.baseline==null||reported<clock.baseline)clock.baseline=reported
+      const growth=reported-clock.baseline
+      lines.push(['展开后新增','','',growth?'+'+count(growth)+' tokens':'0 tokens',growth])
+    }
+    if(s.allBoard||p.active)lines.push(['实时输出',live.speed==='—'?(clock.active?(clock.session?'等待采样':'等待回执'):'已暂停'):'',live.speed+' tok/s',''])
+    const sig=JSON.stringify([lines,total,tokens,reported,live.approx])
+    if(clock.sig===sig)return
+    clock.sig=sig
+    const cap=clock.cap??=add(list,'div','otCap')
+    if(!cap.firstChild){cap.append(use);add(cap,'strong','');add(cap,'span','');add(cap,'b','')}
+    const write=(el,t)=>{if(el.textContent!==t)el.textContent=t}
+    write(cap.children[1],fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':''))
+    write(cap.children[2],tokens==null&&reported!=null?'会话累计':s.allBoard?(p.active?'观察用时':'已观察等待'):'本轮累计')
+    write(cap.children[3],tokens==null?(reported!=null?(live.approx?'≈':'')+count(reported)+' tokens':'用量未上报'):count(tokens)+(partial?'*':'')+' tokens')
+    cap.children[3].title=exact(tokens??reported)
+    const bar=clock.bar??=add(list,'div','otBar')
+    const parts=data.filter(x=>x.d)
+    while(bar.children.length>parts.length)bar.lastChild.remove()
+    parts.forEach((x,j)=>{const part=bar.children[j]||add(bar,'i','');part.style.flex=x.d+' 0 0';part.style.opacity=.35+.65*(j+1)/parts.length;part.title=x.name+' '+fmt(x.d)})
+    const cells=clock.cells??=[]
+    while(cells.length>lines.length)cells.pop().remove()
+    lines.forEach((line,j)=>{
+      let row=cells[j]
+      if(!row){row=cells[j]=add(list,'div','otRow');for(let k=0;k<4;k++)add(row,'span','')}
+      const output=line[0]==='实时输出'
+      for(let k=0;k<4;k++){
+        const el=row.children[k];write(el,line[k]);el.hidden=!line[k]
+        el.style.whiteSpace=k===0?'normal':'nowrap'
+        if(k===2){el.style.fontWeight=output?'600':'';el.style.color=output?'var(--tone)':''}
+      }
+      row.children[3].title=exact(line[4]);row.classList.toggle('otLive',output)
+    })
+    const note=clock.note??=add(list,'small','')
+    if(list.lastChild!==note)list.append(note)
+    write(note,[live.approx||live.speed.startsWith('≈')?'≈ 估算':'',partial?'* 仅计已报项':'',lines.some(x=>x[2].startsWith('均 '))?'均速含等待时间':''].filter(Boolean).join(' · '))
+    note.hidden=!note.textContent
+
+   })
+   return running
+  }
+  latestPaint=paint
+  board.repaintUsage=()=>{if(opened&&board.isConnected&&!document.hidden)paint()}
+  if(paint()&&s.now==null)timer=setInterval(()=>{if(!paint())clearInterval(timer)},1000)
+ }
+}
+// Expand the live board. No independent fetch, timer, storage or dispatch.
+function odLenses(board,header,grid,toggle,add){
+ const modes=['vertical','canvas','orbit']
+ const labels=['精读流','全景画布','星轨']
+ const trigger=add(header,'button','ovKey','视图')
+ trigger.type='button'
+ header.insertBefore(trigger,toggle)
+ const shell=add(board,'section','ovShell')
+ grid.before(shell)
+ shell.hidden=true
+ shell.id='panel-'+Math.random().toString(36).slice(2)
+ trigger.setAttribute('aria-controls',shell.id)
+ trigger.setAttribute('aria-expanded','false')
+ const top=add(shell,'div','ovTop')
+ const bar=add(top,'div','ovTabs')
+ bar.setAttribute('role','group')
+ bar.setAttribute('aria-label','工作板内的思维流')
+ const close=add(top,'button','ovClose','收回')
+ const stage=add(shell,'div','ovStage liveFlowWindow')
+ const tabs=labels.map((label,i)=>{
+  const button=add(bar,'button','ovMode',label)
+  button.type='button'
+  button.onclick=()=>select(i)
+  return button
+ })
+ let frame,scope='live',mode=innerWidth<540?0:1,origin
+ function fit(){
+  if(!frame||!stage.clientWidth)return
+  const width=stage.clientWidth
+  const scale=Math.min(1,width/680)
+  const height=Math.max(300,Math.min(innerHeight*.57,width*.65,560))
+  stage.style.height=height+'px'
+  frame.style.width=width/scale+'px'
+  frame.style.height=height/scale+'px'
+  frame.style.transform='scale('+scale+')'
+ }
+ const resize=new ResizeObserver(fit)
+ function select(i){
+  mode=i
+  tabs.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)))
+  frame?.contentWindow?.postMessage({type:'board-layout',layout:modes[i]},origin)
+ }
+ function load(){
+  frame?.remove()
+  frame=document.createElement('iframe')
+  frame.title='工作板内的思维流'
+  frame.referrerPolicy='no-referrer'
+  const boot=window.__HUD_BOOT__||window.__HUDCHAT_SHIM__
+  if(boot.sampleFlow){
+   origin='*'
+   frame.srcdoc=boot.sampleFlow
+  }else{
+   const url=new URL('/',state.baseOrigin||boot.apiBase||boot.consoleUrl||location.href)
+   url.searchParams.set('token',state.token)
+   url.searchParams.set('tab','flow')
+   url.searchParams.set('boardView',modes[mode])
+   url.searchParams.set('boardScope',scope)
+   origin=url.origin
+   frame.src=url.href
+  }
+  frame.onload=()=>select(mode)
+  stage.replaceChildren(frame)
+  fit()
+ }
+ function setOpen(on){
+  shell.hidden=!on
+  trigger.setAttribute('aria-expanded',String(on))
+  if(on){
+   load()
+   resize.observe(stage)
+   if(state.motion!=='off'&&document.body.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    shell.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'})
+  }else{
+   resize.disconnect()
+   frame?.remove()
+   frame=null
+   trigger.focus({preventScroll:true})
+  }
+ }
+ trigger.onclick=()=>setOpen(shell.hidden)
+ close.onclick=()=>setOpen(false)
+ bar.onkeydown=e=>{
+  const i=['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)
+  if(i<0)return
+  e.preventDefault()
+  select([(mode+2)%3,(mode+1)%3,0,2][i])
+  tabs[mode].focus()
+ }
+ board.addEventListener('keydown',e=>{
+  if(!shell.hidden&&e.key==='Escape'&&!e.isComposing&&!e.defaultPrevented){
+   e.preventDefault();e.stopPropagation();setOpen(false)
+  }
+ })
+ return function sync(id,people,data){
+  const requested=data.scope||people.find(p=>p.room)?.room
+  const next=/^task:[a-f0-9]{18}$/.test(requested)?requested:'live'
+  if(next===scope)return
+  scope=next
+  if(frame)load()
+ }
+}
+
+function workbench(rootNode){
+ const add=(p,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;p.append(e);return e}
+ const board=graphMode?rootNode:add(rootNode,'section','orbitDesk')
+ const controls=graphMode?document.createDocumentFragment():board
+ const header=add(controls,'div','odHeader')
+ board.setAttribute('aria-label','成员工作板')
+ const title=add(header,'strong','','协作进度'),meter=add(header,'span','odTotal')
+ meter.setAttribute('role','status')
+ const toggle=add(header,'button','odToggle','收起')
+ toggle.type='button';toggle.setAttribute('aria-expanded','true')
+ const grid=graphMode?board:add(board,'div','odGrid'),archive=add(controls,'details','odArchive')
+ const summary=add(archive,'summary','','已收步骤'),past=add(archive,'div','odPast')
+ toggle.onclick=()=>{grid.hidden=!grid.hidden;toggle.textContent=grid.hidden?'展开':'收起';toggle.setAttribute('aria-expanded',String(!grid.hidden))}
+ const voices=hudBoardVoices
+ // All members share a time curve. Each has a small, distinct direction.
+ const drift=[
+  ['translate3d(0,13px,0) scale(.985)','translate3d(0,-15px,0) scale(.98)'],
+  ['perspective(740px) rotateX(-10deg) translateY(11px)','perspective(740px) rotateX(11deg) translateY(-10px)'],
+  ['translate3d(11px,7px,0)','translate3d(-11px,-6px,0)'],
+  ['translateY(6px) scale(1.018)','translateY(-6px) scale(1.022)'],
+  ['translateY(11px) scale(.969)','translateY(-9px) scale(.965)'],
+  ['translate3d(-13px,4px,0)','translate3d(13px,-5px,0)']
+ ]
+ const ease='cubic-bezier(.22,.78,.22,1)'
+ const settle='cubic-bezier(.38,0,.18,1)'
+ function present(node,idx,delay){
+  if(!enabled()||!node.animate)return
+  const box=node.classList.contains('odMember')
+  node.animate([{opacity:0,transform:board.clientWidth<590?'translateY(7px) scale(.99)':drift[idx][0]},{opacity:1,transform:'none'}],{duration:box?780:670,delay,fill:'backwards',easing:ease})
+ }
+ function leave(node,idx){
+  if(!enabled()||!node.animate){node.remove();return}
+  const slot=node.offsetTop, colLeft=node.offsetLeft
+  const width=node.offsetWidth
+  node.style.cssText+=';position:absolute;pointer-events:none;left:'+colLeft+'px;margin:0;top:'+slot+'px;width:'+width+'px;z-index:1'
+  node.setAttribute('aria-hidden','true')
+  const effect=node.animate([
+   {opacity:1,transform:'none',offset:0},
+   {opacity:1,transform:'none',offset:.18},
+   {opacity:.55,transform:drift[idx][1],offset:.67},
+   {opacity:0,transform:drift[idx][1]+' translateY(-5px)',offset:1}
+  ],{duration:585+idx*14,easing:'cubic-bezier(.35,0,.45,1)',fill:'forwards'})
+  effect.onfinish=effect.oncancel=()=>node.remove()
+ }
+ function acknowledge(c,idx,slot){
+  if(!enabled()||!c.box.animate||!slot)return
+  const line=c.amount.children[slot.pos]
+  if(!line)return
+  // Carry the step's accent to its own segment as the text clears.
+  const note=add(c.box,'span','odTrace')
+  const origin=slot.node.offsetTop+c.list.offsetTop+slot.node.offsetHeight/2
+  const dest=line.getBoundingClientRect(),area=c.box.getBoundingClientRect()
+  const x=dest.left-area.left+dest.width*.5,y=dest.top-area.top+2
+  const bends=[-12,9,-5,15,-8,5]
+  note.style.cssText='top:'+origin+'px;left:42px'
+  const fx=note.animate([{opacity:0,transform:'scale(.6)'},{opacity:.85,transform:'scale(1)',offset:.24},{opacity:.83,transform:'translate('+(x*.5-24)+'px,'+((y-origin)*.54+bends[idx])+'px) scale(.83)',offset:.54},{opacity:0,transform:'translate('+(x-42)+'px,'+(y-origin)+'px) scale(.4)'}],{duration:750,easing:settle})
+  fx.onfinish=fx.oncancel=()=>note.remove()
+  line.animate([{opacity:.35},{opacity:1}],{duration:650,delay:240,easing:ease,fill:'backwards'})
+ }
+ const cards=new Map();let lastRound='',lastArchive='',previousFrame=''
+ const enabled=()=>!graphMode&&!document.body.matches('.still,.studio-still')&&hudPrefRead('studio-v2-live')!=='off'&&state.motion!=='off'&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&document.body.dataset.power==='ac'&&!grid.hidden
+ const syncClocks=odClocks(board,cards,add);const refreshViews=graphMode?null:odLenses(board,header,grid,toggle,add)
+ const fitCards=graphMode||board.closest('.flowDetailBoard')?null:hudFitBoard(board,grid)
+ function update(round,participants,source){
+  fitCards?.(participants.length)
+  const frame=JSON.stringify([round,participants,source?.posts?.map(p=>[p.i,p.stage,p.source,p.at])])
+  if(previousFrame===frame){
+   syncClocks(participants,source)
+   return refreshViews?.(round,participants,source)
+  }
+  previousFrame=frame
+  if(lastRound!==round){for(const m of cards.values()){m.clock?.close();m.orbit.destroy()}grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
+  const logs=[],keys=new Set();let total=0,count=0
+  participants.forEach((p,i)=>{
+   const key=p.id;keys.add(key)
+   const index=voices.findIndex(v=>v[0].test(p.name+' '+p.id))
+   const idx=index<0?(i+2)%voices.length:index
+   const [,night,day,sign,dash,exit]=voices[idx]
+   const done=p.steps.filter(x=>x.done),next=p.steps.find(x=>!x.done)
+   total+=p.steps.length;count+=done.length
+   for(const step of done)logs.push([p.name,step.name,step.detail])
+   let c=cards.get(key)
+   if(!c){
+    const box=add(grid,'article','odMember'),top=add(box,'div','odTop'),ring=add(top,'span','odRing')
+    box.style.cssText='--night:'+night+';--day:'+day+';--pace:'+(1.6+idx*.23)+'s;--lane:'+idx
+    const orbit=hudBoardOrbit(ring,idx,p.name,index>=0,preferences,p.avatarKey)
+    const info=add(top,'div','odInfo'),name=add(info,'strong','',p.name),state=add(info,'span','odState')
+    name.title=p.name
+    const amount=add(info,'div','odSteps'),wave=add(top,'div','odWave')
+    const glyph=(name,path)=>{
+      const e=add(wave,'span','odGlyph '+name)
+      e.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+    }
+    glyph('odHold','M9 7V17M15 7V17')
+    glyph('odCheck','M5 12L10 17L19 7')
+    glyph('odAlert','M12 5v9m0 4v1')
+    wave.setAttribute('aria-hidden','true')
+    for(let j=0;j<13;j++){
+      let mark=add(wave,'span','odBar')
+      mark.style.cssText='--h:'+(4+17*Math.sin(.48*j+idx)**2*Math.sin(Math.PI*j/13))+'px;--delay:'+(-j*.093-idx*.15)+'s'
+    }
+    for(let j=0;j<p.steps.length;j++)add(amount,'i','')
+    present(box,idx,Math.min(320,i*58))
+    const list=add(box,'div','odList')
+    c={box,list,amount,wave,state,orbit,faceKey:[idx,p.name,p.avatarKey].join("|"),tasks:new Map()};cards.set(key,c)
+   }
+   const faceKey=[idx,p.name,p.avatarKey].join('|')
+   if(c.faceKey!==faceKey){
+     const ring=c.box.querySelector('.odRing')
+     c.orbit.destroy()
+     for(const child of ring.querySelectorAll(':scope > b,:scope > canvas'))child.remove()
+     c.orbit=hudBoardOrbit(ring,idx,p.name,index>=0,preferences,p.avatarKey)
+     c.box.style.setProperty('--night',night);c.box.style.setProperty('--day',day)
+     c.faceKey=faceKey
+   }
+   if(grid.children[i]!==c.box)grid.insertBefore(c.box,grid.children[i]||null)
+   c.box.querySelector('.odInfo strong').textContent=p.name;const priorY=new Map([...c.tasks].map(([id,n])=>[id,n.offsetTop]))
+   const priorHeight=c.list.getBoundingClientRect().height
+   const shape=p.steps.map(x=>x.key+'/'+Number(!!x.done)).join(',')
+   const morph=c.shape!==undefined&&shape!==c.shape&&enabled()
+   c.shape=shape
+   c.box.dataset.active=p.active&&next?'1':'0'
+   c.box.dataset.voice=String(idx)
+   c.box.dataset.error=/失败|停止|中断|未收到|出错/.test(p.state)?'1':'0'
+   c.box.dataset.hold=!p.finished&&!p.active&&next?'1':'0'
+   c.box.dataset.done=graphMode?String(Number(p.finished)):next?'0':'1'
+   while(c.amount.children.length<p.steps.length)add(c.amount,'i','')
+   while(c.amount.children.length>p.steps.length)c.amount.lastChild.remove()
+   Array.from(c.amount.children).forEach((n,j)=>n.dataset.step=p.steps[j].done?'1':p.steps[j]===next?'2':'0')
+   c.amount.setAttribute('role','progressbar')
+   c.amount.setAttribute('aria-valuenow',done.length)
+   c.amount.setAttribute('aria-valuemax',p.steps.length)
+   c.amount.setAttribute('aria-label',p.name+' 已收步骤')
+   c.box.title=p.name+' · '+(next?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
+   const pct=100*done.length/p.steps.length
+   c.orbit.set(c.box.dataset.error==='1'?'issue':!next||p.finished?'done':p.active?'run':'hold',p.finished?1:pct/100)
+
+   c.state.textContent=next?(p.state||'等待中'):'已收齐 · 待核验'
+   const pending=new Set(p.steps.filter(x=>!x.done).map(x=>x.key))
+   for(const [id,el] of c.tasks)if(!pending.has(id)){
+    c.tasks.delete(id)
+    if(p.steps.some(x=>x.key===id&&x.done)){el.classList.add('odOut');acknowledge(c,idx,{node:el,pos:p.steps.findIndex(x=>x.key===id)});leave(el,idx)}
+    else el.remove()
+   }
+   for(const step of p.steps)if(!step.done){
+    let el=c.tasks.get(step.key)
+    if(!el){el=add(c.list,'div','odTask');add(el,'strong','');add(el,'span','');c.tasks.set(step.key,el)
+     present(el,idx,Math.min(480,145+i*45+p.steps.indexOf(step)*96))}
+    el.dataset.current=step===next?'1':'0'
+    const number=String(p.steps.indexOf(step)+1).padStart(2,'0')
+    el.firstChild.textContent=number
+    if(fitCards){
+     const fold=String(step.detail||'').length>6
+     if(el.title!==step.name+' · '+step.detail)el.removeAttribute('aria-expanded')
+     el.toggleAttribute('data-foldable',fold)
+     if(fold){
+       el.tabIndex=0;el.setAttribute('role','button')
+       if(!el.hasAttribute('aria-expanded'))el.setAttribute('aria-expanded','false')
+     }else for(const key of ['tabindex','role','aria-expanded'])el.removeAttribute(key)
+    }
+    el.title=step.name+' · '+step.detail
+    el.lastChild.textContent=step.detail
+    el.setAttribute('aria-label',number+' '+step.name+' '+step.detail)
+   }
+   if(!source?.graphMode&&p.steps.length>1){
+    if(!c.history){
+      c.history=add(c.box,'details','boardStepDetail')
+      add(c.history,'summary','','步骤记录')
+      add(c.history,'div','boardStepRows')
+    }
+    const holder=c.history.lastElementChild
+    const links=new Map([...holder.children].map(el=>[el.dataset.step,el]))
+    for(const step of p.steps){
+      const id=String(step.key)
+      const post=source.posts?.findLast(v=>v.i===(p.sourceIndex??(i<source.size?i:-1))&&v.stage===(step.stage??step.key))
+      const canOpen=!!(post&&source.open||source.locate)
+      let el=links.get(id);links.delete(id)
+      if(el&&el.tagName!==(canOpen?'BUTTON':'DIV')){el.remove();el=null}
+      if(!el){el=add(holder,canOpen?'button':'div','');el.dataset.step=id}
+      el.textContent=(step.done?'✓ ':'')+step.name+' · '+step.detail
+      if(canOpen){el.type='button';el.onclick=()=>post&&source.open?source.open(post,el):source.locate(i)}
+    }
+    for(const el of links.values())el.remove()
+   }else if(c.history){c.history.remove();c.history=null}
+   if(morph){
+    for(const fx of c.list.getAnimations())fx.cancel()
+    const finalHeight=c.list.offsetHeight
+    for(const [id,n] of c.tasks)if(priorY.has(id)){
+     const dy=priorY.get(id)-n.offsetTop
+     if(dy)n.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
+    }
+    if(priorHeight!==finalHeight)c.list.animate([{height:priorHeight+'px'},{height:finalHeight+'px'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
+   }
+  })
+  for(const [k,c] of cards)if(!keys.has(k)){c.clock?.close();c.box.classList.add('odLeaving');c.box.inert=true;c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
+  syncClocks(participants,source)
+  refreshViews?.(round,participants,source)
+  title.textContent='工作板 · '+participants.length+' 位'
+  const label=count+' / '+total
+  if(meter.textContent!==label)meter.textContent=label
+  archive.hidden=!count
+  if(lastArchive!==JSON.stringify(logs)){
+   lastArchive=JSON.stringify(logs);summary.textContent='已收步骤 · '+count
+   past.replaceChildren();for(const [name,step,detail] of logs)add(past,'div','',name+'　✓ '+step+' · '+detail)
+  }
+ }
+ return {board,update,cards}
+}
+return workbench(root)
+}
+
+function projectLiveBoard(d,remoteRows,sinceBoard,offlineBoard,now){
+    const graph=d.graph||{},map=new Map(),privateIds=new Set()
+    const allowed=x=>x&&!x.withdrawn&&!x.outdated&&!x.privateNote&&!x.archived&&!x.hidden&&!x.private&&!x.isIncognito&&!x.incognito&&x.visibility!=='private'
+    const names=new Map()
+    for(const s of [...(d.sessions||[]),...(d.almaThreads||[])]){
+      if(!allowed(s)){privateIds.add(s.id);privateIds.add('alma:'+s.id);continue}
+      names.set(s.id,s.title)
+    }
+    function add(id,name,label,active,group,title,metric){
+      if(!id||privateIds.has(id)||map.has(id))return
+      const first=sinceBoard.get(id)||now
+      sinceBoard.set(id,first)
+      const stateText=offlineBoard?'连接待核':label
+      map.set(id,{id,room:metric?.room,round:metric?.round,name:name||'型号待核',state:stateText,active:active&&!offlineBoard,group,metric,avatarKey:metric?.avatarKey,
+       steps:metric?.steps?.length?metric.steps:[{key:0,name:group?'群聊':'单聊',detail:(group?'群聊 · ':'单聊 · ')+String(title||'当前任务').slice(0,80),done:false}]})
+    }
+    for(const r of remoteRows)if(allowed(r))add(r.id,r.name,r.state,r.active,true,r.title,{...r.metric,steps:r.steps,operations:r.operations,room:r.room,round:r.round})
+    for(const n of graph.nodes||[]){
+       if(!allowed(n)||!['running','waiting','waitingForApproval','blocked','starting','working'].includes(n.status))continue
+       const id=n.sessionId||n.id
+       const group=!!(n.parentIds?.length||n.leadNo||id.startsWith('subagent:')||d.tasks?.some(t=>t.hasBoard&&t.sources?.includes(id)))
+       add(id,n.modelName||n.shortModel||n.host,n.statusLabel||n.status,['running','working','starting'].includes(n.status),group,names.get(id)||n.actionTitle,{sessionTokens:n.tokens?.total,speed:n.speed,sessionId:id,avatarKey:n.avatarKey})
+    }
+    for(const a of d.almaThreads||[])if(allowed(a)&&a.isGenerating&&!map.has(a.id))add('alma:'+a.id,a.model,'生成中',true,false,a.title)
+    for(const a of d.agents||[])if(allowed(a)&&a.id&&!map.has(a.id)&&!['done','failed','completed','stopped','idle'].includes(a.state||a.status))add('subagent:'+a.id,a.model||a.name,'协作中',true,true,a.title,{at:a.startedAt})
+    for(const id of sinceBoard.keys())if(!map.has(id))sinceBoard.delete(id)
+    const activityBySession=new Map()
+    for(const event of d.activity||[]){
+      if(!allowed(event)||!event.id||!event.title)continue
+      const id=event.session||('alma:'+event.threadId)
+      if(!map.has(id)||map.get(id).room)continue
+      if(!activityBySession.has(id))activityBySession.set(id,new Map())
+      activityBySession.get(id).set(event.id,event)
+    }
+    for(const [id,events] of activityBySession){
+      const row=map.get(id)
+      const history=[...events.values()].sort((a,b)=>a.at-b.at).slice(-12)
+      row.steps.unshift(...history.map(e=>({key:'event-'+e.id,name:'活动记录',detail:e.title,done:true})))
+    }
+    const rows=[...map.values()],ops={}
+    rows.forEach((x,i)=>{
+      const op=x.metric||{},at=Number(op.at)||sinceBoard.get(x.id);
+      ops[i]={i,at,state:x.active?'running':'waiting-check',ended:op.ended,tokens:op.tokens,stage:0,name:!x.active?'等待观察':op.at?'本步':'本次观察',sessionTokens:op.sessionTokens,speed:op.speed,sessionId:op.sessionId||(!x.room&&x.id.startsWith('alma:')?x.id:null)}
+      if(op.operations?.length){
+        delete ops[i]
+        for(const [j,operation] of op.operations.entries())ops['member-'+i+'-'+j]={...operation,i}
+      }
+      delete x.metric
+    })
+    return {rows,ops,privateIds,allowed,names}
+}
+
+function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null}}
 /* ==========================================================================
  * Alma × HUD 三合一工作台 · 统一前端引擎 v3.0
  * - 38px 紧凑自适应顶栏（窄侧栏零截断，无重复 HUD 图标标题）
@@ -10,6 +847,15 @@
   'use strict';
 
   const BOOT = window.__HUD_BOOT__ || { mode: 'panel', token: '', apiBase: '', consoleUrl: '', mini: false, edge: false, tab: '' };
+  const boardURL=new URLSearchParams(location.search)
+  const embedded=window!==window.parent&&(BOOT.embedded||boardURL.has('boardView'))
+  if(embedded)document.body.classList.add('boardFlowOnly')
+  function requestUUID(){
+    if(typeof crypto.randomUUID==='function')return crypto.randomUUID()
+    const bytes=crypto.getRandomValues(new Uint8Array(16))
+    bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128
+    return Array.from(bytes,(v,i)=>([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('')
+  }
   const AVATARS = window.__HUD_AVATARS__ || {};
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const NODE_W = 286;
@@ -26,6 +872,54 @@
     grok: ['#435371', '#c2cfed'],
   };
 
+  // focusedId is for display and can be the newest session. Only the host
+  // supplies currentThreadId. A task never inherits an unrelated active chat.
+  let localGoal='',planBusy=false
+  const planner=b=>transport.api('/api/natural-plan',{method:'POST',body:JSON.stringify(b)})
+  window.hudLocalRelay=planner;
+  async function updatePlans(){
+    if(planBusy||document.hidden||!state.data||!state.token)return
+    const c=goalContext()
+    if(!c.threadId&&!c.scope.startsWith('task:local-'))return
+    planBusy=true
+    try{
+      const r=await planner({...c,op:'list'})
+      if(r.enabled)window.HUDGoals?.importPlans?.(c,r.entries)
+    }catch(e){console.warn('目标同步暂不可用')}
+    finally{planBusy=false}
+  }
+  setInterval(()=>{if(state.view==='goals')updatePlans()},3500)
+  window.addEventListener('message',e=>{
+    if(e.source!==document.getElementById('hudchatFrame')?.contentWindow||e.origin!==state.baseOrigin||!/^task:local-[0-9a-f]{32}$/.test(e.data?.goalRoom||''))return
+    localGoal=e.data.goalRoom;goalSignature=''
+    if(e.data.openGoals){pushPosition();setView('goals')}
+    mountGoals();updatePlans()
+  })
+  function helperButton(field){
+    if(field.dataset.assisted||field.disabled||field.readOnly)return
+    field.dataset.assisted='1'
+    const btn=document.createElement('button')
+    btn.type='button';btn.className='ls-btn';btn.textContent='AI 填写'
+    btn.title='使用本机模型生成草稿，已有内容保留'
+    field.after(btn)
+    btn.onclick=async e=>{
+      e.preventDefault()
+      const context=goalContext(),before=field.value
+      const snap=window.HUDGoals?.snapshot(context)
+      const seed=before.trim()||document.querySelector('#dmPrompt')?.value?.trim()||snap?.title||state.data?.tasks?.find(t=>t.id===context.scope)?.title
+      if(!seed){btn.textContent='先写一句要求再点这里';return}
+      btn.disabled=true;btn.textContent='整理中…'
+      try{
+        const r=await planner({op:'fill',field:field.getAttribute('aria-label')||field.placeholder||field.parentNode.textContent.slice(0,30),seed})
+        if(!field.isConnected||before!==field.value||JSON.stringify(goalContext())!==JSON.stringify(context))return
+        if(!r.value){btn.textContent=r.error||'请检查本地模型';return}
+        if(r.value.trim()===before.trim()){btn.textContent='模型建议保留原文';return}
+        if(before&& !confirm('采用这份 AI 草稿？取消可保留原文。\n\n'+r.value))return
+        field.value=r.value.slice(0,field.maxLength>0?field.maxLength:3000);field.dispatchEvent(new Event('input',{bubbles:true}))
+      }catch{btn.textContent='模型未就绪，重试'}
+      finally{btn.disabled=false;if(btn.textContent==='整理中…')btn.textContent='AI 填写'}
+    }
+  }
   var studio, navigatorHUD;
   const views = ['hudchat','flow','workboard','tree','stats','goals'];
   const state = {
@@ -81,7 +975,7 @@
   const reducedMQ = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   function safeGet(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } }
-  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  function safeSet(k, v) { if(embedded)return;try { localStorage.setItem(k, v); } catch {} }
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -228,8 +1122,18 @@
           return;
         }
         if (msg.type === 'ready') {
-          const data = await this.api(`/api/state?scope=${encodeURIComponent(state.scope)}`);
-          onMessage({ type: 'state', data, consoleUrl: state.consoleUrl });
+          // The first SSE event is already a full live snapshot. Only fall
+          // back to HTTP when the stream is delayed or unavailable.
+          if(state.scope==='live'&&state.token&&typeof EventSource==='function'){
+            try {
+              this.connectSSE()
+              if(this.sse){
+                if(!this.initialRead)this.initialRead=setTimeout(()=>this.readInitial(),1200)
+                return
+              }
+            } catch { /* allow snapshot-only environments */ }
+          }
+          await this.readInitial()
           this.connectSSE();
         } else if (msg.type === 'refresh') {
           const data = await this.api('/api/refresh', { method: 'POST' });
@@ -237,7 +1141,7 @@
           state.refreshing = false;
           renderTopbar();
         } else if (msg.type === 'setScope') {
-          const data = await this.api(`/api/state?scope=${encodeURIComponent(msg.scope)}`);
+          const data = await this.api(`/api/state?scope=${encodeURIComponent(msg.scope)}&graphOnly=1`);
           onMessage({ type: 'scopeData', scope: msg.scope, graph: data.graph,revision:data.revision });
         } else if (msg.type === 'getStats') {
           const data = await this.api(`/api/stats?range=${encodeURIComponent(msg.range)}&agent=${encodeURIComponent(msg.agent || 'all')}&excludeCache=${msg.excludeCache ? '1' : '0'}`);
@@ -267,19 +1171,47 @@
         if (msg.type === 'getStats') renderStats();
       }
     },
+    async readInitial(){
+      clearTimeout(this.initialRead)
+      this.initialRead=null
+      if(state.data||this.readingInitial)return
+      this.readingInitial=true
+      try{
+        const data=await this.api('/api/state?scope='+encodeURIComponent(state.scope))
+        if(!state.data)onMessage({type:'state',data,consoleUrl:state.consoleUrl})
+      }catch{
+        if(!state.data){offlineBoard=true;renderTopbar()}
+      }finally{this.readingInitial=false}
+    },
     connectSSE() {
       if (this.sse || !state.token) return;
-      const es = new EventSource(`${state.baseOrigin}/api/stream?token=${encodeURIComponent(state.token)}`);
+      const es = new EventSource(`${state.baseOrigin}/api/stream?compact=1&token=${encodeURIComponent(state.token)}`);
       this.sse = es;
+      let lists=null;
       es.addEventListener('reader-jump',e=>onMessage({type:'reader-jump',jump:JSON.parse(e.data)}));
       es.addEventListener('state', (ev) => {
-        try { onMessage({ type: 'state', data: JSON.parse(ev.data) }); } catch {}
+        try {
+          lists=null
+          onMessage({type:'state',data:JSON.parse(ev.data)})
+          if(state.data){clearTimeout(this.initialRead);this.initialRead=null}
+        }catch{}
       });
       es.addEventListener('hud-usage',ev=>{try{acceptMeter(JSON.parse(ev.data))}catch{}});
       es.addEventListener('delta', (ev) => {
-        try { onMessage({ type: 'delta', delta: JSON.parse(ev.data) }); } catch {}
+        try {
+          const delta=JSON.parse(ev.data)
+          if(delta.reuseLists){
+            if(!lists){this.sse.close();this.sse=null;this.connectSSE();return}
+            Object.assign(delta,lists)
+          }else if(Array.isArray(delta.exchanges)&&Array.isArray(delta.tasks)){
+            lists={exchanges:delta.exchanges,tasks:delta.tasks}
+          }
+          onMessage({type:'delta',delta})
+        } catch {}
       });
-      es.onerror = () => {offlineBoard=true;syncBoard();
+      es.onerror = () => {if(!state.data)this.readInitial();offlineBoard=true;syncBoard();
+        window.HUDWorkbook?.syncRuns?.([], true);
+        updateWorkbookActivity();
         meterSeq=-1;acceptMeter(null);
         if (state.data?.connection) {
           state.data.connection.state = 'offline';
@@ -291,663 +1223,68 @@
 
   // focusedId is for display and can be the newest session. Only the host
   // supplies currentThreadId. A task never inherits an unrelated active chat.
-  let localGoal='',planBusy=false
-  const planner=b=>transport.api('/api/natural-plan',{method:'POST',body:JSON.stringify(b)})
-  window.hudLocalRelay=planner;
-  async function updatePlans(){
-    if(planBusy||document.hidden||!state.data||!state.token)return
-    const c=goalContext()
-    if(!c.threadId&&!c.scope.startsWith('task:local-'))return
-    planBusy=true
-    try{
-      const r=await planner({...c,op:'list'})
-      if(r.enabled)window.HUDGoals?.importPlans?.(c,r.entries)
-    }catch(e){console.warn('目标同步暂不可用')}
-    finally{planBusy=false}
+  // No transcript scanning. The only inputs here are a scoped assistant summary
+  // or the structured plan that the chair already supplied to this exact room.
+  let relayMeter=null;
+  function reportMeter(rows,at){
+    const row=rows?.find?.(x=>x.id==='codex');
+    relayMeter={used:row?.usedPercent,time:Number(at)||Date.now()};
+    document.querySelector('.hg-takeover')?.refreshMeter?.();
   }
-  setInterval(()=>{if(state.view==='goals')updatePlans()},3500)
-  window.addEventListener('message',e=>{
-    if(e.source!==document.getElementById('hudchatFrame')?.contentWindow||e.origin!==state.baseOrigin||!/^task:local-[0-9a-f]{32}$/.test(e.data?.goalRoom||''))return
-    localGoal=e.data.goalRoom;goalSignature=''
-    if(e.data.openGoals){pushPosition();setView('goals')}
-    mountGoals();updatePlans()
-  })
-  function helperButton(field){
-    if(field.dataset.assisted||field.disabled||field.readOnly)return
-    field.dataset.assisted='1'
-    const btn=document.createElement('button')
-    btn.type='button';btn.className='ls-btn';btn.textContent='AI 填写'
-    btn.title='使用本机模型生成草稿，已有内容保留'
-    field.after(btn)
-    btn.onclick=async e=>{
-      e.preventDefault()
-      const context=goalContext(),before=field.value
-      const snap=window.HUDGoals?.snapshot(context)
-      const seed=before.trim()||document.querySelector('#dmPrompt')?.value?.trim()||snap?.title||state.data?.tasks?.find(t=>t.id===context.scope)?.title
-      if(!seed){btn.textContent='先写一句要求再点这里';return}
-      btn.disabled=true;btn.textContent='整理中…'
-      try{
-        const r=await planner({op:'fill',field:field.getAttribute('aria-label')||field.placeholder||field.parentNode.textContent.slice(0,30),seed})
-        if(!field.isConnected||before!==field.value||JSON.stringify(goalContext())!==JSON.stringify(context))return
-        if(!r.value){btn.textContent=r.error||'请检查本地模型';return}
-        if(r.value.trim()===before.trim()){btn.textContent='模型建议保留原文';return}
-        if(before&& !confirm('采用这份 AI 草稿？取消可保留原文。\n\n'+r.value))return
-        field.value=r.value.slice(0,field.maxLength>0?field.maxLength:3000);field.dispatchEvent(new Event('input',{bubbles:true}))
-      }catch{btn.textContent='模型未就绪，重试'}
-      finally{btn.disabled=false;if(btn.textContent==='整理中…')btn.textContent='AI 填写'}
+  window.hudRelayMeter=()=>relayMeter;
+  window.hudRelay=body=>transport.api('/api/codex-relay',{method:'POST',body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(body.op==='send'?950000:24000)});
+  window.hudRelayLocal=async scope=>{
+    if(!/^codex:[a-f0-9-]{36}$/.test(scope))return;
+    const x=await transport.api('/api/packet?path='+encodeURIComponent('~/AI-Collab/目标工作簿/relay-'+scope.replace(':','-')+'.json'));
+    if(x.ok)return JSON.parse(x.content);
+  };
+  async function readGoalPlan(scope, threadId) {
+    const id = scope === 'live' ? 'alma:' + threadId : scope;
+    if (!/^(?:task:[a-f0-9]{18}|codex:[a-f0-9-]{36}|alma:[\w-]{1,96})$/.test(id)) return null;
+    if (transport.isPanel && !state.token) return null;
+    const opts = () => ({cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6500)});
+    const packet = async name => {
+      try {
+        const r = await transport.api('/api/packet?path='+encodeURIComponent('~/AI-Collab/'+name),opts());
+        if (!r?.ok || typeof r.content!=='string' || r.content.length>32000) throw Error('invalid');
+        return JSON.parse(r.content);
+      } catch (e) { if (e.message==='HTTP 404') return null; throw e; }
+    };
+    const doc=await packet('目标工作簿/'+id.replace(':','-')+'.json');
+    if(doc){
+      if(doc.schema!==1||doc.scope!==id||!Number.isSafeInteger(doc.revision)||doc.revision<1) throw Error('mismatched');
+      return {source:'AI 会话整理',revision:doc.revision,plan:doc.plan};
     }
+    if(!id.startsWith('task:')) return null;
+    const meta=await packet('群聊/'+id.slice(5)+'/.任务.json');
+    if(!meta || meta.task!==scope) return null;
+    if(meta.host_source==='alma'){
+      const reply=await transport.api('/api/roundtable',{...opts(),method:'POST',body:JSON.stringify({op:'read',room:scope})});
+      const t=reply?.current;
+      if(!t || t.stale || t.withdrawn || t.room && t.room!==scope || !t.plan?.goal) return null;
+      const {goal,bounds,check,units}=t.plan;
+      return {source:'AI 会谈分工',revision:Number(t.at)||1,plan:{goal,bounds:bounds||'',check,
+        rule:'围绕同一目标独立交稿，对照证据复核分歧。未经确认不替本人决定。',basis:'来自当前会谈的主持分工，角色是计划，执行另核。',
+        units:units.map(x=>({key:x.key,scope:x.scope,deliver:[x.question,x.deliver].filter(Boolean).join(' · ')}))}};
+    }
+    return null;
   }
+
   const wireInputs=()=>document.querySelectorAll('#pane-goals textarea,#pane-goals input:not([type]),#pane-legion textarea,#dispatchBackdrop textarea,#dmTitle').forEach(helperButton)
-  new MutationObserver(wireInputs).observe(document.body,{childList:true,subtree:true})
-function fireOrbit(node,index,name,identified){
- const badge=document.createElement('b'),canvas=document.createElement('canvas')
- canvas.width=canvas.height=192;canvas.setAttribute('aria-hidden','true')
- node.append(canvas,badge)
- badge.textContent=name.replace(/^(桌面|本机)\s*/,'').slice(0,1).toUpperCase()||'·'
- if(identified){
-  const asset=['gemini','antigravity','claude','dsh-flash','dot-coordinator','chatgpt'][index]
-  const src=window.boardMarks?.[asset]||(state.token?'/hudchat/icons/'+asset+'.png?token='+encodeURIComponent(state.token):'')
-  if(src){const img=new Image();img.alt='';img.onload=()=>badge.replaceChildren(img);img.src=src}
- }
- const g=canvas.getContext('2d'),tau=2*Math.PI,{cos,sin,pow,abs,max,min}=Math
- g.setTransform(2.4,0,0,2.4,96,96)
- g.lineCap=g.lineJoin='round'
- const clamp=t=>min(1,max(0,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
- const xy=(a,r)=>[r*cos(a),r*sin(a)]
- let color='',light='',tint='',shine='',mode='',from=.1,target=1,power=0,clock=0,started=0,last=0,raf=0,ratio=0,oldRatio=0,ratioAt=0,seen=true,popped=0
- const card=node.closest('.odMember'),board=node.closest('.orbitDesk'),mq=matchMedia('(prefers-reduced-motion:reduce)')
- const allowed=()=>state.motion!=='off'&&!document.hidden&&document.body.dataset.power==='ac'&&!mq.matches
- const active=()=>allowed()&&board.dataset.paused!=='1'&&seen
- const line=(a,w=1,c=color)=>{g.globalAlpha=clamp(a);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
- const arc=(r,start,span,a,w=1,c=color)=>{if(span<=0)return;g.beginPath();g.arc(0,0,r,start,start+span);line(a,w,c)}
- const dot=(x,y,r,a,c=color)=>{g.globalAlpha=clamp(a);g.fillStyle=c;g.beginPath();g.arc(x,y,max(.01,r),0,tau);g.fill()}
- function star(x,y,r,a){
-  g.beginPath()
-  for(let j=0;j<8;j++){let [u,v]=xy(j*tau/8,j%2?r*.29:r);g.lineTo(x+u,y+v)}
-  g.closePath();g.fillStyle=light;g.globalAlpha=clamp(a);g.fill()
- }
- function curve(fn,a,width,c=color,end=1){
-  g.beginPath()
-  for(let j=0;j<=92;j++)g.lineTo(...fn(j*tau/92*end))
-  line(a,width,c)
- }
- function comet(t,r,len,a,w){
-  for(let k=0;k<24;k++){let j=k/24;arc(r,t-len*(1-j),len/24+.005,a*j*j,w*(.24+.76*j))}
-  dot(...xy(t,r),w*.65,a,light)
- }
- // Neon: four-point light crosses a pair of inclined orbits.
- function neon(t,q,u){
-  for(let i=0;i<2;i++){
-   g.save();g.rotate((i?.59:-.59)+.12*sin(t))
-   const f=a=>[cos(a)*34,sin(a)*(24+u)]
-   curve(f,q*.68,1.2,color,u)
-   const [x,y]=f((i?-1:1)*t+i*2+u*.8)
-   dot(x,y,5,q*.15);star(x,y,(i?3:5)+sin(t*3),q)
-   g.restore()
-  }
-  arc(26,0,tau,.2*q)
- }
- // Carbon: an aperture of three opposed, rotating facets.
- function carbon(t,q,u){
-  for(let i=0;i<3;i++){
-   g.save();g.rotate(i*tau/3-t*.48)
-   const k=3*sin(2*t+i*.7)
-   g.beginPath();g.moveTo(21,-12);g.quadraticCurveTo(36+k,-3,24,17);g.quadraticCurveTo(39+k,0,24,-17);g.closePath()
-   g.fillStyle=color;g.globalAlpha=q*.55;g.fill();line(.95*q,1.15,light)
-   arc(33,-.85,1.42*u,.66*q,1.6)
-   dot(...xy(.63,33),1.6,q,light);g.restore()
-  }
- }
- // Claude: two continuous silk contours share a travelling fold.
- function silk(t,q,u){
-  for(let j=0;j<4;j++){
-   const f=a=>xy(a,28+u*(3.1*sin(a*4-t*1.6+j*.58)+2.8*cos(a*2+t*.7+j*.24)))
-   curve(f,q*[.95,.49,.34,.82][j],j===0?1.9:1.05,j===3?light:color)
-  }
- }
- // DeepSeek: a crest moves up through three ripples and dissipates.
- function tide(t,q,u){
-  for(let j=0;j<3;j++){
-   const v=((t/tau)*1.08+j/3)%1,r=22+v*14
-   curve(a=>xy(a,r+u*1.4*sin(3*a-t+j)),q*sin(v*Math.PI)*(1-v*.6),1.9-v*.9)
-  }
-  comet(-t+2.1,27,2.35,q,2.4)
- }
- // Dot: satellites gather in groups and then spread out.
- function beads(t,q,u){
-  for(let j=0;j<22;j++){
-   const a=j*tau/22,beat=.5+.5*cos(a*3-t*2),k=smooth((u-j/40)*2.2)
-   dot(...xy(a+t*.25,27+4*beat),(.85+1.6*beat)*k,q*(.4+.6*beat),j%7===0?light:color)
-  }
-  arc(23,0,tau*u,q*.44,1)
- }
- // Codex: counter-rotating paired sweeps against a calibrated rim.
- function compass(t,q,u){
-  for(let j=0;j<32;j++){
-   const a=j*tau/32
-   g.beginPath();g.moveTo(...xy(a,j%4?31:29));g.lineTo(...xy(a,33));line(q*(j%4?.32:.9),1.3)
-  }
-  comet(t,26,3.8*u,q,3.3);comet(-t*.72+3,30,2.5*u,q*.94,2.5)
-  arc(23,t+1.1,1.05*u,q*.82,1.25,light)
- }
- const sequences=[neon,carbon,silk,tide,beads,compass]
- function render(now){
-  raf=0
-  if(!node.isConnected||!seen||document.hidden)return
-  const animate=active(),paused=board.dataset.paused==='1'
-  if(animate&&last&&now-last<32){raf=requestAnimationFrame(render);return}
-  const dt=last?min(65,now-last):0;last=now
-  if(animate)clock+=dt*(mode==='run'?1:mode==='hold'?.24:.065)
-  const q=allowed()?smooth((now-started)/[890,970,1120,1040,980,950][index]):1
-  power=from+(target-from)*q
-  const t=clock*tau/[3250,4600,3740,3350,4650,2950][index]+index*1.41
-  const k=allowed()?smooth((now-ratioAt)/780):1
-  const filled=oldRatio+(ratio-oldRatio)*k
-  g.clearRect(-40,-40,80,80)
-  dot(0,0,39,.6*power,shine)
-  arc(21.3,0,tau,.21,1.3)
-  arc(21.3,-Math.PI/2,tau*filled,.92,1.7,mode==='issue'?'#df965f':color)
-  g.save()
-  const d=1-power
-  const scales=[1-.26*d,1+.12*d,1-.19*d,1-.14*d,1-.12*d,1-.16*d]
-  g.scale(scales[index],scales[index])
-  g.rotate([.7,-.55,.18,-.36,.25,-.9][index]*d)
-  sequences[index](t,mode==='issue'?0:power,power)
-  g.restore()
-  if(mode==='issue'){for(let j=0;j<3;j++)arc(25,j*tau/3,1.72,.87,2,'#e89b60')}
-  if(popped&&animate){
-   const r=clamp((now-popped)/880)
-   arc(22+14*smooth(r),-1.57,tau*sin(r*Math.PI),.75*sin(r*Math.PI),1.6,light)
-  }
-  if(animate)raf=requestAnimationFrame(render)
- }
- function refresh(){
-  if(!node.isConnected)return
-  cancelAnimationFrame(raf)
-  const css=getComputedStyle(card)
-  color=css.getPropertyValue('--tone').trim()||'#c9a77c'
-  light=document.body.matches('[data-olio],.dark,[data-theme=dark]')?'#fff3df':color
-  shine=g.createRadialGradient(0,0,16,0,0,39)
-  shine.addColorStop(0,color+'00');shine.addColorStop(.53,color+'65');shine.addColorStop(1,color+'00')
-  last=0;render(performance.now())
- }
- function set(state,value){
-  if(state===mode&&ratio===value)return
-  const now=performance.now()
-  if(value!==ratio){oldRatio=ratio;ratio=value;ratioAt=now;if(ratio>oldRatio&&mode)popped=now}
-  if(mode!==state){from=power;mode=state;target=state==='run'?1:state==='hold'?.46:state==='issue'?0:.16;started=now}
-  refresh()
- }
- const observer=new IntersectionObserver(([e])=>{seen=e.isIntersecting;refresh()})
- observer.observe(node)
- const changes=new MutationObserver(refresh)
- changes.observe(document.body,{attributes:true,attributeFilter:['data-power','data-olio','data-theme']})
- changes.observe(board,{attributes:true,attributeFilter:['data-paused']})
- const removal=new MutationObserver(()=>{if(!node.isConnected)destroy()})
- removal.observe(document.body,{childList:true,subtree:true})
- function destroy(){cancelAnimationFrame(raf);observer.disconnect();changes.disconnect();removal.disconnect();document.removeEventListener('visibilitychange',refresh);mq.removeEventListener('change',refresh)}
- document.addEventListener('visibilitychange',refresh);mq.addEventListener('change',refresh)
- return {set,destroy}
-}
-// Workbench progress is derived from observable receipts, never elapsed time.
-function odClocks(board,cards,add){
- let timer,opened
- const host=board
- host.addEventListener('pointerdown',e=>{if(opened&&!opened.btn.contains(e.target)&&!opened.list.contains(e.target))opened.close()},true)
- board.closest('dialog')?.addEventListener('cancel',e=>{if(opened&&board.isConnected){e.preventDefault();opened.close()}},{signal:(()=>{const a=new AbortController();new MutationObserver((_,obs)=>{if(!board.isConnected){a.abort();obs.disconnect()}}).observe(board.closest('dialog'),{childList:true,subtree:true});return a.signal})()})
- host.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();opened.close()}},true)
- const fmt=v=>v==null?'—':v<1000?'<1 秒':(v>=36e5?Math.floor(v/36e5)+':':'')+[Math.floor(v/60000)%60,Math.floor(v/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
- const count=n=>n==null?'—':n.toLocaleString('en-US')
- const rate=(n,d)=>n!=null&&d>0?+(1000*n/d).toFixed(1):'—'
- return function sync(rows,s={}){
-  clearInterval(timer)
-  function paint(){
-   if(opened&&!opened.btn.isConnected)opened.close();if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
-   let running=false
-   const now=s.now??Date.now()
-   rows.forEach((p,i)=>{
-    const c=cards.get(p.id);if(!c)return
-    if(!c.clock){
-     const ring=c.box.querySelector('.odRing')
-     const box=add(c.box,'div','otRows'),btn=add(ring,'button','otBtn'),watch=add(btn,'span','otWatch'),use=document.createElement('span')
-     btn.type='button';box.hidden=true;btn.setAttribute('aria-expanded','false')
-     box.id='timer-'+Math.random().toString(36).slice(2);btn.setAttribute('aria-controls',box.id)
-     c.list.before(box);c.clock={btn,watch,use,list:box}
-     let pinned=false,leave
-     function close(){clearTimeout(leave);pinned=false;box.hidden=true;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-pressed','false');if(opened===c.clock)opened=null}
-     function show(){clearTimeout(leave);if(opened===c.clock)return
-       opened?.close();opened=c.clock;box.hidden=false;btn.setAttribute('aria-expanded','true')
-     }
-     c.clock.close=close
-     const hideSoon=()=>{clearTimeout(leave);if(!pinned)leave=setTimeout(close,180)}
-     btn.onpointerenter=e=>{if(e.pointerType!=='touch'&&!opened?.btn.matches('[aria-pressed=true]'))show()}
-     btn.onpointerleave=hideSoon;box.onpointerenter=()=>clearTimeout(leave);box.onpointerleave=hideSoon
-     btn.onfocus=()=>{if(btn.matches(':focus-visible'))show()};btn.onblur=()=>{if(!pinned)close()}
-     btn.onclick=()=>{if(pinned)return close();show();pinned=true;btn.setAttribute('aria-pressed','true')}
-     watch.innerHTML='<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" opacity=".26"/><g transform="rotate(-90 27 27)"></g><path d="M27 27L27 11" stroke-width="5"/><circle cx="27" cy="27" r="3" fill="currentColor"/><path d="M12 34A17 17 0 1 1 42 34" stroke-width="2.5" opacity=".62"/></svg>'
-     use.className='otUse'
-     use.innerHTML='<svg viewBox="0 0 54 16"><path/><g/></svg>'
+  const inputObserver=new MutationObserver(wireInputs)
+  function observeInputs(){
+    for(const host of document.querySelectorAll('#pane-goals,#pane-legion,#dispatchBackdrop')){
+      inputObserver.observe(host,{childList:true,subtree:true})
     }
-    const {btn,watch,use,list}=c.clock
-    const coord=i>=s.size||p.id&&p.id===s.coord
-    const ops=Object.entries(s.ops||{}).filter(([,o])=>o&&!o.private&&!o.privateNote&&o.visibility!=='private'&&!o.withdrawn&&!o.outdated&&(o.i===i||coord&&o.i===-1)).sort((a,b)=>a[1].at-b[1].at)
-    const data=ops.map(([id,o])=>{
-     const post=s.posts?.find(x=>x.op===id),start=o.at>0?+o.at:null
-     const end=+o.ended||+post?.at||0
-     const live=!!(s.active&&start&&start<=now&&!end&&!post&&['sent','submitted','waiting','running','waiting-check'].includes(o.state))
-     running||=live
-     const d=start&&(live||end>=start)?(live?now:end)-start:null
-     const n=Number.isSafeInteger(o.tokens)&&o.tokens>=0?o.tokens:null
-     const name=o.name||({'-1':'拆分问题','-2':'整理议题',0:'独立首稿',1:'交叉复核',2:'定向回应',3:'汇总'})[o.stage]||'步骤 '+o.stage
-     return {name,live,d,n,stage:o.stage}
-    })
-    const current=data.filter(x=>x.live).at(-1)||data.filter(x=>x.d!=null).at(-1)||data.at(-1)
-    const sum=k=>data.some(x=>x[k]!=null)?data.reduce((a,x)=>a+(x[k]??0),0):null
-    const total=sum('d'),tokens=sum('n'),partial=data.some(x=>x.n==null)&&tokens!=null
-    const label=(s.allBoard&&!p.active?'已观察等待 ':current?.live?'进行中 ':current?'最近 ':'本步 ')+fmt(current?.d)+'　累计 '+fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':'')
-    const usage=(s.allBoard&&!p.active?'—':rate(current?.n,current?.d))+' tok/s　'+count(tokens)+(partial?'*':'')+' tokens'
-    const tip=p.name+' · '+label+' · '+(tokens==null?'本步用量未上报':usage)+' · 点开查看每一步'
-    if(btn.getAttribute("aria-label")!==tip){
-     btn.setAttribute('aria-label',tip)
-     const dur=current?.d
-
-     const NS='http://www.w3.org/2000/svg'
-     const g=watch.querySelector('g');g.replaceChildren()
-     let acc=0
-     for(const [j,x] of data.entries())if(x.d&&total){
-      const seg=document.createElementNS(NS,'circle')
-      for(const [k,v] of Object.entries({cx:27,cy:27,r:24,pathLength:100,'stroke-dasharray':Math.max(.1,x.d/total*100-2)+' 100','stroke-dashoffset':-acc,opacity:.35+.65*(j+1)/data.length}))seg.setAttribute(k,v)
-      g.append(seg);acc+=x.d/total*100
-     }
-     watch.querySelector('path').setAttribute('transform','rotate('+(dur==null?45:(dur%60000*.006))+' 27 27)')
-     watch.querySelector('path').style.opacity=dur==null ? .42 : 1
-     let speed=rate(current?.n,dur)
-     use.querySelector('path').setAttribute('d',speed==='—'?'M5 8h16':Array.from({length:9},(_,j)=>{let h=1+Math.min(5,Math.log2(1+speed)*.62)*Math.sin(j*Math.PI/8)**2;return 'M'+(5+j*2.3)+' '+(8-h)+'v'+(2*h)}).join(''))
-     const dots=use.querySelector('g');dots.replaceChildren()
-     for(let j=0;j<8;j++){
-      const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',31+j%4*4.5);dot.setAttribute('cy',6+4*Math.floor(j/4));dot.setAttribute('r',1.55)
-      dot.setAttribute('opacity',tokens>0&&j<Math.ceil(Math.log2(1+tokens/100))?1:.19);dots.append(dot)
-     }
-    }
-    const lines=data.map(x=>[x.name+(x.live?(x.name==='等待观察'?' · 等待中':' · 进行中'):''),fmt(x.d),(s.allBoard&&!p.active?'—':rate(x.n,x.d))+' tok/s',count(x.n)+' tokens'])
-    if(!s.allBoard&&(i<s.size||s.size==null))for(const step of p.steps)if(!data.some(x=>x.stage===step.key))lines.push([step.name,step.done?'未记录':'待开始','—','—'])
-    const reported=ops.at(-1)?.[1].sessionTokens;if(tokens!=null&&Number.isSafeInteger(reported)&&reported>=0)lines.push(['会话累计','—','—',count(reported)+' tokens']);const sig=JSON.stringify([lines,total,tokens,reported]);if(c.clock.sig===sig)return
-    c.clock.sig=sig;list.replaceChildren()
-    const cap=add(list,'div','otCap')
-    cap.append(use)
-    add(cap,'strong','',fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':''))
-    add(cap,'span','',tokens==null&&Number.isSafeInteger(reported)?'会话累计':s.allBoard?(p.active?'观察用时':'已观察等待'):'本轮累计')
-    add(cap,'b','',tokens==null?(Number.isSafeInteger(reported)?count(reported)+' tokens':'用量未上报'):count(tokens)+(partial?'*':'')+' tokens')
-    const bar=add(list,'div','otBar')
-    data.forEach((x,j)=>{if(x.d){const part=add(bar,'i','');part.style.flex=x.d+' 0 0';part.style.opacity=.35+.65*(j+1)/data.length;part.title=x.name+' '+fmt(x.d)}})
-    for(const line of lines){const row=add(list,'div','otRow');for(const t of line)add(row,'span','',t)}
-    add(list,'small','','含等待 · 平均速率按每步总量 ÷ 用时计算'+(lines.some(l=>l.join('').includes('—'))?' · — 未上报':'')+(partial||total!=null&&data.some(x=>x.d==null)?' · * 仅计已报项':''))
-   })
-   return running
+    wireInputs()
   }
-  if(paint()&&s.now==null)timer=setInterval(()=>{if(!paint())clearInterval(timer)},1000)
- }
-}
-// Expand the live board. No independent fetch, timer, storage or dispatch.
-function odLenses(board,header,grid,toggle,add,voices){
- const uid='odv-'+Math.random().toString(36).slice(2)
- const make=(p,tag,c,t)=>add(p,tag,c,t)
- const key=(p,c,t,fn)=>{const b=make(p,'button',c,t);b.type='button';b.onclick=fn;return b}
- const trigger=key(header,'ovKey','视图',()=>setOpen(!opened))
- header.insertBefore(trigger,toggle)
- const shell=make(board,'section','ovShell');grid.before(shell);shell.hidden=true;shell.id=uid
- trigger.setAttribute('aria-controls',uid);trigger.setAttribute('aria-expanded','false')
- trigger.title='展开精读流、全景画布和星图'
- const top=make(shell,'div','ovTop'),bar=make(top,'div','ovTabs')
- bar.setAttribute('role','group');bar.setAttribute('aria-label','工作板视图')
- const main=make(shell,'div','ovStage'),foot=make(shell,'div','ovFoot')
- const labels=['精读流','全景画布','星图']
- let mode=innerWidth<540?0:1,opened=false,anim=null,round='',snapshot='',rows=[],members=[],selected='',source=null,sourceStamp='',detailOpen=false
- const tabs=labels.map((s,i)=>key(bar,'ovMode',s,()=>choose(i)))
- const close=key(top,'ovClose','收回',()=>setOpen(false))
- const motion=()=>state.motion!=='off'&&document.body.dataset.power==='ac'&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&board.dataset.paused!=='1'&&!document.body.classList.contains('still')&&localStorage.getItem('studio-v2-live')!=='off'
- const host=board.closest('dialog')
- let scroll=[0,0,0]
- function choose(i){
-  if(mode===i)return
-  scroll[mode]=main.scrollTop;mode=i;draw(true)
-  main.scrollTop=scroll[mode]
-  if(motion())main.animate([{opacity:.4,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.18,.76,.22,1)'})
- }
- bar.onkeydown=ev=>{
-  const k=['ArrowLeft','ArrowRight','Home','End'].indexOf(ev.key);if(k<0)return
-  ev.preventDefault();ev.stopPropagation();choose([(mode+2)%3,(mode+1)%3,0,2][k]);tabs[mode].focus({preventScroll:true})
- }
- function setOpen(on){
-  if(opened===on)return
-  opened=on;trigger.setAttribute('aria-expanded',String(on))
-  trigger.title=on?'收回工作板视图':'展开精读流、全景画布和星图'
-  if(on){shell.hidden=false;shell.inert=false;draw(false);main.scrollTop=scroll[mode]}
-  else{scroll[mode]=main.scrollTop;shell.inert=true;trigger.focus({preventScroll:true})}
-  if(anim&&motion()&&anim.playState==='running'){anim.reverse();return}
-  anim?.cancel();anim=null
-  if(!motion()||!shell.animate){shell.hidden=!opened;return}
-  const t=trigger.getBoundingClientRect(),r=shell.getBoundingClientRect()
-  if(!r.width||!t.width){shell.hidden=!opened;return}
-  const dx=(t.left+t.width*.5-r.left-r.width*.5)/(shell.currentCSSZoom||1),dy=(t.top+t.height*.5-r.top-r.height*.5)/(shell.currentCSSZoom||1)
-  // Like the four-view drawer, pull the edge nearest the control in first.
-  const poses=Array.from({length:25},(_,j)=>{
-    const q=j/24,scale=1-.97*q*q,side=[]
-    for(let k=0;k<=20;k++){
-     const v=1-k/20,bend=v*v*(3-2*v)
-     const neck=Math.min(1,q*(.75+1.4*bend)+.25*q*q)
-     side.push([48*neck*neck*(3-2*neck),k*5])
-    }
-    const path=side.map(([x,y])=>x+'% '+y+'%').concat(side.reverse().map(([x,y])=>100-x+'% '+y+'%'))
-    return {transform:'translate3d('+dx*q*q+'px,'+dy*(1-scale)+'px,0) scaleY('+scale+')',clipPath:'polygon('+path.join(',')+')',opacity:Math.min(1,(1-q)*8),offset:q}
-  })
-  anim=shell.animate(poses,{duration:390,direction:on?'reverse':'normal',easing:'cubic-bezier(.38,.02,.22,1)'})
-  anim.onfinish=()=>{anim=null;shell.hidden=!opened}
- }
- function esc(e){if(opened&&e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();setOpen(false)}}
- board.addEventListener('keydown',esc,true)
- function showDetail(){
-  const r=rows.find(r=>r.key===selected)
-  foot.replaceChildren()
-  if(!r){make(foot,'span','ovDim',mode===2?'点成员查看任务与回稿':'点选任务，查看分工与回稿');return}
-  const meta=make(foot,'div','ovMeta')
-  make(meta,'strong','',r.name+' · '+r.step)
-  make(meta,'span','ovStatus',r.status)
-  if(r.post&&source?.open)key(meta,'ovRead','定位原文',e=>source.open(r.post,e.currentTarget))
-  key(meta,'ovRead',detailOpen?'收起详情':'展开详情',()=>{detailOpen=!detailOpen;showDetail();foot.querySelector('button:last-child')?.focus({preventScroll:true})})
-  if(mode===2){
-   const phases=make(foot,'div','ovPhases')
-   for(const t of members[r.idx].tasks){
-    const b=key(phases,'ovPhase',t.step+' · '+t.status,()=>{select(t);foot.querySelector('.ovPhase[aria-pressed=true]')?.focus({preventScroll:true})})
-    b.setAttribute('aria-pressed',String(t.key===r.key))
-   }
-  }
-  const d=make(foot,'div','ovText'+(detailOpen?' ovFull':''),r.post?.text||r.detail||r.status)
-  if(!detailOpen)d.title='展开详情可查看全文'
- }
- function select(r){
-  selected=r.key;detailOpen=false
-  main.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(mode===2?b.dataset.person===String(r.idx):b.dataset.pick===selected)))
-  showDetail()
- }
- function badge(el,p){el.style.setProperty('--tone',p.colour);el.style.setProperty('--daytone',p.day)}
- function draw(fresh){
-  if(!opened)return
-  const prev=main.scrollTop,focus=main.contains(document.activeElement)?document.activeElement.dataset.pick:null
-  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)))
-  const oldRects=new Map([...main.querySelectorAll('[data-pick]')].map(b=>[b.dataset.pick,b.getBoundingClientRect()]))
-  const tree=document.createDocumentFragment()
-  const group=make(tree,'div',['ovStream','ovMap','ovStars'][mode])
-  group.dataset.count=String(members.length)
-  function icon(parent,p){
-   const label=['gemini','antigravity','claude','dsh-flash','dot-coordinator','chatgpt'][p.voice]
-   const src=window.boardMarks?.[label]||(state.token?'/hudchat/icons/'+label+'.png?token='+encodeURIComponent(state.token):null)
-   if(p.voice<0||!src)return
-   const im=make(parent,'img','ovLogo');im.alt='';im.onerror=()=>im.remove();im.src=src
-  }
-  if(!rows.length)make(group,'div','ovDim','等待本轮分工')
-  function item(parent,r,cn){
-   const b=key(parent,cn,'',()=>select(r));b.dataset.pick=r.key;b.dataset.person=String(r.idx)
-   b.setAttribute('aria-pressed',String(selected===r.key));badge(b,r)
-   b.title=r.name+' · '+r.step+' · '+r.status
-   return b
-  }
-  if(mode===0){
-   const list=[...rows].sort((a,b)=>(a.post?.at||Infinity)-(b.post?.at||Infinity)||a.index-b.index)
-   for(const r of list){
-    const b=item(group,r,'ovRow');const h=make(b,'span','ovMeta')
-    icon(h,r);make(h,'strong','',r.name);make(h,'span','ovDim',r.step);make(h,'span','ovStatus',r.status)
-    make(b,'span','ovText',r.post?.text||r.detail||'等待分工')
-   }
-  }else if(mode===1){
-   for(const p of members){
-    const lane=make(group,'div','ovLane');badge(lane,p)
-    const h=make(lane,'div','ovMeta');icon(h,p);make(h,'strong','',p.name)
-    make(h,'span','ovStatus',p.tasks[0]?.status||'待核')
-    for(const r of p.tasks){
-     const b=item(lane,r,'ovStep');b.dataset.done=String(r.done)
-     make(b,'span','ovDot',r.done?'✓':'')
-     make(b,'span','',r.step);make(b,'span','ovDim',r.status)
-     if(r.active)make(b,'span','ovText',r.detail)
-    }
-   }
-  }else if(members.length){
-   const focused=rows.find(x=>x.key===selected)
-   const cnt=members.length;group.dataset.many=cnt>6?'1':'0'
-   const centre=make(group,'div','ovCore')
-   make(centre,'b','',rows.filter(r=>r.active).length+' / '+rows.length)
-   make(centre,'small','','工作中')
-   const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
-   layer.setAttribute('viewBox','0 0 100 100');layer.setAttribute('preserveAspectRatio','none');layer.setAttribute('aria-hidden','true');group.prepend(layer)
-   function line(d,stroke){
-    let path=document.createElementNS(layer.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('stroke',stroke);path.setAttribute('fill','none');path.setAttribute('vector-effect','non-scaling-stroke');layer.append(path);return path
-   }
-   for(const rad of [22,36])line('M '+(50-rad)+' 50a '+rad+' '+rad+' 0 1 0 '+rad*2+' 0a '+rad+' '+rad+' 0 1 0 '+(-2*rad)+' 0','currentColor').style.opacity='.14'
-   group.style.height=Math.max(293,Math.ceil(cnt/2)*104)+'px'
-   let points=members.map((p,i)=>{
-    const t=2*Math.PI*i/cnt-Math.PI/2+(cnt%2?0:Math.PI/cnt)
-    const x=50+33*Math.cos(t),y=50+36*Math.sin(t)
-    const r=p.tasks.find(t=>t.key===selected)||p.tasks.find(t=>t.active)||p.tasks.filter(t=>t.post).at(-1)||p.tasks.find(t=>!t.done)||p.tasks.at(-1)
-    if(!r)return [x,y]
-    const b=item(group,r,'ovStar');b.style.left=x+'%';b.style.top=y+'%'
-    const bulb=make(b,'i','ovLight');icon(bulb,p);make(b,'strong','',p.name)
-    make(b,'small','',r.status)
-    if(p.tasks.some(t=>t.active))b.dataset.active='1'
-    if(p.done){const link=line('M 50 50 Q '+(50+(x-50)*.52-(y-50)*.2)+' '+(50+(y-50)*.52+(x-50)*.2)+' '+x+' '+y,p.colour);link.style.opacity='.65'}
-    return [x,y]
-   })
-   for(const r of rows)if(r.post?.reviewOf||r.post?.quoted){
-    const from=rows.find(k=>k.post?.source&&(k.post.source===r.post.reviewOf||k.post.source===r.post.quoted))
-    if(!from||from.idx===r.idx)continue
-    const [x,y]=points[from.idx],[u,v]=points[r.idx]
-    const l=line('M'+x+' '+y+' Q50 50 '+u+' '+v,r.colour);l.setAttribute('stroke-dasharray','3 4');l.style.opacity='.8'
-   }
-  }
-  main.replaceChildren(tree);main.scrollTop=fresh?scroll[mode]:prev
-  if(motion()&&!fresh)for(const b of main.querySelectorAll('[data-pick]')){
-   const r=oldRects.get(b.dataset.pick),n=b.getBoundingClientRect()
-   if(r&&(Math.abs(r.y-n.y)>1||Math.abs(r.x-n.x)>1))b.animate([{translate:(r.x-n.x)+'px '+(r.y-n.y)+'px'},{translate:'0px 0px'}],{duration:370,easing:'cubic-bezier(.2,.75,.2,1)'})
-  }
-  if(focus)Array.from(main.querySelectorAll('[data-pick]')).find(b=>b.dataset.pick===focus)?.focus({preventScroll:true})
-  showDetail()
- }
- return function sync(id,people,data){
-  const reset=round!==id;round=id
-  if(reset){selected='';detailOpen=false;scroll=[0,0,0];if(opened)setOpen(false)}
-  const sig=JSON.stringify([id,people,data?.posts?.map(p=>[p.i,p.stage,p.at,p.text,p.source,p.reviewOf,p.quoted])])
-  if(sig===snapshot)return
-  source=data;snapshot=sig;rows=[]
-  members=people.map((p,i)=>{
-   let j=voices.findIndex(v=>v[0].test(p.name+' '+p.id));const voice=j;if(j<0)j=(i+2)%voices.length
-   const active=p.steps.find(s=>!s.done)
-   const person={idx:i,voice,name:p.name,colour:voices[j][1],day:voices[j][2],done:p.steps.filter(s=>s.done).length}
-   person.tasks=p.steps.map((step,n)=>{
-    const post=data?.posts?.filter(z=>z.i===(i<data.size?i:-1)&&z.stage===(i<data.size?step.key:step.key?3:-1)&&z.text?.trim()).at(-1)
-    const live=active===step&&p.active
-    const r={...person,index:n,key:p.id+'-'+step.key,step:step.name,detail:step.detail,done:step.done,active:live,post,status:p.state}
-    rows.push(r);return r
-   });return person
-  })
-  if(!rows.some(r=>r.key===selected))selected=''
-  draw(false)
- }
-}
-
-function workbench(rootNode){
- const add=(p,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;p.append(e);return e}
- const board=add(rootNode,'section','orbitDesk'),header=add(board,'div','odHeader')
- board.setAttribute('aria-label','成员工作板')
- const title=add(header,'strong','','协作进度'),meter=add(header,'span','odTotal')
- meter.setAttribute('role','status')
- const toggle=add(header,'button','odToggle','收起')
- toggle.type='button';toggle.setAttribute('aria-expanded','true')
- const grid=add(board,'div','odGrid'),archive=add(board,'details','odArchive')
- const summary=add(archive,'summary','','已收步骤'),past=add(archive,'div','odPast')
- toggle.onclick=()=>{grid.hidden=!grid.hidden;toggle.textContent=grid.hidden?'展开':'收起';toggle.setAttribute('aria-expanded',String(!grid.hidden))}
- const voices=[
- [/neon|gemini(?!.*carbon)/i,'#70d8eb','#096789','星','2 6','rotate(3deg) translateY(-19px) scale(.83)'],
- [/carbon/i,'#cda6ff','#7141a3','棱','10 4 3 5','perspective(450px) rotateX(-64deg) scale(.9)'],
- [/claude|sonnet|opus/i,'#ffb397','#99422c','绢','27 7','translateX(20px) skewX(-7deg) scaleX(.82)'],
- [/deepseek|flash/i,'#9fc1ff','#315bb3','波','5 4 5 12','scale(1.055) translateY(-3px)'],
- [/豆特|\bdot\b/i,'#f3cb81','#88530c','环','3 3 12 5','scale(.58) rotate(-4deg)'],
- [/codex|gpt|astra/i,'#82dfc4','#146c56','束','17 3 4 5','translateX(-22px) scaleX(.62)']]
- // All members share a time curve. Each has a small, distinct direction.
- const drift=[
-  ['translate3d(0,13px,0) scale(.985)','translate3d(0,-15px,0) scale(.98)'],
-  ['perspective(740px) rotateX(-10deg) translateY(11px)','perspective(740px) rotateX(11deg) translateY(-10px)'],
-  ['translate3d(11px,7px,0)','translate3d(-11px,-6px,0)'],
-  ['translateY(6px) scale(1.018)','translateY(-6px) scale(1.022)'],
-  ['translateY(11px) scale(.969)','translateY(-9px) scale(.965)'],
-  ['translate3d(-13px,4px,0)','translate3d(13px,-5px,0)']
- ]
- const ease='cubic-bezier(.22,.78,.22,1)'
- const settle='cubic-bezier(.38,0,.18,1)'
- function present(node,idx,delay){
-  if(!enabled()||!node.animate)return
-  const box=node.classList.contains('odMember')
-  node.animate([{opacity:0,transform:drift[idx][0]},{opacity:1,transform:'none'}],{duration:box?780:670,delay,fill:'backwards',easing:ease})
- }
- function leave(node,idx){
-  if(!enabled()||!node.animate){node.remove();return}
-  const slot=node.offsetTop
-  const width=node.offsetWidth
-  node.style.cssText='position:absolute;pointer-events:none;left:0;margin:0;top:'+slot+'px;width:'+width+'px;z-index:1'
-  node.setAttribute('aria-hidden','true')
-  const effect=node.animate([
-   {opacity:1,transform:'none',offset:0},
-   {opacity:1,transform:'none',offset:.18},
-   {opacity:.55,transform:drift[idx][1],offset:.67},
-   {opacity:0,transform:drift[idx][1]+' translateY(-5px)',offset:1}
-  ],{duration:585+idx*14,easing:'cubic-bezier(.35,0,.45,1)',fill:'forwards'})
-  effect.onfinish=effect.oncancel=()=>node.remove()
- }
- function acknowledge(c,idx,slot){
-  if(!enabled()||!c.box.animate||!slot)return
-  const line=c.amount.children[slot.pos]
-  if(!line)return
-  // Carry the step's accent to its own segment as the text clears.
-  const note=add(c.box,'span','odTrace')
-  const origin=slot.node.offsetTop+c.list.offsetTop+slot.node.offsetHeight/2
-  const dest=line.getBoundingClientRect(),area=c.box.getBoundingClientRect()
-  const x=dest.left-area.left+dest.width*.5,y=dest.top-area.top+2
-  const bends=[-12,9,-5,15,-8,5]
-  note.style.cssText='top:'+origin+'px;left:42px'
-  const fx=note.animate([{opacity:0,transform:'scale(.6)'},{opacity:.85,transform:'scale(1)',offset:.24},{opacity:.83,transform:'translate('+(x*.5-24)+'px,'+((y-origin)*.54+bends[idx])+'px) scale(.83)',offset:.54},{opacity:0,transform:'translate('+(x-42)+'px,'+(y-origin)+'px) scale(.4)'}],{duration:750,easing:settle})
-  fx.onfinish=fx.oncancel=()=>note.remove()
-  line.animate([{opacity:.35},{opacity:1}],{duration:650,delay:240,easing:ease,fill:'backwards'})
- }
- const cards=new Map();let lastRound='',lastArchive='',previousFrame=''
- const enabled=()=>state.motion!=='off'&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&document.body.dataset.power==='ac'&&!grid.hidden
- const syncClocks=odClocks(board,cards,add);const refreshViews=odLenses(board,header,grid,toggle,add,voices)
- function update(round,participants,source){
-  refreshViews(round,participants,source)
-  const frame=JSON.stringify([round,participants])
-  if(previousFrame===frame)return syncClocks(participants,source)
-  previousFrame=frame
-  if(lastRound!==round){for(const m of cards.values()){m.clock?.close();m.orbit.destroy()}grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
-  const logs=[],keys=new Set();let total=0,count=0
-  participants.forEach((p,i)=>{
-   const key=p.id;keys.add(key)
-   const index=voices.findIndex(v=>v[0].test(p.name+' '+p.id))
-   const idx=index<0?(i+2)%voices.length:index
-   const [,night,day,sign,dash,exit]=voices[idx]
-   const done=p.steps.filter(x=>x.done),next=p.steps.find(x=>!x.done)
-   total+=p.steps.length;count+=done.length
-   for(const step of done)logs.push([p.name,step.name,step.detail])
-   let c=cards.get(key)
-   if(!c){
-    const box=add(grid,'article','odMember'),top=add(box,'div','odTop'),ring=add(top,'span','odRing')
-    box.style.cssText='--night:'+night+';--day:'+day+';--pace:'+(1.6+idx*.23)+'s;--lane:'+idx
-    const orbit=fireOrbit(ring,idx,p.name,index>=0)
-    const info=add(top,'div','odInfo'),name=add(info,'strong','',p.name),state=add(info,'span','odState')
-    name.title=p.name
-    const amount=add(info,'div','odSteps'),wave=add(top,'div','odWave')
-    const glyph=(name,path)=>{
-      const e=add(wave,'span','odGlyph '+name)
-      e.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
-    }
-    glyph('odHold','M9 7V17M15 7V17')
-    glyph('odCheck','M5 12L10 17L19 7')
-    glyph('odAlert','M12 5v9m0 4v1')
-    wave.setAttribute('aria-hidden','true')
-    for(let j=0;j<13;j++){
-      let mark=add(wave,'span','odBar')
-      mark.style.cssText='--h:'+(4+17*Math.sin(.48*j+idx)**2*Math.sin(Math.PI*j/13))+'px;--delay:'+(-j*.093-idx*.15)+'s'
-    }
-    for(let j=0;j<p.steps.length;j++)add(amount,'i','')
-    present(box,idx,Math.min(320,i*58))
-    const list=add(box,'div','odList')
-    c={box,list,amount,wave,state,orbit,tasks:new Map()};cards.set(key,c)
-   }
-   if(grid.children[i]!==c.box)grid.insertBefore(c.box,grid.children[i]||null)
-   c.box.querySelector('.odInfo strong').textContent=p.name;const priorY=new Map([...c.tasks].map(([id,n])=>[id,n.offsetTop]))
-   const priorHeight=c.list.getBoundingClientRect().height
-   const shape=p.steps.map(x=>x.key+'/'+Number(!!x.done)).join(',')
-   const morph=c.shape!==undefined&&shape!==c.shape&&enabled()
-   c.shape=shape
-   c.box.dataset.active=p.active&&next?'1':'0'
-   c.box.dataset.voice=String(idx)
-   c.box.dataset.error=/失败|停止|中断|未收到|出错/.test(p.state)?'1':'0'
-   c.box.dataset.hold=!p.active&&next?'1':'0'
-   c.box.dataset.done=next?'0':'1'
-   while(c.amount.children.length<p.steps.length)add(c.amount,'i','')
-   while(c.amount.children.length>p.steps.length)c.amount.lastChild.remove()
-   Array.from(c.amount.children).forEach((n,j)=>n.dataset.step=p.steps[j].done?'1':p.steps[j]===next?'2':'0')
-   c.amount.setAttribute('role','progressbar')
-   c.amount.setAttribute('aria-valuenow',done.length)
-   c.amount.setAttribute('aria-valuemax',p.steps.length)
-   c.amount.setAttribute('aria-label',p.name+' 已收步骤')
-   c.box.title=p.name+' · '+(next?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
-   const pct=100*done.length/p.steps.length
-   c.orbit.set(c.box.dataset.error==='1'?'issue':!next?'done':p.active?'run':'hold',pct/100)
-
-   c.state.textContent=next?(p.state||'等待中'):'已收齐 · 待核验'
-   const pending=new Set(p.steps.filter(x=>!x.done).map(x=>x.key))
-   for(const [id,el] of c.tasks)if(!pending.has(id)){
-    c.tasks.delete(id)
-    if(p.steps.some(x=>x.key===id&&x.done)){el.classList.add('odOut');acknowledge(c,idx,{node:el,pos:p.steps.findIndex(x=>x.key===id)});leave(el,idx)}
-    else el.remove()
-   }
-   for(const step of p.steps)if(!step.done){
-    let el=c.tasks.get(step.key)
-    if(!el){el=add(c.list,'div','odTask');add(el,'strong','');add(el,'span','');c.tasks.set(step.key,el)
-     present(el,idx,Math.min(480,145+i*45+p.steps.indexOf(step)*96))}
-    el.dataset.current=step===next?'1':'0'
-    const number=String(p.steps.indexOf(step)+1).padStart(2,'0')
-    el.firstChild.textContent=number
-    el.title=step.name+' · '+step.detail
-    el.lastChild.textContent=step.detail
-    el.setAttribute('aria-label',number+' '+step.name+' '+step.detail)
-   }
-   if(morph){
-    for(const fx of c.list.getAnimations())fx.cancel()
-    const finalHeight=c.list.offsetHeight
-    for(const [id,n] of c.tasks)if(priorY.has(id)){
-     const dy=priorY.get(id)-n.offsetTop
-     if(dy)n.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
-    }
-    if(priorHeight!==finalHeight)c.list.animate([{height:priorHeight+'px'},{height:finalHeight+'px'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
-   }
-  })
-  for(const [k,c] of cards)if(!keys.has(k)){c.clock?.close();c.box.classList.add('odLeaving');c.box.inert=true;c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
-  syncClocks(participants,source)
-  title.textContent='会话 · '+participants.length+' 位'
-  const label=count+' / '+total
-  if(meter.textContent!==label)meter.textContent=label
-  archive.hidden=false
-  if(lastArchive!==JSON.stringify(logs)){
-   lastArchive=JSON.stringify(logs);summary.textContent='已收步骤 · '+count
-   past.replaceChildren();for(const [name,step,detail] of logs)add(past,'div','',name+'　✓ '+step+' · '+detail)
-  }
- }
- return {board,update}
-}
 
   let desk,liveHost,remoteRows=[],lastFetch=0,fetching=false,serialBoard=0,offlineBoard=false;
   let singleReceipts=[],boardProblem="",pastGroups=[],boardBefore=new Map();const boardEnded=new Map();
   const sinceBoard=new Map();
   let lastBoardRequest=0,boardProbe=false,boardCounts=null
   function liveShortcut(){
+    if(embedded)return
     const bar=document.querySelector('.topbar')
     if(!bar||!bar.isConnected||document.hidden)return
     let b=document.getElementById('liveBoardKey')
@@ -970,9 +1307,9 @@ function workbench(rootNode){
     const title=stale?'工作板 · 正在核对连接':'工作板 · '+busy+' 项工作中，'+wait+' 项当前等待或待核'+(boardProblem?'，'+boardProblem:'')
     if(b.title!==title){b.title=title;b.setAttribute('aria-label',title);b.querySelector('span').textContent=short}
     b.setAttribute('aria-pressed',String(active));b.dataset.warn=String(!!wait&&!stale)
-    if(!active&&state.data&&!boardProbe&&!transport.isPanel&&Date.now()-lastBoardRequest>6500){
+    if(!active&&state.data&&!boardProbe&&state.token&&Date.now()-lastBoardRequest>6500){
       lastBoardRequest=Date.now();boardProbe=true
-      transport.api('/api/workboard',{cache:'no-store',signal:AbortSignal.timeout(5800)}).then(x=>{
+      readBoard().then(x=>{
         if(state.view==='workboard'||document.hidden)return
         remoteRows=x.rows||[];boardProblem='';liveShortcut()
       }).catch(()=>{if(state.view!=='workboard'){remoteRows=[];boardProblem='群聊状态待核'}}).finally(()=>boardProbe=false)
@@ -981,10 +1318,27 @@ function workbench(rootNode){
   setInterval(()=>{if(!document.hidden&&state.view!=='workboard')liveShortcut()},7500)
   document.addEventListener('visibilitychange',liveShortcut)
 
+  const panelBoardReads=new Map()
+  let boardReadId=0,thisBoardRead=null
+  function readBoard(){
+    if(!transport.isPanel){
+      if(!thisBoardRead){
+        thisBoardRead=transport.api('/api/workboard',{cache:'no-store',signal:AbortSignal.timeout(6500)})
+          .finally(()=>{thisBoardRead=null})
+      }
+      return thisBoardRead
+    }
+    const id=++boardReadId
+    return new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>{panelBoardReads.delete(id);reject(Error('工作板连接超时'))},6500)
+      panelBoardReads.set(id,result=>{clearTimeout(timeout);resolve(result)})
+      transport.send({type:'workboard-read',id})
+    })
+  }
   function syncBoard(){
     const root=document.getElementById('pane-workboard')
     liveShortcut()
-    if(document.body.matches('.locked,.protected')){boardEnded.clear();pastGroups=[];singleReceipts=[];boardBefore.clear()}
+    if(document.body.matches('.locked,.protected')){boardEnded.clear();pastGroups=[];singleReceipts=[];remoteRows=[];boardCounts=null;sinceBoard.clear();boardBefore.clear()}
     if(!root||state.view!=='workboard'||document.hidden||document.body.matches('.locked,.protected')){
       if(liveHost){liveHost.remove();liveHost=null;desk=null;remoteRows=[];serialBoard++;fetching=false;lastFetch=0}
       return
@@ -992,39 +1346,11 @@ function workbench(rootNode){
     if(!liveHost){
       liveHost=document.createElement('div');liveHost.className='allWork';root.replaceChildren(liveHost)
       liveHost.innerHTML='<div class="boardLead"><strong tabindex="-1">实时工作板</strong><span role="status"></span><button class="boardWait" hidden>定位等待项</button></div><div class="boardBlank"></div>'
-      desk=workbench(liveHost);const last=document.createElement("section");last.className="lastWork";liveHost.append(last)
+      desk=createHUDWorkboard(liveHost,state);const last=document.createElement("section");last.className="lastWork";liveHost.append(last)
     }
-    const d=state.data||{},now=Date.now(),graph=d.graph||{},map=new Map(),privateIds=new Set()
-    const allowed=x=>x&&!x.archived&&!x.hidden&&!x.private&&!x.isIncognito&&!x.incognito&&x.visibility!=='private'
-    const names=new Map()
-    for(const s of [...(d.sessions||[]),...(d.almaThreads||[])]){
-      if(!allowed(s)){privateIds.add(s.id);privateIds.add('alma:'+s.id);continue}
-      names.set(s.id,s.title)
-    }
-    function add(id,name,label,active,group,title,metric){
-      if(!id||privateIds.has(id)||map.has(id))return
-      const first=sinceBoard.get(id)||now
-      sinceBoard.set(id,first)
-      const stateText=offlineBoard?'连接待核':label
-      map.set(id,{id,room:metric?.room,round:metric?.round,name:name||'型号待核',state:stateText,active:active&&!offlineBoard,group,metric,
-       steps:[{key:0,name:group?'群聊':'单聊',detail:(group?'群聊 · ':'单聊 · ')+String(title||'当前任务').slice(0,80),done:false}]})
-    }
-    for(const r of remoteRows)if(allowed(r))add(r.id,r.name,r.state,r.active,true,r.title,{...r.metric,room:r.room,round:r.round})
-    for(const n of graph.nodes||[]){
-       if(!allowed(n)||!['running','waiting','waitingForApproval','blocked','starting','working'].includes(n.status))continue
-       const id=n.sessionId||n.id
-       const group=!!(n.parentIds?.length||n.leadNo||id.startsWith('subagent:')||d.tasks?.some(t=>t.hasBoard&&t.sources?.includes(id)))
-       add(id,n.modelName||n.shortModel||n.host,n.statusLabel||n.status,['running','working','starting'].includes(n.status),group,names.get(id)||n.actionTitle,{sessionTokens:n.tokens?.total})
-    }
-    for(const a of d.almaThreads||[])if(allowed(a)&&a.isGenerating&&!map.has(a.id))add('alma:'+a.id,a.model,'生成中',true,false,a.title)
-    for(const a of d.agents||[])if(allowed(a)&&a.id&&!map.has(a.id)&&!['done','failed','completed','stopped','idle'].includes(a.state||a.status))add('subagent:'+a.id,a.model||a.name,'协作中',true,true,a.title,{at:a.startedAt})
-    for(const id of sinceBoard.keys())if(!map.has(id))sinceBoard.delete(id)
-    const rows=[...map.values()],ops={}
-    rows.forEach((x,i)=>{
-      const op=x.metric||{},at=Number(op.at)||sinceBoard.get(x.id);
-      ops[i]={i,at,state:x.active?'running':'waiting-check',ended:op.ended,tokens:op.tokens,stage:0,name:!x.active?'等待观察':op.at?'本步':'本次观察',sessionTokens:op.sessionTokens}
-      delete x.metric
-    })
+    const d=state.data||{},now=Date.now(),graph=d.graph||{}
+    const {rows,ops,privateIds,allowed,names}=projectLiveBoard(d,remoteRows,sinceBoard,offlineBoard,now)
+    const visibleIds=new Set(rows.map(r=>r.id))
     const count=rows.filter(x=>x.active).length
     boardCounts=[count,rows.length-count];liveShortcut()
     const summary=liveHost.querySelector('.boardLead span')
@@ -1032,21 +1358,20 @@ function workbench(rootNode){
     const empty=liveHost.querySelector('.boardBlank')
     empty.hidden=!!rows.length
     empty.textContent=offlineBoard?'暂时无法刷新，正在重新连接。':!d.graph?'正在读取工作状态…':'未看到正在运行的任务。回稿与验收请回原会话核对。'
-    desk.board.hidden=!rows.length
-    desk.update('all-live',rows,{allBoard:true,ops,size:rows.length,active:!offlineBoard,posts:[]})
+    desk.board.hidden=!rows.length&&!graph.nodes?.length
+    desk.update('all-live',rows,{scope:state.scope,allBoard:true,ops,size:rows.length,active:!offlineBoard,posts:[],locate:i=>jump(rows[i])})
     desk.board.querySelector('.odTotal').textContent=rows.length+' 项'
     function jump(r){
       if(typeof window.hudSampleJump==='function')return window.hudSampleJump(r)
       if(!r.room&&!r.id)return
       pushPosition();autoOpened=true;setView('hudchat')
       const frame=document.getElementById('hudchatFrame')
-      const select=()=>{if(state.view==='hudchat')frame.contentWindow?.postMessage({type:'hud-locate',boardRound:r.round,taskId:r.room,sessionId:r.room?undefined:r.id},location.origin)}
+      const select=()=>{if(state.view==='hudchat')frame.contentWindow?.postMessage({type:'hud-locate',boardRound:r.round,taskId:r.room,sessionId:r.room?undefined:r.id},state.baseOrigin)}
       if(state.hudchatLoaded)select();else frame.addEventListener('load',select,{once:true})
     }
     if(boardProblem){summary.textContent+=' · '+boardProblem;if(!rows.length)empty.textContent='正在等待可核实的状态。'}
-    const cards=desk.board.querySelectorAll('.odGrid>.odMember:not(.odLeaving)')
     rows.forEach((x,i)=>{
-      const c=cards[i];if(!c)return
+      const c=desk.cards.get(x.id)?.box;if(!c)return
       let b=c.querySelector('.wbJump')
       if(!b){b=document.createElement('button');b.type='button';b.className='wbJump';c.append(b)}
       b.textContent=x.room?'返回原群':x.active?'打开会话':'查看待办'
@@ -1059,12 +1384,12 @@ function workbench(rootNode){
     const recent=liveHost.querySelector('.lastWork')
     for(const y of graph.nodes||[]){
       const id=y.sessionId||y.id,at=Number(y.completedAtMs)
-      if(!id||!allowed(y)||privateIds.has(id)||map.has(id)||offlineBoard||!Number.isFinite(at)||at<=0||now-at>1800000||at>now+3000)continue
+      if(!id||!allowed(y)||privateIds.has(id)||visibleIds.has(id)||offlineBoard||!Number.isFinite(at)||at<=0||now-at>1800000||at>now+3000)continue
       const end={done:'活动结束',completed:'已完成',failed:'失败',stopped:'已停止',cancelled:'已取消',error:'异常'}[y.status]
       if(!end)continue
       boardEnded.set(id,{id,at,name:y.modelName||y.host,label:end+' · '+(names.get(id)||y.actionTitle||'查看记录').slice(0,55),issue:!['done','completed'].includes(y.status)})
     }
-    for(const [id,item] of boardEnded)if(now-item.at>1800000||map.has(id)||privateIds.has(id))boardEnded.delete(id)
+    for(const [id,item] of boardEnded)if(now-item.at>1800000||visibleIds.has(id)||privateIds.has(id))boardEnded.delete(id)
     const actual=singleReceipts.filter(x=>!privateIds.has(x.id)&&allowed(x))
     const last=[...pastGroups,...actual,...[...boardEnded.values()].filter(x=>!actual.some(a=>a.id===x.id&&Math.abs(a.at-x.at)<15000))].filter(x=>now-x.at<1800000&&x.at<=now+3000).sort((a,b)=>b.at-a.at)
     const fingerprint=JSON.stringify(last.map(x=>[x.id,x.room,x.round,x.label,x.at,now-x.at<300000]))
@@ -1088,15 +1413,19 @@ function workbench(rootNode){
       if(extra){cap.textContent='更多结束记录 · 近 30 分钟（'+extra+'）';recent.append(more)}
     }
     if(last.length&&!rows.length&&!boardProblem&&!offlineBoard)empty.textContent='当前没有进行中的工作。下方是近期回执，不代表全部通过验收。'
-    if(!fetching&&now-lastFetch>=3000&&!transport.isPanel){
+    if(!fetching&&now-lastFetch>=3000&&state.token){
       const seq=serialBoard
       lastFetch=now;fetching=true
-      transport.api('/api/workboard',{cache:'no-store',signal:AbortSignal.timeout(6500)}).then(result=>{
-        if(seq!==serialBoard)return
+      readBoard().then(result=>{
+        if(seq!==serialBoard||document.hidden||document.body.matches('.locked,.protected'))return
         boardProblem='';if(state.data?.connection?.state!=='offline')offlineBoard=false;remoteRows=result.rows||[];pastGroups=(result.recent||[]).filter(allowed);singleReceipts=(result.single||[]).filter(allowed);
-        if(state.data&&result.threads)state.data.almaThreads=result.threads
+        if(state.data&&Array.isArray(result.threads)){
+          const catalog=new Map((state.data.almaThreads||[]).map(t=>[t.id,{...t,isGenerating:false}]))
+          for(const t of result.threads)catalog.set(t.id,{...catalog.get(t.id),...t})
+          state.data.almaThreads=[...catalog.values()]
+        }
         syncBoard()
-      }).catch(e=>{if(seq===serialBoard){boardProblem=e.message==='HTTP 404'?'群聊服务尚未更新，重启后再试':'群聊连接中断 · 状态待核';remoteRows=[];syncBoard()}}).finally(()=>{if(seq===serialBoard)fetching=false})
+      }).catch(e=>{if(seq===serialBoard){boardProblem=e.message==='HTTP 404'?'群聊服务尚未更新，重启后再试':'群聊连接中断 · 状态待核';offlineBoard=true;syncBoard()}}).finally(()=>{if(seq===serialBoard)fetching=false})
     }
   }
   setInterval(()=>{if(state.view==='workboard')syncBoard()},3100)
@@ -1115,7 +1444,25 @@ function workbench(rootNode){
   window.hudGoalContext = goalContext;
 
   let goalSubscription = '', goalSignature = '';
+  function updateWorkbookActivity() {
+    const host = document.getElementById('pane-goals');
+    if (!host || state.view !== 'goals') return;
+    const data = state.data || {};
+    const {scope} = goalContext();
+    const offline = offlineBoard || data.connection?.state === 'offline';
+    const rows = projectLiveBoard(data,remoteRows,new Map(),offline,Date.now()).rows;
+    const task = data.tasks?.find(t => t.id === scope);
+    const relevant = rows.filter(row => {
+      if (scope.startsWith('task:')) return row.room === scope || task?.sources?.includes(row.id);
+      if (scope.startsWith('codex:')) return row.id === scope.slice(6);
+      if (state.selectedSession) return row.id === state.selectedSession;
+      return scope === 'live';
+    });
+    const global = scope === 'live' && !state.selectedSession;
+    window.HUDWorkbook?.showActivity?.(host, relevant, global, offline);
+  }
   function mountGoals() {
+    if(embedded||(!transport.isPanel&&state.view!=='goals'&&!goalSignature))return
     const host = document.getElementById('pane-goals');
     const { scope, threadId } = goalContext();
     const task = state.data?.tasks?.find(t => t.id === scope);
@@ -1123,11 +1470,13 @@ function workbench(rootNode){
     const events = threadId ? (state.data?.activity || []).filter(e => e.threadId === threadId) : [];
     const context = { scope, threadId, taskTitle, events, theme:state.theme, palette:state.palette, avatarSrc };
     const signature = JSON.stringify([scope, threadId, taskTitle, events, state.theme, state.palette]);
-    if (goalSignature === signature) return;
+    if (goalSignature === signature) { updateWorkbookActivity(); if(state.view==='goals') window.HUDGoals?.syncAI?.(); return; }
     goalSignature = signature;
     window.HUDWorkbook?.mount(document.getElementById('hud-workbook'), context);
     if (!window.HUDGoals?.mount) { host.textContent = '目标组件暂不可用，请刷新工作台。'; return; }
-    window.HUDGoals.mount(host, context);void updatePlans();
+    window.HUDGoals.mount(host, context);
+    updateWorkbookActivity();void updatePlans();
+    if(scope.startsWith('codex:'))goalSubscription='';
     const subscription = JSON.stringify([scope, threadId]);
     if (transport.isPanel && goalSubscription !== subscription) {
       goalSubscription = subscription;
@@ -1172,6 +1521,13 @@ function workbench(rootNode){
       if(state.view==='stats' && !state.statsLoading)requestStats();
     },Math.max(40,2200-(Date.now()-lastStats)));
   }
+  let deferredHUDPaint=false
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&deferredHUDPaint){
+      deferredHUDPaint=false
+      renderAll()
+    }
+  })
   function paintActive(){
     if(state.view==='tree'){
       renderTree(true);
@@ -1245,12 +1601,15 @@ function workbench(rootNode){
     restoreFocus();
     if (changed) transport.send({type:'setScope',scope:state.scope});
   }
+  let lastMerged
   function mergeExchanges(delta) {
+    if(delta.reuseLists&&!delta.newExchanges?.length&&!delta.exchangeChanges?.length&&lastMerged===delta.exchanges)return false
+    lastMerged=delta.exchanges
     const byId = new Map((state.data.exchanges || []).map(e=>[e.id,e]));
     let dirty = false;
     for (const batch of [delta.exchanges,delta.newExchanges,delta.exchangeChanges]) {
       for (const mail of batch || []) {
-        if (JSON.stringify(byId.get(mail.id)) === JSON.stringify(mail)) continue;
+        if (byId.get(mail.id)===mail || JSON.stringify(byId.get(mail.id)) === JSON.stringify(mail)) continue;
         byId.set(mail.id,mail);
         archive.rows.set(mail.id,mail);
         dirty = true;
@@ -1347,10 +1706,10 @@ function workbench(rootNode){
   }
   function acceptMeter(value, snapshot=false){
     if(!value){
-      meter=null;clearTimeout(staleTimer);scheduleMeter();return;
+      meter=null;state.boardMeter=null;desk?.board?.repaintUsage?.();clearTimeout(staleTimer);scheduleMeter();return;
     }
     if(!Number.isSafeInteger(value.seq)||!value.threadId||value.seq<meterSeq||((!snapshot||!meter)&&value.seq===meterSeq))return;
-    meter=value;meterSeq=value.seq;
+    meter=value;meterSeq=value.seq;state.boardMeter=value;desk?.board?.repaintUsage?.();
     clearTimeout(gaugeExpiry);
     if(value.windowUsage)gaugeExpiry=setTimeout(scheduleMeter,Math.max(1,value.windowUsage.measuredAt+60010-Date.now()));
     clearTimeout(staleTimer);
@@ -1500,7 +1859,7 @@ function workbench(rootNode){
     const liveId=m?'alma:'+m.threadId:'';
     if(state.view==='flow'){
       for(const el of document.querySelectorAll('#nodeLayer .branch em[data-original]')){
-        const here=el.parentElement.dataset.id===liveId && total!=null;
+        const here=el.closest(".branch").dataset.id===liveId && total!=null;
         const text=here?(m.estimated||m.partial?'≈':'')+fmtCompact(total)+' tok':el.dataset.original;
         if(el.textContent!==text)el.textContent=text;
         el.title=here?full:el.dataset.originalTitle;
@@ -1527,6 +1886,11 @@ function workbench(rootNode){
     if(msg?.type==='hud-usage'){acceptMeter(msg.value);return}
     if (!msg || typeof msg !== 'object') return;
     if(msg.type==='tree-history'){acceptHistory(msg);return}
+    if(msg.type==='workboard-result'&&transport.isPanel){
+      const complete=panelBoardReads.get(msg.id)
+      if(complete){panelBoardReads.delete(msg.id);complete(msg.data)}
+      return
+    }
     if(msg.type==='goal-message' && transport.isPanel) {
       const { scope, threadId } = goalContext();
       if (threadId && threadId === msg.threadId && scope === msg.scope)
@@ -1534,6 +1898,7 @@ function workbench(rootNode){
       return;
     }
     if(msg.type==='legion-result'){legionPending.get(msg.id)?.(msg);return}
+    if(embedded&&msg.type==='reader-jump')return
     if(msg.type==='reader-jump'){
       if(state.view!=='hudchat') pushPosition(rememberPosition());
       autoOpened=true;setView('hudchat');
@@ -1554,6 +1919,7 @@ function workbench(rootNode){
     }
     if (msg.type === 'state' && msg.data) {
       if (msg.data.revision && msg.data.revision < state.data?.revision) return;
+      window.HUDWorkbook?.syncRuns?.(msg.data.dispatchGoalRuns, msg.data.connection?.state === 'offline');
       receiveDispatchGoalRuns(msg.data.dispatchGoalRuns);
       if(typeof msg.data.onAC==='boolean')state.powerAC=msg.data.onAC;
       if(!state.lookLoaded && msg.data.config){
@@ -1574,18 +1940,21 @@ function workbench(rootNode){
         }
         applyPrefs();
       }
-      state.data = msg.data;offlineBoard=false;syncBoard();
+      lastMerged=null;state.data = msg.data;offlineBoard=false;syncBoard();reportMeter(msg.data.quotas,msg.data.updatedAt);
       if(Object.hasOwn(msg.data,"liveUsage"))acceptMeter(msg.data.liveUsage,true);
       syncHostScope();
       openCurrentGroup();
       state.routing = msg.data.routing || state.routing;
-      if (state.scope === 'live') state.activeGraph = msg.data.graph;
+      if (state.scope === 'live'||state.scope===msg.data.graph?.scope) state.activeGraph = msg.data.graph;
+      else if(embedded)refreshScope();
       state.refreshing = false;
       renderAll();
     } else if (msg.type === 'delta' && msg.delta) {
       if (!state.data) { transport.send({ type: 'ready' }); return; }
       if(msg.delta.revision && msg.delta.revision<=state.data.revision)return;
       if(typeof msg.delta.onAC==='boolean'){state.data.onAC=msg.delta.onAC;if(state.powerAC!==msg.delta.onAC){state.powerAC=msg.delta.onAC;applyPrefs()}}
+      if (msg.delta.dispatchGoalRuns || msg.delta.connection?.state === 'offline')
+        window.HUDWorkbook?.syncRuns?.(msg.delta.dispatchGoalRuns, msg.delta.connection?.state === 'offline');
       receiveDispatchGoalRuns(msg.delta.dispatchGoalRuns);
       state.data.quotas = msg.delta.quotas || state.data.quotas;
       state.data.connection = msg.delta.connection || state.data.connection;
@@ -1626,7 +1995,12 @@ function workbench(rootNode){
         }, '*');
       }
 
+      if(document.hidden){deferredHUDPaint=true;return}
       renderTopbar();
+      if(state.view!=='tree'&&state.view!=='flow'&&state.view!=='stats'){
+        if(state.settingsOpen)renderSettingsPopover()
+        return
+      }
       const sig=JSON.stringify([state.view,state.scope,state.view==='tree'?msg.delta.activity:msg.delta.activity?.[0]?.id,msg.delta.liveGraph?.nodes?.map(n=>[n.id,n.status,n.statusLabel,n.modelName,n.actionTitle,n.tokens?.total,n.speed?.value,n.speed?.live,n.tsMs,n.summary,n.leadNo]),msg.delta.liveGraph?.edges,msg.delta.exchanges?.map(e=>[e.id,e.state,e.stateLabel,e.replyTo,e.repliedBy,e.answered,e.replyVerified,e.eventReason,e.nativeReason,e.events,e.fullText]),msg.delta.tasks?.map(t=>[t.id,t.totalTokens,t.title,t.sources])]);
       if((state.view==='tree' && msg.delta.changedNodeIds?.length) || sig!==state.lastPaint || (mailChanged && state.view==='tree') || state.view==='stats'){state.lastPaint=sig;paintActive();}
       if(state.view==='stats')scheduleStats();
@@ -1803,7 +2177,7 @@ function workbench(rootNode){
   const lgText=x=>typeof x==='object'?JSON.stringify(x):String(x??'—');
   async function legionCall(action,body){
     if(transport.isPanel)return new Promise((resolve,reject)=>{
-      const id=crypto.randomUUID();
+      const id=requestUUID();
       const timeout=setTimeout(()=>{legionPending.delete(id);reject(Error('请求超时，请刷新确认状态'))},55000);
       legionPending.set(id,m=>{clearTimeout(timeout);legionPending.delete(id);m.error?reject(Error(m.error)):resolve(m.data)});
       transport.send({type:'legion',id,action,body});
@@ -2020,6 +2394,7 @@ function workbench(rootNode){
     const frame=document.getElementById('hudchatFrame');
     if(state.hudchatLoaded)frame?.contentWindow?.postMessage({type:'hud-visible',active},'*');
   }
+  const frameKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
   function ensureHudChatIframe() {
     if(state.view!=='hudchat')return;
     const frame = document.getElementById('hudchatFrame');
@@ -2029,7 +2404,7 @@ function workbench(rootNode){
     const src = `${state.baseOrigin}/hudchat/index.html?token=${encodeURIComponent(state.token)}&palette=${encodeURIComponent(state.palette)}&theme=${encodeURIComponent(state.theme)}`;
     frame.dataset.token = state.token;
     state.hudchatLoaded = false;
-    frame.src = src;
+    frame.src = src+'#hudView='+frameKey;
     frame.onload = () => {
       state.hudchatLoaded = true;
       frame.hidden = false;syncChatVisibility();openCurrentGroup();
@@ -2120,9 +2495,63 @@ function workbench(rootNode){
     })
   }
 
+  // Session graphs contain both dispatches and returns. Keep all the paths,
+  // but only let first arrivals constrain the order in which cards appear.
+  function linkedGraph(graph){
+    if(!graph?.nodes?.length)return graph
+    const ids=new Set(graph.nodes.map(n=>n.id))
+    const isLive=graph.scope==='live'
+    const edges=(graph.edges||[]).filter(e=>e.from!==e.to&&ids.has(e.from)&&ids.has(e.to))
+    const pair=(from,to)=>JSON.stringify([from,to])
+    const seen=new Set(edges.map(e=>pair(e.from,e.to)))
+    function link(from,to,kind){
+      if(!ids.has(from)||!ids.has(to)||from===to||seen.has(pair(from,to)))return
+      seen.add(pair(from,to))
+      edges.push({id:'bound:'+pair(from,to),from,to,kind})
+    }
+    for(const n of graph.nodes)link(n.directParent,n.id,'parent')
+    if(isLive){
+      for(const session of state.data?.sessions||[]){
+        if(!session.hidden&&!session.private&&!session.archived&&!session.isIncognito&&session.visibility!=='private')link(session.parentId,session.id,'parent')
+      }
+      for(const task of state.data?.tasks||[]){
+        if(task.private||task.isIncognito||task.hidden||task.archived||task.visibility==='private')continue
+        for(const member of task.sessionBreakdown||[]){
+          if(!member.private&&!member.hidden&&!member.isIncognito&&member.visibility!=='private')link(member.parentId,member.id,'parent')
+        }
+      }
+      for(const e of state.data?.exchanges||[]){
+        if(e.private||e.hidden||e.withdrawn||e.outdated||e.visibility==='private'||!e.sentAtMs)continue
+        link(e.from?.sessionId,e.to?.sessionId,e.replyTo?'reply':'exchange')
+      }
+    }
+    for(const n of graph.nodes){
+      for(const parent of n.parentIds||[])link(parent,n.id,'parent')
+    }
+    const parents=new Map(graph.nodes.map(n=>[n.id,new Set()]))
+    function dependsOn(id,target){
+      const pending=new Set([id])
+      for(const key of pending){
+        if(key===target)return true
+        for(const parent of parents.get(key)||[])pending.add(parent)
+      }
+      return false
+    }
+    const primary=edges.filter(e=>e.kind==='parent')
+    const transfers=edges.filter(e=>e.kind!=='parent'&&e.kind!=='reply')
+    for(const e of [...primary,...transfers]){
+      if(ids.has(e.from)&&ids.has(e.to)&&!dependsOn(e.from,e.to))parents.get(e.to).add(e.from)
+    }
+    // A historical reply can itself be a new event. Session-level feedback
+    // to an existing sender must never gate that sender's first appearance.
+    const events=new Set(graph.nodes.filter(n=>n.eventId).map(n=>n.id))
+    for(const e of edges)if(e.kind==='reply'&&events.has(e.to)&&ids.has(e.from)&&!dependsOn(e.from,e.to))parents.get(e.to).add(e.from)
+    return {...graph,edges,nodes:graph.nodes.map(n=>({...n,parentIds:[...parents.get(n.id)]}))}
+  }
+
   function currentGraph() {
-    if(messageFocus&&state.view==="flow")return messageGraph();
-    return state.activeGraph || state.data?.graph || {
+    if(messageFocus&&state.view==="flow")return linkedGraph(messageGraph());
+    return linkedGraph(state.activeGraph || state.data?.graph) || {
       scope: 'live', title: '全局实时协同思维流', subtitle: '', stages: [], vflowPlan: [], nodes: [], edges: [],
       totalTokens: 0, runningCount: 0, blockedCount: 0, peakSpeed: 0, worldWidth: 960, worldHeight: 540,
     };
@@ -2481,13 +2910,8 @@ function workbench(rootNode){
   let projection=null
   function causalOrder(graph){
     const nodes=[...graph.nodes].sort((a,b)=>a.order-b.order)
-    const order=new Map(nodes.map(n=>[n.id,n.order]))
-    const deps=new Map(nodes.map(n=>[n.id,new Set(n.parentIds||[])]))
-    for(const e of graph.edges){
-      if(!deps.has(e.to)||!deps.has(e.from)||e.from===e.to)continue
-      if(e.kind==='reply'&&!deps.get(e.to).has(e.from)&&order.get(e.to)<=order.get(e.from))continue
-      deps.get(e.to).add(e.from)
-    }
+    const included=new Set(nodes.map(n=>n.id))
+    const deps=new Map(nodes.map(n=>[n.id,new Set((n.parentIds||[]).filter(id=>included.has(id)))]))
     const seq=[],seen=new Set()
     for(;;){
       const n=nodes.find(n=>!seen.has(n.id)&&[...deps.get(n.id)].every(id=>seen.has(id)))
@@ -2901,7 +3325,6 @@ function workbench(rootNode){
     const spacing=Math.max(55,Math.min(295,9400/Math.max(1,seq.length-1)))
     let when=0
     const deps=new Map(seq.map(n=>[n.id,new Set(n.parentIds||[])]))
-    for(const e of atlas.edges)deps.get(e.to)?.add(e.from)
     seq.forEach((n,i)=>{
       const el=map.get(n.id),pos=atlas.pos.get(n.id);if(!el||!pos)return
       for(const a of el.getAnimations())if(a.id==='reposition'||a.id==='incoming-card')a.cancel()
@@ -3027,6 +3450,7 @@ function workbench(rootNode){
       else return
     }
     const g=projectedGraph();
+    if(!g.nodes.length)filmScope=''
     if(!document.getElementById('timeLens')&&!state.replaying&&cinematic()&&filmScope!==cineKey()&&g.nodes.length&&motionOK()){
       if(playCinema(g))return
     }
@@ -3092,7 +3516,9 @@ function workbench(rootNode){
     const focusAttr=content.contains(reader)&&[...reader.attributes].find(a=>a.name.startsWith('data-'));
     const anchor=scroll.scrollTop>0 && [...content.querySelectorAll('.vnode')].find(b=>b.getBoundingClientRect().bottom>scroll.getBoundingClientRect().top);
     const y=anchor && anchor.getBoundingClientRect().top;
+    content.querySelectorAll('.flowPortrait').forEach(el=>faceVisibility.unobserve(el))
     content.innerHTML = html;
+    for(const el of content.querySelectorAll('.vnode'))mountFlowFace(el,nodeById.get(el.dataset.id),el.querySelector('.flowPortrait'))
     if(anchor){
       const row=[...content.querySelectorAll('.vnode')].find(b=>b.dataset.id===anchor.dataset.id);
       if(row)scroll.scrollTop+=row.getBoundingClientRect().top-y;
@@ -3137,6 +3563,38 @@ function workbench(rootNode){
     requestAnimationFrame(draw);
   }
 
+  const pendingFaces=new WeakMap()
+  const faceVisibility=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue
+      faceVisibility.unobserve(target)
+      const update=pendingFaces.get(target)
+      if(update&&target.isConnected)update()
+    }
+  })
+  function mountFlowFace(card,n,ring){
+    const name=identity(n).label,voice=hudBoardVoices.findIndex(v=>v[0].test(name+' '+n.host))
+    const mode=/failed|error|blocked|失败|异常|中断/i.test(n.status+' '+n.statusLabel)?'issue':
+      isDoneStatus(n.status)?'done':isRunningStatus(n.status)?'run':'hold'
+    card.dataset.faceState=mode
+    ring.className='odRing flowPortrait'
+    if(!ring._flowOrbit){
+      const draw=()=>{
+        if(!ring.isConnected)return
+        const face=hudBoardOrbit(ring,voice<0?4:voice,name,voice>=0,state,n.avatarKey)
+        ring._flowOrbit=face;face.set(ring.dataset.mode,ring.dataset.mode==='done'?1:0)
+        pendingFaces.delete(ring)
+      }
+      pendingFaces.set(ring,draw);faceVisibility.observe(ring)
+    }
+    ring.dataset.mode=mode
+    ring._flowOrbit?.set(mode,mode==='done'?1:0)
+  }
+  function boardInk(n){
+    const name=[n.modelName,n.shortModel,n.host].filter(Boolean).join(' ')
+    const voice=hudBoardVoices.find(v=>v[0].test(name))
+    return voice?'--day:'+voice[2]+';--night:'+voice[1]:'--day:'+hostColor(n.host)+';--night:'+hostColor(n.host)
+  }
   function vnodeHtml(n, nodeById) {
     const c = isDoneStatus(n.status) ? (isDark() ? '#5ce0bd' : '#0e7a65') : nodeColor(n);
     const hc = hostColor(n.host);
@@ -3149,11 +3607,11 @@ function workbench(rootNode){
     const statusText = isDoneStatus(n.status) ? `${n.statusLabel||'完成'} ✓` : (n.statusLabel||n.status||'记录');
 
     return `
-      <article class="vnode is-${n.status}${exp ? ' is-expanded' : ''}${state.selectedId === n.id ? ' is-selected' : ''}${future ? ' is-future-replay' : ''}"
-        data-id="${esc(n.id)}" style="--node-c:${c}">
+      <article class="vnode odMember flowBoardCard is-${n.status}${exp ? ' is-expanded' : ''}${state.selectedId === n.id ? ' is-selected' : ''}${future ? ' is-future-replay' : ''}"
+        data-id="${esc(n.id)}" style="--node-c:${c};${boardInk(n)}">
         <button type="button" class="vnode-head" data-vtoggle="${esc(n.id)}" aria-expanded="${exp}">
           <div class="vnode-top">
-            <div class="node-avatar-wrap">
+            <div class="node-avatar-wrap"><i class="flowPortrait"></i>
               <img class="node-avatar${n.monoIcon ? ' mono-icon' : ''}" src="${esc(avatarSrc(n.avatarKey))}" alt="${esc(identity(n).label)}"/>
               <span class="node-host-dot" style="background:${hc}"></span>
             </div>
@@ -3170,7 +3628,7 @@ function workbench(rootNode){
               <span class="node-tok num" data-live-node="${esc(n.id)}" data-fallback-text="${esc(tokText)}">${esc(tokText)}</span>
               <span data-live-node="${esc(n.id)}" data-fallback-text="${esc(spdText)}" class="node-spd num${n.speed?.live ? ' is-live' : spdEmpty ? ' is-empty' : ''}">${esc(spdText)}</span>
             </div>
-            <span class="vnode-expand-hint">${exp ? '收起' : '展开'}</span>
+            <span class="flowWatch" title="记录用时">${esc(n.durationLabel||"—")}</span><span class="vnode-expand-hint">${exp ? '收起' : '展开'}</span>
           </div>
         </button>
         <div class="vnode-expand"><div class="vnode-expand-inner"><div class="vnode-detail-pad">
@@ -3365,12 +3823,13 @@ function workbench(rootNode){
 
   // Horizontal legs stay inside the gaps above / below each row. Use an
   // interior channel only when its entire vertical run clears every card.
-  function routeBetween(a,b,i,boxes,rails) {
+  function routeBetween(a,b,i,boxes,rails,reply=false) {
     const dir=b.y>=a.y?1:-1;
     const same=a.y===b.y;
     const port=(p,sign)=>p.x+p.w/2+sign*Math.min(22,p.w*.2);
     const side=Math.sign(b.x+b.w/2-a.x-a.w/2);
-    const x=port(a,side), end=port(b,-side);
+    const offset=reply?Math.min(12,a.w/8,b.w/8):0
+    const x=port(a,side)+offset, end=port(b,-side)+offset;
     const y=dir===1?a.y+a.h+1:a.y-1;
     const dest=same?b.y+b.h+1:dir===1?b.y-1:b.y+b.h+1;
     const startGap=y+dir*(10+i%3*2), endGap=dest-dir*(10+i%3*2);
@@ -3380,7 +3839,7 @@ function workbench(rootNode){
       const clear=r=>boxes.every(p=>p.y+p.h<=low||p.y>=high||r<=p.x-3||r>=p.x+p.w+3);
       const target=(x+end*2)/3;
       const rail=rails.filter(clear).sort((l,r)=>Math.abs(l-target)-Math.abs(r-target))[0];
-      const r=rail+(i%3-1)*1.8;
+      const r=rail+(i%3-1)*1.8+(reply?3:0);
       points.push([r,startGap],[r,endGap],[end,endGap]);
     }else points.push([end,startGap]);
     points.push([end,dest]);
@@ -3412,25 +3871,42 @@ function workbench(rootNode){
     fold.textContent=atlas.hidden?'展开 '+atlas.hidden:'收起结束项';
     fold.setAttribute('aria-expanded',String(!atlas.hidden));
     fold.disabled=state.replaying||state.statusFilter==='done'||!g.nodes.some(n=>isDoneStatus(n.status));
-    const existing=new Map([...layer.children].map(el=>[el.dataset.id,el]));
-    let index=0;
+    layer.querySelector('.empty-state')?.remove()
+    layer.classList.add('orbitDesk')
+    const desk=layer.workboard??=createHUDWorkboard(layer,state,true)
+    const ops=[],members=[]
+    const observedAt=Date.now()
+    for(const {n} of atlas.pos.values()){
+      const total=n.tokens?.total
+      const active=isRunningStatus(n.status)&&!offlineBoard&&(!state.replaying||!!movie)
+      const finished=isDoneStatus(n.status)
+      const session=n.sessionId||n.id
+      if(active&&!sinceBoard.has(session))sinceBoard.set(session,observedAt)
+      const start=active?(n.durationLabel==='活跃回合'?sinceBoard.get(session):n.tsMs||sinceBoard.get(session)):n.tsMs
+      const elapsed=/^\d+(?:[:.]\d+)*(?:s|秒)?$/.test(n.durationLabel||'')?n.durationLabel:'—'
+      const name=identity(n).label
+      const detail=brief(n.actionTitle||n.roleTag||'当前任务')
+      members.push({id:n.id,name,avatarKey:n.avatarKey,active,finished,state:offlineBoard&&isRunningStatus(n.status)?'连接待核':n.statusLabel||n.status,
+        steps:[{key:0,name:'任务',detail,done:false}],elapsed,
+        speed:Number.isFinite(n.speed?.value)?n.speed.value+' tok/s':'— tok/s',
+        usage:Number.isFinite(total)?fmtCompact(total)+' tok':'— tok',
+        fullUsage:Number.isFinite(total)?fmtNum(total)+' tokens':'用量未上报'})
+      ops.push({i:ops.length,stage:0,name:n.durationLabel==='活跃回合'?'本次观察':'节点记录',at:start,ended:n.completedAtMs>start?n.completedAtMs:null,
+        state:active?'running':'idle',sessionTokens:total,sessionId:n.sessionId||n.id,speed:n.speed})
+    }
+    desk.update('flow',members,{graphMode:true,allBoard:true,size:members.length,active:true,ops,posts:[]})
+    let index=0
     for(const {x,y,w,h,n,root} of atlas.pos.values()){
-      const {name:model,no}=identity(n);
-      const label=briefIdentity(n);
-      const title=brief(n.actionTitle||n.roleTag);
-      const usage=Number.isFinite(n.tokens?.total)?fmtCompact(n.tokens.total)+' tok':'—';
-      const status=n.statusLabel||n.status;
-      let b=existing.get(n.id);existing.delete(n.id);
-      if(!b){
-        b=document.createElement('button'); b.type='button'; b.dataset.id=n.id;
-        b.innerHTML='<img alt=""><strong></strong><span></span><small></small><em class="num"></em>';
-        layer.append(b);
-      }
-      if(layer.moveBefore && layer.children[index]!==b)layer.moveBefore(b,layer.children[index]||null);
-      index++;
-      b.className='flow-node branch is-'+n.status+(root?' trunk':'')+(state.selectedId===n.id?' is-selected':'')+
-        (matchNode(n)?'':' is-dimmed')+(state.replaying&&n.order>state.replayStep?' is-future-replay':'');
-      b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;--node-c:${mapTint(n)}`;
+      const b=desk.cards.get(n.id).box
+      const member=members[index++]
+      b.dataset.id=n.id
+      b.tabIndex=0
+      b.setAttribute('aria-label',[member.name,member.state,member.steps[0].detail,member.fullUsage].join(' · '))
+      b.title=b.getAttribute('aria-label')
+      b.className='flow-node branch odMember flowBoardCard is-'+n.status+(root?' trunk':'')+(state.selectedId===n.id?' is-selected':'')+
+        (matchNode(n)?'':' is-dimmed')+(state.replaying&&n.order>state.replayStep?' is-future-replay':'')
+      Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+      b.style.setProperty('--node-c',mapTint(n))
       const origin=old?.pos.get(n.id)||old?.pos.get(n.directParent);
       if(origin&&revealKey&&shownNodes.has(n.id)&&index<=32&&b.animate&&!state.isPanning&&!state.replaying&&state.powerAC&&effectivePower()==='ac'&&!document.hidden&&document.body.dataset.focus==='focus'&&(origin.x!==x||origin.y!==y)){
         b.getAnimations?.().filter(a=>a.id==='reposition').forEach(a=>a.cancel());
@@ -3438,28 +3914,10 @@ function workbench(rootNode){
         const anim=b.animate([{translate:(origin.x-x)+'px '+(origin.y-y)+'px',opacity:.65},{translate:'0px 0px',opacity:1}],{id:'reposition',duration:235,easing:'cubic-bezier(.22,.74,.22,1)'});
         anim.onfinish=()=>{delete b.dataset.moving};
       }
-      const units=text=>Array.from(text).reduce((sum,c)=>sum+(c.charCodeAt(0)>255?1:0.59),0);
-      const long=units(label)*15>w-47;
-      const split=long && no && units(label)*13>w-20;
-      // Keep the full role in the inspector and tree, separate it from a short model name on the map.
-      const briefName=String(n.shortModel||'').trim();
-      const heading=split && briefName && model.startsWith(briefName+' · ') ? briefName : split?model:label;
-      b.classList.toggle('long-name',long);
-      if(long)b.style.setProperty('--name-size',Math.min(15,Math.max(12,Math.floor((w-20)/units(heading))))+'px');
-      b.setAttribute("aria-label",[label,n.actionTitle,status,usage].join(" · "));
-      b.title=[label,n.actionTitle,status,usage].join(' · ');
-      const img=b.firstElementChild;
-      if(img.dataset.key!==String(n.avatarKey)){img.dataset.key=String(n.avatarKey);img.src=avatarSrc(n.avatarKey)}
-      img.className=n.monoIcon?'mono-icon':'';
-      const displayUsage=w<165 && usage.length>7 ? usage.replace(/ tok$/, '') : usage;
-      b.lastElementChild.dataset.original=displayUsage;
-      b.lastElementChild.dataset.originalTitle=usage;
-      b.lastElementChild.title=usage;
-      [heading,split?no.trim()+" "+title:title,status,displayUsage].forEach((v,k)=>{if(b.children[k+1].textContent!==v)b.children[k+1].textContent=v});
     }
-    for(const el of existing.values())el.remove();
     if(!atlas.pos.size)layer.innerHTML='<div class="empty-state">'+(atlas.hidden?'结束项已收起':'暂无协作记录')+'</div>';
     layer.onclick=e=>{
+      if(e.target.closest('.otBtn,.otRows'))return
       const b=e.target.closest('[data-id]');if(!b)return;
       e.stopPropagation();state.selectedId=b.dataset.id;
       layer.querySelectorAll('.flow-node').forEach(x=>x.classList.toggle('is-selected',x===b));
@@ -3546,7 +4004,7 @@ function workbench(rootNode){
     const html=circles+edges.map((e,i)=>{
       const a=pos.get(e.from),b=pos.get(e.to),reply=e.kind==='reply';
       const {kind:voice,color:c}=routeVoice((reply?a:b).n);
-      const d=atlas.rings?orbitPath(a,b,reply):routeBetween(a,b,i,boxes,rails);
+      const d=atlas.rings?orbitPath(a,b,reply):routeBetween(a,b,i,boxes,rails,reply);
       const live=isRunningStatus((reply?a:b).n.status);
       const dim=!matchNode(a.n)||!matchNode(b.n)||(state.replaying&&Math.max(a.n.order,b.n.order)>state.replayStep);
       return `<g data-voice="${voice}" class="route${reply?' back':''}${live?' live':''}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" opacity="${dim?.14:live?.95:.66}">
@@ -3778,7 +4236,7 @@ function workbench(rootNode){
   }
 
   function requestDispatchRouting(draft) {
-    const requestId = crypto.randomUUID();
+    const requestId = requestUUID();
     if (draft) {
       if (draft.routeRequest) state.dispatchRequests.delete(draft.routeRequest);
       draft.routeRequest = requestId;
@@ -3885,8 +4343,8 @@ function workbench(rootNode){
     } else {
       const plan = draft.plan;
       draft.plan = null;
-      const requestId = dryRun ? crypto.randomUUID() : plan.requestId;
-      const idempotencyKey = dryRun ? crypto.randomUUID() : plan.idempotencyKey;
+      const requestId = dryRun ? requestUUID() : plan.requestId;
+      const idempotencyKey = dryRun ? requestUUID() : plan.idempotencyKey;
       const request = {
         draft, requestId, kind: dryRun ? 'preview' : 'dispatch', revision: draft.revision,
         backend: draft.backend, idempotencyKey, plannedBackend: plan?.chosenBackend,
@@ -4437,11 +4895,26 @@ function workbench(rootNode){
     task:'M3 4a1 1 0 1 0 2 0 1 1 0 1 0-2 0M4 5v7q0 2 2 2h3M4 6q0 2 2 2h3M10 8h5m-5 6h5'
   };
   const ti=k=>'<svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+treeIcons[k]+'"/></svg>';
+  // Time tree: the spoke carries motion, the caption stays legible.
+  function timeSignal(kind, id, moving=true){
+    if(kind==='record')return '';
+    let phase=17;
+    for(const char of String(id))phase=(Math.imul(phase,31)+char.codePointAt(0))>>>0;
+    const wait=kind==='attention', done=kind==='done', stop=kind==='halt';
+    const delay=-((phase*137)%997)/1000*(wait?2.6:1.04);
+    const track='<circle cx="8" cy="8" r="6" opacity="'+(wait?'.48':'.22')+'"'+(wait?' stroke-dasharray="1 3.19" stroke-linecap="round"':'')+'/>';
+    const mark=done?'<path d="M5 8.2 7.1 10.2 11.2 5.8"/>':stop?'<path d="M8 4.9v3.7m0 2.35v.1"/>':
+      '<path d="'+(wait?'M8 2a6 6 0 0 1 5.2 3':'M8 2a6 6 0 0 1 5.2 9')+'"/>';
+    return '<svg class="tt-signal tt-'+kind+(moving&&!done&&!stop?' tt-turn':'')+'" aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="--tt-offset:'+delay.toFixed(3)+'s">'+track+mark+'</svg>';
+  }
   const timeAnimations=new Map();
   let timeWatch,timePending=false;
   function timePower(){
     const active=state.view==='tree'&&document.body.dataset.focus==='focus'&&!document.hidden&&effectivePower()==='ac';
-    document.getElementById('treeInner')?.classList.toggle('tt-on',active);
+    const inner=document.getElementById('treeInner');
+    inner?.classList.toggle('tt-on',active);
+    // Native side panels can be visible while keyboard focus stays in the host.
+    inner?.classList.toggle('tt-signals-on',state.view==='tree'&&!document.hidden&&effectivePower()==='ac');
     if(!active)for(const a of [...timeAnimations.values()])a.finish();
     return active;
   }
@@ -4629,8 +5102,9 @@ function workbench(rootNode){
       const i=x.it;
       if(!i)return '';
       const label=i.ex?phaseOf(i.ex)[1]:i.node?.statusLabel||(i.event?.failed?'失败':'记录');
-      return '<span class="tt-state '+i.stateGroup+'">'+
-        ({running:'◉ ',attention:'△ ',done:'✓ ',record:''}[i.stateGroup])+esc(label)+'</span>';
+      const stopped=i.event?.failed||['unknown','uncertain','failed','refused','cancelled','error','stopped','offline','disconnected'].includes(i.ex?.state||i.node?.status)||/失败|拒绝|取消|未知|断开|失联|已停止/.test(label);
+      const kind=stopped?'halt':i.stateGroup;
+      return '<span class="tt-state '+i.stateGroup+'">'+timeSignal(kind,i.id)+esc(label)+'</span>';
     };
     const img=n=>'<img width="24" height="24" alt="" class="'+(n.monoIcon?'mono-icon':'')+'" src="'+esc(avatarSrc(n.avatarKey))+'">';
     const name=n=>esc(identity(n).label);
@@ -4733,8 +5207,8 @@ function workbench(rootNode){
       <button id="treeExpandAll" title="展开全部分支与详情">展开</button><button id="treeCollapseAll">收起</button>
     </div>
     <div class="tt-stats" data-key="stats"><select id="ttFilter" aria-label="筛选记录">${modes.map(([m,l,num])=>`<option value="${m}" data-tm="${m}">${l} ${num}</option>`).join('')}</select>
-    <button data-tm="running" aria-pressed="${mode==='running'}">◉ 执行中 ${runTotal}</button>
-    <button data-tm="attention" aria-pressed="${mode==='attention'}">△ 待处理 ${count}</button>
+    <button data-tm="running" aria-pressed="${mode==='running'}">${timeSignal('running','total',runTotal>0)}执行中 ${runTotal}</button>
+    <button data-tm="attention" aria-pressed="${mode==='attention'}">${timeSignal('attention','pending',count>0)}待处理 ${count}</button>
     <button id="ttUsage" aria-expanded="${!!host.querySelector('#ttTotals:not([hidden])')}">用量</button></div>
     <div id="ttTotals" data-key="totals" ${host.querySelector('#ttTotals:not([hidden])')?'':'hidden'}>任务总计 ${fmtNum(g.totalTokens)} tok · 峰值 ${esc((scope==='live'?state.data?.liveTelemetry?.peakTokPerSec:g.peakSpeed)??'—')} tok/s · 已完成 ${doneTotal}
     ${[...bar].map(([name,v])=>`<div>${esc(name)}　${fmtNum(v)} tok</div>`).join('')}</div>
@@ -4754,11 +5228,19 @@ function workbench(rootNode){
     if(!timeWatch&&typeof IntersectionObserver!=='undefined'){
       timeWatch=new IntersectionObserver(entries=>{for(const x of entries)x.target.toggleAttribute('data-seen',x.isIntersecting)}, {root:scroll});
     }
-    for(const el of host._monitored||[])if(!el.isConnected||!el.parentElement.classList.contains('active')){
+    const monitors=new Set(host.querySelectorAll('.active>.tt-line'));
+    for(const ring of host.querySelectorAll('.tt-state .tt-turn')){
+      const line=ring.closest('.tt-line');
+      if(line)monitors.add(line);
+    }
+    for(const el of host._monitored||[])if(!monitors.has(el)){
       timeWatch?.unobserve(el);el.removeAttribute('data-seen');
     }
-    host._monitored=new Set(host.querySelectorAll('.active>.tt-line'));
-    for(const el of host._monitored)timeWatch?.observe(el);
+    for(const el of monitors){
+      if(!timeWatch)el.setAttribute('data-seen','');
+      else if(!host._monitored?.has(el))timeWatch.observe(el);
+    }
+    host._monitored=monitors;
     timePower();
     function focus(id){
       const el=find(id);
@@ -5239,6 +5721,58 @@ function workbench(rootNode){
   /* ---------------- 设置弹窗（底色 + 深浅 + 动效 + 自动路由 + 桌面通道） ---------------- */
   let dutyDemoBusy=false,dutyDemoText='模拟一次分工、回稿、独立复核和归档。无需账号，不调用模型。';
   let lookNotice='米纸 · 书页排版 · Charter 正文 · Menlo 代码';
+  function openEdgePreferences(){
+    if(document.getElementById('edgePrefs'))return
+    const box=document.createElement('dialog')
+    box.id='edgePrefs'
+    box.setAttribute('aria-labelledby','edgePrefsTitle')
+    const section=document.getElementById('settingsPopover')
+    box.innerHTML=`<form method="dialog">
+      <div class="pop-row"><strong id="edgePrefsTitle">桌面 HUD 插件</strong><button class="icon-btn" aria-label="关闭" value="close">✕</button></div>
+      <div class="pop-sub">当前主屏幕 · 位置与显示</div>
+      <fieldset disabled>
+        <label>停靠边缘<select name="edge"><option value="right">右侧</option><option value="left">左侧</option><option value="top">顶部</option><option value="bottom">底部</option></select></label>
+        <label>图标样式<select name="simpleStyle"><option value="segments">分段圆环</option><option value="rings">圆环</option><option value="bars">进度条</option><option value="numbers">数字</option><option value="logos">标志</option></select></label>
+        ${[['position','沿边位置',0,1,.01],['simpleSize','图标大小',12,60,1],['simpleGap','图标间距',.1,.6,.01],['ringWidth','圆环宽度',1,4,.1]].map(([k,t,min,max,step])=>`<label>${t}<input type="range" name="${k}" min="${min}" max="${max}" step="${step}"><output></output></label>`).join('')}
+        <label>分别展开各智能体<input type="checkbox" name="separateAgents" role="switch"></label>
+        <label>显示数字<input type="checkbox" name="showNumbers" role="switch"></label>
+      </fieldset>
+      <div class="pop-row"><button type="button" class="ls-btn" data-open="settings">完整设置 ↗</button><button type="button" class="ls-btn" data-open="statistics">用量与会话 ↗</button></div>
+      <div class="pop-sub">在完整设置中调整额度显示、批准方式和客户端连接。</div>
+      <div class="pop-row"><span role="status" class="pop-sub">读取中…</span><button type="button" class="ls-btn" data-save disabled>保存</button></div>
+    </form>`
+    const q=s=>box.querySelector(s),field=q('fieldset'),msg=q('[role=status]'),save=q('[data-save]')
+    let base,changes={}
+    const request=async body=>{try{return await transport.api('/api/edge-settings',{method:'POST',body:JSON.stringify(body)})}catch{return {ok:false,reason:'暂时无法连接，请重新打开。'}}}
+    function show(el){if(el.type==='range')el.nextElementSibling.value=el.name==='position'?Math.round(el.value*100)+'%':el.value}
+    function load(r){
+      if(!r.ok){msg.textContent=r.reason;return}
+      base=r;changes={}
+      for(const el of field.querySelectorAll('[name]')){
+        if(el.type==='checkbox')el.checked=!!r.values[el.name]
+        else el.value=r.values[el.name]
+        show(el)
+      }
+      field.disabled=false;save.disabled=true;msg.textContent='已同步'
+    }
+    field.oninput=e=>{
+      const el=e.target;show(el)
+      const v=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value
+      if(v===base.values[el.name])delete changes[el.name];else changes[el.name]=v
+      save.disabled=!Object.keys(changes).length;msg.textContent=save.disabled?'已同步':'待保存'
+    }
+    save.onclick=async()=>{
+      field.disabled=save.disabled=true;msg.textContent='正在保存…'
+      const r=await request({action:'save',revision:base.revision,screen:base.screen,changes})
+      if(!r.ok){field.disabled=save.disabled=false;msg.textContent=r.reason;return}
+      load(r);msg.textContent='已保存并核对'
+    }
+    for(const b of box.querySelectorAll('[data-open]'))b.onclick=async()=>{const r=await request({action:b.dataset.open});if(!r.ok)msg.textContent=r.reason||'桌面组件未连接'}
+    box.addEventListener('close',()=>{box.remove();if(section&&!section.hidden)section.querySelector('#edgePrefsOpen')?.focus({preventScroll:true})})
+    box.addEventListener('click',e=>e.stopPropagation())
+    document.body.append(box);box.showModal();request({action:'read'}).then(load)
+  }
+
   function renderSettingsPopover() {
     const pop = document.getElementById('settingsPopover');
     if (!pop) return;
@@ -5251,7 +5785,7 @@ function workbench(rootNode){
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 4.1.0 · Alma 0.4.3183</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 5.0.0 · Alma 0.4.3183</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -5291,6 +5825,8 @@ function workbench(rootNode){
         <div class="status-row"><span>Computer Use 权限</span><span class="status-badge ${ds?.cuReady ? 'st-done">已就绪' : 'st-blocked">' + esc(ds?.cuMessage || '待授权')}</span></div>
       </div>
     `;
+    pop.insertAdjacentHTML('beforeend','<div class="pop-section"><div class="pop-row"><span>桌面 HUD 插件</span><button type="button" id="edgePrefsOpen" class="ls-btn" aria-haspopup="dialog">插件设置</button></div><div class="pop-sub">位置、图标、额度与批准方式</div></div>')
+    pop.querySelector('#edgePrefsOpen').onclick=openEdgePreferences
     pop.querySelector('#learnKit').onclick=async()=>{
       try{
         const {html}=await transport.api('/api/hud-lessons')
@@ -5392,6 +5928,27 @@ function workbench(rootNode){
     if (state.view === 'stats') requestStats();
     document.getElementById('hudchatFrame')?.contentWindow?.postMessage({ type: 'hud-force-refresh' }, '*');
   });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&state.settingsOpen){
+      e.preventDefault();e.stopImmediatePropagation()
+      document.getElementById('popClose')?.click()
+      document.querySelector('.quickSettings')?.focus({preventScroll:true})
+    }
+  },true)
+
+    const sidebar=document.getElementById('mainSeg')
+    if(sidebar&&!document.getElementById('edgeSidebar')){
+      const key=document.createElement('button')
+      key.type='button';key.id='edgeSidebar';key.setAttribute('aria-haspopup','dialog')
+      key.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>插件设置'
+      key.onclick=e=>{
+        e.stopPropagation()
+        const nav=document.querySelector('.oNav[aria-expanded=true]')
+        if(nav)nav.click()
+        openEdgePreferences()
+      }
+      sidebar.append(key)
+    }
   document.getElementById('settingsBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     const pop = document.getElementById('settingsPopover');
@@ -5414,7 +5971,26 @@ function workbench(rootNode){
   // Canvas pan / zoom
   let lastZoomWheel=-Infinity;
   const cv = document.getElementById('canvasViewport');
+  // WebKit uses GestureEvent on an actual Mac trackpad; Chromium supplies
+  // ctrl+wheel. Keep zoom anchored to the fingers and one history entry.
+  let pinch=null
+  cv?.addEventListener('gesturestart',e=>{
+    if(e.target.closest('input,textarea,.otRows,.canvas-controls,pre,table'))return
+    e.preventDefault()
+    const r=cv.getBoundingClientRect()
+    pinch={scale:e.scale||1,x:Number.isFinite(e.clientX)?e.clientX-r.left:r.width/2,y:Number.isFinite(e.clientY)?e.clientY-r.top:r.height/2,first:true}
+  },{passive:false})
+  cv?.addEventListener('gesturechange',e=>{
+    if(!pinch||!Number.isFinite(e.scale)||e.scale<=0)return
+    e.preventDefault()
+    zoomCanvas(e.scale/pinch.scale,pinch.x,pinch.y,pinch.first)
+    pinch.scale=e.scale;pinch.first=false
+  },{passive:false})
+  cv?.addEventListener('gestureend',e=>{if(pinch)e.preventDefault();pinch=null},{passive:false})
+  window.addEventListener('blur',()=>{pinch=null})
   cv?.addEventListener('wheel', (e) => {
+    if(e.target.closest('input,textarea,select,.otRows,pre,table,[contenteditable=true]'))return
+    if(pinch){e.preventDefault();return}
     e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
       const rect = cv.getBoundingClientRect();
@@ -5468,7 +6044,7 @@ function workbench(rootNode){
     }
   });
   document.getElementById('cflowWrap').addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.otBtn'))return;
     const move={ArrowUp:[0,56],ArrowDown:[0,-56],ArrowLeft:[56,0],ArrowRight:[-56,0]}[e.key];
     if(e.key==='Escape'&&!document.getElementById('inspector').hidden)closeInspector();
     else if(e.key==='Escape')undoCanvas();
@@ -5803,14 +6379,14 @@ function workbench(rootNode){
     }
     flow.addEventListener('click',e=>{
       const el=e.target.closest(selector);
-      if(el&&!e.target.closest('.vnode-expand')){pinned=el.dataset.id;paint();hint.hidden=true}
+      if(el&&!e.target.closest('.vnode-expand,.otBtn,.otRows')){pinned=el.dataset.id;paint();hint.hidden=true}
       else if(e.target.id==='inspCloseBtn'||e.target.closest('#inspCloseBtn')||e.target.id==='canvasViewport')clear();
     });
     function locate(id){
       const n=graph?.nodes.find(x=>x.id===id);if(!n)return;
       jumpToHudChat({sessionId:n.sessionId||n.id,taskId:n.taskId||'',eventId:n.eventId||''});
     }
-    flow.addEventListener('dblclick',e=>{const el=e.target.closest(selector);if(el&&!e.target.closest('.vnode-expand'))locate(el.dataset.id)});
+    flow.addEventListener('dblclick',e=>{const el=e.target.closest(selector);if(el&&!e.target.closest('.vnode-expand,.otBtn,.otRows'))locate(el.dataset.id)});
     flow.addEventListener('keydown',e=>{
       const el=e.target.closest(selector);
       if(e.key==='Escape'){clear();if(state.replaying){pauseReplay();renderFlow()}return}
@@ -5934,7 +6510,7 @@ function workbench(rootNode){
       }
     }
     window.addEventListener('pagehide',()=>{clearTimeout(timer);clearTimeout(tipTimer);audio?.close().catch(()=>{});audio=null});
-    const share=typeof BroadcastChannel==='function' && BOOT.mode==='http' && BOOT.token
+    const share=!embedded&&typeof BroadcastChannel==='function' && BOOT.mode==='http' && BOOT.token
         ? new BroadcastChannel('hud-location-'+BOOT.token.slice(-16)) : null;
     const link=make('button','studio-link',document.body);link.hidden=true;
     let lastId='';
@@ -6089,13 +6665,26 @@ function hudDial(button,select,enabled){
   }
   function quick(target){
     if(state.view!=='hudchat')setView('hudchat')
-    queued={type:'qh-open-views',target,seq:++seq}
+    queued={type:'qh-open-views',target,seq:++seq,frameKey}
     clearTimeout(delay)
     post()
     delay=setTimeout(()=>{if(queued){post();queued=null}},4500)
   }
   const syncDial=hudDial(dial,quick,()=>document.body.classList.contains('st2'))
   dial.onclick=()=>quick(null)
+  let lastWheel=-Infinity
+  dial.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return
+    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+    if(!delta)return
+    e.preventDefault()
+    const now=performance.now()
+    if(now-lastWheel>180)quick((mode+(delta>0?1:3))%4)
+    lastWheel=now
+  },{passive:false})
+  dial.title='四视图 · 点开、滚动或拖动切换星图、网格、日历、索引'
+  dial.addEventListener('pointerup',()=>{if(queued)document.querySelector('.oNav[aria-expanded=true]')?.click()})
+
   window.addEventListener('message',e=>{
    if(e.source!==frame.contentWindow||e.origin!==state.baseOrigin)return
    if(e.data?.type==='qh-ready'){post();return}
@@ -6109,7 +6698,22 @@ function hudDial(button,select,enabled){
     if(state.view!=='hudchat'){queued=null;syncDial(mode,false,false)}
   })
 
-  applyPrefs();
+  if(embedded){
+    const modes=['vertical','canvas','orbit']
+    const initial=boardURL.get('boardView')
+    const scope=boardURL.get('boardScope')
+    if(modes.includes(initial))state.flowLayout=initial
+    state.scopeChosen=true
+    if(validFlowTask(scope))state.scope=scope
+    window.addEventListener('message',event=>{
+      if(event.source!==parent||event.data?.type!=='board-layout')return
+      const next=event.data.layout
+      if(!modes.includes(next))return
+      if(state.view!=='flow')setView('flow')
+      if(state.flowLayout!==next)document.getElementById('layout-'+next)?.click()
+    })
+  }
+  observeInputs();
   syncChatVisibility();
   renderAll();
   if (transport.isPanel) window.alma.onMessage(onMessage);
@@ -6123,7 +6727,7 @@ function hudDial(button,select,enabled){
  function ready(){
   const header=find('mainSeg')
   if(!header||document.getElementById('studio2-toggle'))return
-  let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
+  let on=true;try{on=hudPrefRead('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
   function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'4.0':'原版';control.setAttribute('aria-pressed',String(on))}
@@ -6319,7 +6923,11 @@ function hudDial(button,select,enabled){
     pinned=false;rail.style.setProperty('display','none','important')
     const gear=make(host,'button','quickSettings')
     hint(gear,'外观与通道');gear.innerHTML=icon('settings')
-    gear.onclick=()=>{if(safe())q('#settingsBtn')?.click()}
+    gear.onclick=e=>{e.stopPropagation();if(safe())q('#settingsBtn')?.click()}
+    gear.setAttribute('aria-controls','settingsPopover')
+    gear.setAttribute('aria-expanded','false')
+    const settings=q('#settingsPopover')
+    if(settings)new MutationObserver(()=>gear.setAttribute('aria-expanded',String(!settings.hidden))).observe(settings,{attributes:true,attributeFilter:['hidden']})
     host.insertBefore(gear,key)
     gear.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1 2v3.6l1 2-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1-2v-3.6l-1-2 2-3.5 2 .3z"/></svg>'
     key.innerHTML=icon('more')
@@ -6410,7 +7018,7 @@ function mount(){
   const svg=p=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke-width="1.55" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>'
   btn.innerHTML=svg('M5 3.5h3.5Q10 3.5 10 5v3.5Q10 10 8.5 10H5Q3.5 10 3.5 8.5V5Q3.5 3.5 5 3.5ZM15.5 3.5H19q1.5 0 1.5 1.5v3.5Q20.5 10 19 10h-3.5Q14 10 14 8.5V5q0-1.5 1.5-1.5ZM5 14h3.5q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5H5q-1.5 0-1.5-1.5v-3.5Q3.5 14 5 14ZM15.5 14H19q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5h-3.5Q14 20.5 14 19v-3.5q0-1.5 1.5-1.5Z')
   caption.addEventListener('click',()=>btn.click())
-  btn.title='工作台侧栏';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-controls','mainSeg')
+  btn.title='工作台侧栏 · 四视图与页面';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-controls','mainSeg')
   bar.prepend(btn,deck);nav.after(caption);const pinned=bar.querySelector('#liveBoardKey');if(pinned)caption.after(pinned)
   let opened=false,closing=[]
   const tiny=()=>innerHeight/(bar.currentCSSZoom||1)<420
@@ -6479,7 +7087,7 @@ function mount(){
     handle.setAttribute('aria-label',handle.title);handle.setAttribute('aria-pressed',on)
     if(on&&b.dataset.power==='ac'&&readMotion()&&!matchMedia('(prefers-reduced-motion:reduce)').matches)handle.animate([{transform:'scale(.84)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:230})
   }
-  function readMotion(){try{return localStorage.getItem('studio-v2-live')!=='off'}catch{return false}}
+  function readMotion(){try{return hudPrefRead('studio-v2-live')!=='off'}catch{return false}}
   focus(false)
   handle.onclick=()=>focus(!parentHost.classList.contains('oRead'))
   d.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&parentHost.classList.contains('oRead')&&!b.classList.contains('folioOpen')&&!q('dialog[open]')&&!e.target.closest('textarea,input,[contenteditable=true]'))focus(false)})
@@ -6500,6 +7108,15 @@ function mount(){
    updateMark();new MutationObserver(updateMark).observe(b,{attributes:true,attributeFilter:['data-olio']})
  }
  let prev,active=false
+ function sendStyle(data){
+  const frame=q('#hudchatFrame')
+  if(group||!frame?.src)return
+  const url=new URL(frame.src)
+  if(!/^#hudView=[0-9a-f]{32}$/.test(url.hash))return
+  frame.contentWindow?.postMessage({...data,frameKey:url.hash.slice(9)},url.origin)
+ }
+ if(!group)q('#hudchatFrame')?.addEventListener('load',()=>sendStyle({olioStyle:[mode,pic,depth]}))
+
  window.addEventListener('olio-host',()=>{if(hostTheme())apply()})
  function apply(){
   if(hostTheme()){
@@ -6522,12 +7139,12 @@ function mount(){
   }
   active=on
   if(line?.isConnected)sc.scrollTop+=line.getBoundingClientRect().top-y
-  if(!group&&location.origin!=='null'){q('#hudchatFrame')?.contentWindow?.postMessage({olioStyle:[mode,pic,depth]},location.origin)}
+  sendStyle({olioStyle:[mode,pic,depth]})
   for(const el of menu.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===mode)
   for(const el of menu.querySelectorAll('[data-pic]'))el.setAttribute('aria-pressed',on&&Number(el.dataset.pic)===pic)
   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
  }
- function close(focus){menu.hidden=true;key.setAttribute('aria-expanded','false');if(focus)key.focus({preventScroll:true})}
+ function close(focus){menu.hidden=true;key.setAttribute('aria-expanded','false');if(focus)(key.offsetWidth?key:q('.quickSettings')||key).focus({preventScroll:true})}
  function set(k,v){put(k,v);apply()}
  const line=make('div','oChoice')
  for(const [id,label] of [['oil','暮景'],['original','原主题']]){
@@ -6539,15 +7156,15 @@ function mount(){
  })
  const depthLabel=make('label','oRange','正文玻璃'),val=make('output','',depth+'%'),range=make('input','')
  range.type='range';range.min=37;range.max=87;range.value=depth
- range.oninput=()=>{depth=Number(range.value);val.textContent=depth+'%';b.style.setProperty('--o-depth',depth/100);if(!group&&location.origin!=='null')q('#hudchatFrame')?.contentWindow?.postMessage({olioDepth:depth},location.origin)}
+ range.oninput=()=>{depth=Number(range.value);val.textContent=depth+'%';b.style.setProperty('--o-depth',depth/100);sendStyle({olioDepth:depth})}
  range.onchange=()=>set('depth',depth)
  depthLabel.append(range,val);menu.append(line,cards,depthLabel)
  key.onclick=()=>{
   if(!menu.hidden)return close(true)
   menu.hidden=false;key.setAttribute('aria-expanded','true')
-  const rect=key.getBoundingClientRect(),z=key.currentCSSZoom||1
+  const anchor=key.offsetWidth?key:q('.quickSettings')||key,rect=anchor.getBoundingClientRect(),z=anchor.currentCSSZoom||1
   menu.style.right=Math.max(6,(innerWidth-rect.right)/z)+'px';menu.style.top=(rect.bottom/z+7)+'px'
-  if(b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?localStorage.getItem('studio-v2-live')!=='off':b.classList.contains('st2')))
+  if(b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(group?hudPrefRead('studio-v2-live')!=='off':b.classList.contains('st2')))
    menu.animate([{opacity:.1,transform:'translateY(-6px) scale(.95)',clipPath:'inset(0 0 83% 65% round 18px)'},{opacity:1,transform:'none',clipPath:'inset(0 round 18px)'}],{duration:285,easing:'cubic-bezier(.18,.78,.22,1)'})
   line.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
@@ -6626,7 +7243,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 ;(()=>{
 const d=document,b=d.body
-const animate=()=>!d.hidden&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&localStorage.getItem('studio-v2-live')!=='off')
+const animate=()=>!d.hidden&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&hudPrefRead('studio-v2-live')!=='off')
 const ease='cubic-bezier(.16,.81,.22,1)'
 const fx=(el,frames,ms=290)=>animate()&&el?.animate(frames,{duration:ms,easing:ease})
 const svg=(s)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+s+'</svg>'
@@ -6725,7 +7342,7 @@ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:tru
 
 ;(()=>{function bindMotion(){
  const b=document.body
- const fx=()=>!document.hidden&&b.hasAttribute('data-olio')&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&localStorage.getItem('studio-v2-live')!=='off')
+ const fx=()=>!document.hidden&&b.hasAttribute('data-olio')&&b.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(b.classList.contains('st2')||b.classList.contains('studio')&&hudPrefRead('studio-v2-live')!=='off')
  const nav=document.querySelector('.oNav')
  if(nav)new MutationObserver(()=>{
    if(!fx()||nav.getAttribute('aria-expanded')!=='true')return
@@ -6748,7 +7365,7 @@ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:tru
 ;(()=>{
  const saved=new WeakMap(),playing=new WeakMap()
  let origin=null
- const enabled=()=>document.body.dataset.power==='ac'&&!document.hidden&&!document.body.matches('.locked,.protected,.studio-still,.still')&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('studio-v2-live')!=='off'
+ const enabled=()=>document.body.dataset.power==='ac'&&!document.hidden&&!document.body.matches('.locked,.protected,.studio-still,.still')&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&hudPrefRead('studio-v2-live')!=='off'
  const selector='dialog,#settingsPopover,#inspector,#dispatchBackdrop,.folioExtra,.olioMenu,.otRows'
  window.addEventListener('hud-fly-from',e=>{origin=e.detail});
  const anchor=e=>{const b=e.target.closest?.('button,[role=button],.vnode,.odTask');if(!b)return;const r=b.getBoundingClientRect();if(r.width){origin={x:r.left+r.width/2,y:r.top+r.height/2,at:Date.now()};try{if(parent!==window&&window.frameElement){const q=window.frameElement.getBoundingClientRect();parent.dispatchEvent(new parent.CustomEvent('hud-fly-from',{detail:{x:origin.x+q.left,y:origin.y+q.top,at:origin.at}}))}}catch{}}}
@@ -6808,4 +7425,93 @@ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:tru
    for(const m of list)if(m.type==='attributes')changed.add(m.target);else for(const n of m.addedNodes)if(n.nodeType===1&&n.matches(selector))changed.add(n)
    changed.forEach(change)
  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']})
+})()
+
+// Trackpad navigation is local to this document. No monitor or global input.
+;(()=>{
+ if(window.__almaPadV2)return
+ window.__almaPadV2=true
+ let dx=0,dy=0,last=-Infinity,axis='',committed=false,origin=null,finish=0
+ const visible=n=>n&&!n.disabled&&!n.hidden&&n.getClientRects().length&&!n.closest('[hidden],[inert],[aria-hidden="true"]')
+ const protectedArea='input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role=textbox],[role=slider],pre,code,table,.code-frame,.canvas-viewport,.canvas-world,.canvas-controls,.vflowStage,.ovStage,video,audio,iframe,canvas,.otRows,[data-no-swipe]'
+ function blocked(el){
+   if(!el||!el.isConnected||el.closest(protectedArea)||document.body.matches('.locked,.protected,.covered,.shielded,.oOpen,.folioOpen')||document.querySelector('dialog[open],.privacy-shield:not([hidden]),[aria-modal=true]:not([hidden]),#settingsPopover:not([hidden]),#inspector:not([hidden]),.qh-preview:not([hidden])'))return true
+   if(!getSelection()?.isCollapsed||document.activeElement?.matches('textarea,input,[contenteditable=true]'))return true
+   for(let n=el;n&&n!==document.body;n=n.parentElement){
+     if(n.scrollWidth>n.clientWidth+2&&/^(scroll|auto|overlay)$/.test(getComputedStyle(n).overflowX))return true
+   }
+   return false
+ }
+ function adjacent(nodes,sign,active){
+   const a=[...nodes].filter(visible),i=a.findIndex(active)
+   return i<0?null:a[i+sign]
+ }
+ const isActive=n=>n.matches('.on,.is-active,.is-selected,[aria-selected=true],[aria-pressed=true],[aria-current=page]')
+ function target(el,dir){
+   const within=el.closest('.ovTabs,[role=tablist],.tabs')
+   if(within){
+     const tab=adjacent(within.querySelectorAll('button'),dir,isActive)
+     if(tab)return tab
+     return null
+   }
+   if(el.closest('.statistics-window')){
+     const tabs=document.querySelectorAll('.statistics-toolbar [role=tab]')
+     return adjacent(tabs,dir,isActive)
+   }
+   if(el.closest('.apple-app'))return adjacent(document.querySelectorAll('.apple-sidebar nav button.apple-navigation'),dir,isActive)
+   if(el.closest('#meter,#models,.ovShell,aside:not(#inspector),.floating-popover,[role=menu]'))return null
+   const nav=document.getElementById('mainSeg')
+   if(nav){
+     if(new URLSearchParams(location.search).has('boardView'))return null
+     const back=document.getElementById('navBack')
+     if(dir<0&&visible(back)&&!el.closest('.topbar'))return back
+     const pages=[...nav.querySelectorAll('button.seg-btn[data-view]')].filter(n=>!n.hidden&&!n.disabled)
+     const i=pages.findIndex(n=>n.dataset.view===document.body.dataset.view)
+     return i<0?null:pages[i+dir]
+   }
+   if(el.closest('main')&&document.getElementById('scroll')){
+     const back=document.getElementById('back')
+     if(dir<0&&visible(back))return back
+     const tab=adjacent(document.querySelectorAll('header .tabs button'),dir,isActive)
+     if(tab)return tab
+     const side=document.getElementById('collapse')
+     if(visible(side)&&((dir<0)===document.body.classList.contains('noside')))return side
+   }
+   return null
+ }
+ function settle(){
+   if(committed||axis!=='x'||blocked(origin))return
+   const threshold=Math.min(120,Math.max(68,innerWidth*.18))
+   if(Math.abs(dx)<threshold||Math.abs(dx)<Math.abs(dy)*1.65)return
+   const next=target(origin,Math.sign(dx))
+   if(!next||next.disabled)return
+   committed=true
+   if(next.closest('.statistics-toolbar'))window.dispatchEvent(new CustomEvent('alma-stat-swipe',{detail:Math.sign(dx)}))
+   else if(next.matches('[data-slot="tabs-trigger"]'))next.focus({preventScroll:true})
+   else next.click()
+ }
+ function reset(){clearTimeout(finish);origin=null;committed=false;axis='';dx=dy=0;last=-Infinity}
+ document.addEventListener('wheel',e=>{
+   const t=performance.now()
+   if(t-last>240){reset();origin=e.target}
+   last=t
+   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.defaultPrevented||e.deltaMode===2){axis='native';clearTimeout(finish);return}
+   if(committed||axis==='native')return
+   const k=e.deltaMode===1?14:1
+   dx+=e.deltaX*k;dy+=e.deltaY*k
+   if(!axis){
+     if(Math.max(Math.abs(dx),Math.abs(dy))<8)return
+     axis=Math.abs(dx)>1.75*Math.abs(dy)&&!blocked(origin)?'x':'native'
+   }
+   if(axis!=='x')return
+   if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>25){axis='native';clearTimeout(finish);return}
+   // A brief quiet period permits reversing an unfinished swipe. The longer
+   // lock absorbs the tail of a single inertial gesture.
+   clearTimeout(finish)
+   finish=setTimeout(settle,82)
+ },{passive:true})
+ document.addEventListener('visibilitychange',reset)
+ window.addEventListener('blur',reset)
+ document.addEventListener('pointerdown',reset,true)
+ document.addEventListener('keydown',reset,true)
 })()

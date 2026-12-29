@@ -41,6 +41,7 @@ export function dispatchParams(input: any): DispatchParams {
 
 export interface LocalServerOptions {
   liveUsage?: () => unknown;
+  onEdgeSettings?:(body:any)=>Promise<any>;
   meterHealth?: () => string;
   dispatchGoalRuns?: () => unknown[];
   currentThreadId?: () => string;
@@ -289,6 +290,13 @@ export class LocalServer {
     }
     const url = new URL(req.url || '/', `http://127.0.0.1:${this.port}`);
 
+    if(url.pathname==='/api/edge-settings'){
+      if(req.method!=='POST'||req.headers.authorization!=='Bearer '+this.token||
+        (req.headers.origin&&req.headers.origin!==this.getBaseUrl()))return this.sendJson(res,403,{ok:false})
+      const body:any=await this.readJsonBody(req)
+      if(!this.opts.onEdgeSettings||!['read','save','settings','statistics'].includes(body?.action))return this.sendJson(res,400,{ok:false})
+      return this.sendJson(res,200,await this.opts.onEdgeSettings(body))
+    }
     if (url.pathname === '/api/health') {
       this.sendJson(res, 200, { ok: true, connection: this.opts.aggregator.getConnectionInfo(), meter:this.opts.meterHealth?.(), streamConnected:this.sseClients.size>0 });
       return;

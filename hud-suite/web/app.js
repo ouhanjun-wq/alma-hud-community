@@ -4111,6 +4111,58 @@
   }
 
   /* ---------------- 设置弹窗（底色 + 深浅 + 动效 + 自动路由 + 桌面通道） ---------------- */
+  function openEdgePreferences(){
+    if(document.getElementById('edgePrefs'))return
+    const box=document.createElement('dialog')
+    box.id='edgePrefs'
+    box.setAttribute('aria-labelledby','edgePrefsTitle')
+    const section=document.getElementById('settingsPopover')
+    box.innerHTML=`<form method="dialog">
+      <div class="pop-row"><strong id="edgePrefsTitle">桌面 HUD 插件</strong><button class="icon-btn" aria-label="关闭" value="close">✕</button></div>
+      <div class="pop-sub">当前主屏幕 · 位置与显示</div>
+      <fieldset disabled>
+        <label>停靠边缘<select name="edge"><option value="right">右侧</option><option value="left">左侧</option><option value="top">顶部</option><option value="bottom">底部</option></select></label>
+        <label>图标样式<select name="simpleStyle"><option value="segments">分段圆环</option><option value="rings">圆环</option><option value="bars">进度条</option><option value="numbers">数字</option><option value="logos">标志</option></select></label>
+        ${[['position','沿边位置',0,1,.01],['simpleSize','图标大小',12,60,1],['simpleGap','图标间距',.1,.6,.01],['ringWidth','圆环宽度',1,4,.1]].map(([k,t,min,max,step])=>`<label>${t}<input type="range" name="${k}" min="${min}" max="${max}" step="${step}"><output></output></label>`).join('')}
+        <label>分别展开各智能体<input type="checkbox" name="separateAgents" role="switch"></label>
+        <label>显示数字<input type="checkbox" name="showNumbers" role="switch"></label>
+      </fieldset>
+      <div class="pop-row"><button type="button" class="ls-btn" data-open="settings">完整设置 ↗</button><button type="button" class="ls-btn" data-open="statistics">用量与会话 ↗</button></div>
+      <div class="pop-sub">在完整设置中调整额度显示、批准方式和客户端连接。</div>
+      <div class="pop-row"><span role="status" class="pop-sub">读取中…</span><button type="button" class="ls-btn" data-save disabled>保存</button></div>
+    </form>`
+    const q=s=>box.querySelector(s),field=q('fieldset'),msg=q('[role=status]'),save=q('[data-save]')
+    let base,changes={}
+    const request=async body=>{try{return await transport.api('/api/edge-settings',{method:'POST',body:JSON.stringify(body)})}catch{return {ok:false,reason:'暂时无法连接，请重新打开。'}}}
+    function show(el){if(el.type==='range')el.nextElementSibling.value=el.name==='position'?Math.round(el.value*100)+'%':el.value}
+    function load(r){
+      if(!r.ok){msg.textContent=r.reason;return}
+      base=r;changes={}
+      for(const el of field.querySelectorAll('[name]')){
+        if(el.type==='checkbox')el.checked=!!r.values[el.name]
+        else el.value=r.values[el.name]
+        show(el)
+      }
+      field.disabled=false;save.disabled=true;msg.textContent='已同步'
+    }
+    field.oninput=e=>{
+      const el=e.target;show(el)
+      const v=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value
+      if(v===base.values[el.name])delete changes[el.name];else changes[el.name]=v
+      save.disabled=!Object.keys(changes).length;msg.textContent=save.disabled?'已同步':'待保存'
+    }
+    save.onclick=async()=>{
+      field.disabled=save.disabled=true;msg.textContent='正在保存…'
+      const r=await request({action:'save',revision:base.revision,screen:base.screen,changes})
+      if(!r.ok){field.disabled=save.disabled=false;msg.textContent=r.reason;return}
+      load(r);msg.textContent='已保存并核对'
+    }
+    for(const b of box.querySelectorAll('[data-open]'))b.onclick=async()=>{const r=await request({action:b.dataset.open});if(!r.ok)msg.textContent=r.reason||'桌面组件未连接'}
+    box.addEventListener('close',()=>{box.remove();if(section&&!section.hidden)section.querySelector('#edgePrefsOpen')?.focus({preventScroll:true})})
+    box.addEventListener('click',e=>e.stopPropagation())
+    document.body.append(box);box.showModal();request({action:'read'}).then(load)
+  }
+
   function renderSettingsPopover() {
     const pop = document.getElementById('settingsPopover');
     if (!pop) return;
@@ -4153,6 +4205,8 @@
       </div>
     `;
     studio?.prefs(pop);
+    pop.insertAdjacentHTML('beforeend','<div class="pop-section"><div class="pop-row"><span>桌面 HUD 插件</span><button type="button" id="edgePrefsOpen" class="ls-btn" aria-haspopup="dialog">插件设置</button></div><div class="pop-sub">位置、图标、额度与批准方式</div></div>')
+    pop.querySelector('#edgePrefsOpen').onclick=openEdgePreferences
     pop.scrollTop=savedTop;
     if(focusKey)pop.querySelector('['+focusKey+'="'+previousFocus.getAttribute(focusKey)+'"]')?.focus({preventScroll:true});
     else if(previousFocus?.id==='popClose')pop.querySelector('#popClose')?.focus({preventScroll:true});
@@ -4204,6 +4258,20 @@
     if (state.view === 'stats') requestStats();
     document.getElementById('hudchatFrame')?.contentWindow?.postMessage({ type: 'hud-force-refresh' }, '*');
   });
+
+    const sidebar=document.getElementById('mainSeg')
+    if(sidebar&&!document.getElementById('edgeSidebar')){
+      const key=document.createElement('button')
+      key.type='button';key.id='edgeSidebar';key.setAttribute('aria-haspopup','dialog')
+      key.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>插件设置'
+      key.onclick=e=>{
+        e.stopPropagation()
+        const nav=document.querySelector('.oNav[aria-expanded=true]')
+        if(nav)nav.click()
+        openEdgePreferences()
+      }
+      sidebar.append(key)
+    }
   document.getElementById('settingsBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     const pop = document.getElementById('settingsPopover');

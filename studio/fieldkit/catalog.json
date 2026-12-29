@@ -1,0 +1,764 @@
+[
+ {
+  "id": "codex/alma-motion-design",
+  "title": "动效设计",
+  "guide": "标出触发点和终点，录下展开、中断、反向收回，确认焦点回原处。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/alma-swarm",
+  "title": "并行协作",
+  "guide": "按问题拆独立稿，互换反例后由主控复验。保留少数意见。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/atelier-paper",
+  "title": "纸墨设计",
+  "guide": "先选阅读起线和主动作，再套用 paper.css。用最长标题和空数据检查窄屏。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/cinematic-product-reel",
+  "title": "产品短片转场",
+  "guide": "先录完整操作，定切点后再加跟焦。翻面必须接得上下一个界面，标注合成段。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/hud-six-review",
+  "title": "六席体验评审",
+  "guide": "产品、工程、写作、项目、首用和验收分别取证，区分独立任务与独立模型。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/interaction-reference-lab",
+  "title": "交互拆解",
+  "guide": "以输入、过渡、稳态、撤销四帧还原机制，只在新场景验证可迁移部分。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/spatial-motion",
+  "title": "空间动效",
+  "guide": "从近景定位一个节点，沿真实连接拉远。减少动态时直接展示终态。",
+  "kind": "recipe"
+ },
+ {
+  "id": "codex/studio-craft",
+  "title": "界面打磨",
+  "guide": "对齐基线和触控范围，保留原件，逐项比较明暗、键盘和返回状态。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/ai-collab-preferences",
+  "title": "协作偏好",
+  "guide": "用原消息时间区分临时要求和长期规则。新旧矛盾时保留适用范围。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/alma-checkin",
+  "title": "工作检查",
+  "guide": "只报告上次检查后的变化、需要处理的阻塞和可复核位置。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/alma-duty",
+  "title": "任务值班",
+  "guide": "先查原单，再标待办、已交和验收。无回执时禁止重复派发。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/alma-motion-design",
+  "title": "动效设计",
+  "guide": "标出触发点和终点，录下展开、中断、反向收回，确认焦点回原处。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/alma-task-archive-sync",
+  "title": "任务归档",
+  "guide": "按项目和版本分目录，核对清单哈希，恢复到空目录试读一次。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/atelier-design-language",
+  "title": "设计系统",
+  "guide": "整理颜色、字号、间距和状态变量，先试一张完整页面再扩大范围。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/browser",
+  "title": "浏览器",
+  "guide": "先确认目标标签，完成后核对页面反馈，只关本次创建且未被接管的临时页。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/cinematic-product-reel",
+  "title": "产品短片转场",
+  "guide": "先录完整操作，定切点后再加跟焦。翻面必须接得上下一个界面，标注合成段。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/codex-acp-project-organize",
+  "title": "会话整理",
+  "guide": "按来源与父子关系归类。先预览差异，保留回退清单，同任务续原单。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/computer-use",
+  "title": "桌面控制",
+  "guide": "只操作已授权窗口。可能抢占输入时暂停，记录前后可见状态。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/daily-memory-sync",
+  "title": "每日记忆同步",
+  "guide": "按来源时区去重，保留改口，写入前剔除敏感正文，回读新条目。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/desktop-relay-verified-send",
+  "title": "桌面接力",
+  "guide": "核对独立窗口和空草稿，发送一次后回查原编号，区分收到与完成。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/five-party-conference",
+  "title": "五方会谈",
+  "guide": "统一目标、保留项和验收条件。独立提案后交叉反证，记录改变决定的证据。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/github-account-sync",
+  "title": "仓库发布",
+  "guide": "核对仓库、分支与权限，按白名单提交，下载附件复核 SHA-256。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/hud-aesthetic-craft",
+  "title": "工作台审美",
+  "guide": "检查 390 宽时标题、设置和返回的独立命中区，避免用隐藏功能解决拥挤。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/hud-six-review",
+  "title": "六席体验评审",
+  "guide": "产品、工程、写作、项目、首用和验收分别取证，区分独立任务与独立模型。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/interaction-reference-lab",
+  "title": "交互拆解",
+  "guide": "以输入、过渡、稳态、撤销四帧还原机制，只在新场景验证可迁移部分。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/lead-model-tier-routing",
+  "title": "模型选择",
+  "guide": "比较可用额度、费用与返工成本。未确认的价格写未知，切换前让用户选择。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/legion-handoff-readonly-verify",
+  "title": "编队交接",
+  "guide": "对照成员、任务、轮次和交付物。仅核实，不因状态不明自动恢复。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/local-shared-recall",
+  "title": "共享记忆",
+  "guide": "按两个主题词检索，先读来源与日期，必要时定位原文。旧记录不授予权限。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/master-prompt-architect",
+  "title": "提示词精简",
+  "guide": "提取目标、输入、保留项、验收四段，用索引代替历史长文。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/multi-perspective-review",
+  "title": "多角度审阅",
+  "guide": "分别列证据、反例和可能损失，再用同一组条件裁决。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/quorum-hud",
+  "title": "工作板",
+  "guide": "从一条会话查任务归属，跟到回稿，再从原群核对正文。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/spatial-motion",
+  "title": "空间动效",
+  "guide": "从近景定位一个节点，沿真实连接拉远。减少动态时直接展示终态。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/static-prototype-verification-delivery",
+  "title": "静态原型验收",
+  "guide": "检查离线打开、资源路径和最窄窗口。交付截图及未验清单。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/static-prototype-verify-deliver",
+  "title": "交付复验",
+  "guide": "复制到新目录再点完整流程。检查刷新后草稿、返回和导出。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/studio-craft",
+  "title": "界面打磨",
+  "guide": "对齐基线和触控范围，保留原件，逐项比较明暗、键盘和返回状态。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/web-batch",
+  "title": "批量查证",
+  "guide": "按域名和主题去重，逐项记录来源、支持的主张和无法核实的部分。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/从分支对话提炼工作流",
+  "title": "分支复盘",
+  "guide": "先找分叉点和改口，只迁移有成功证据的步骤。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/多阶段对话提炼与证据复验",
+  "title": "分阶段验收",
+  "guide": "把每阶段输入、输出和独立证据配对，缺证时标记未验证。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/对话提炼与工作流复用",
+  "title": "工作流复用",
+  "guide": "提取不变步骤，将日期、路径和版本改为参数，在新样例上复测。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma/桌面审美评审与交付复验",
+  "title": "视觉验收",
+  "guide": "完整拍下界面与控件，查层次、遮挡和操作阻力，修复后重走原路径。",
+  "kind": "recipe"
+ },
+ {
+  "id": "alma-builtin/alchemy",
+  "title": "alchemy",
+  "guide": "在客户端按名称选用随包技能 alchemy，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/alma-guide",
+  "title": "alma guide",
+  "guide": "在客户端按名称选用随包技能 alma-guide，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/artifact-sidebar",
+  "title": "artifact sidebar",
+  "guide": "在客户端按名称选用随包技能 artifact-sidebar，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/board",
+  "title": "board",
+  "guide": "在客户端按名称选用随包技能 board，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/bots",
+  "title": "bots",
+  "guide": "在客户端按名称选用随包技能 bots，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/browser",
+  "title": "browser 浏览器",
+  "guide": "在客户端按名称选用随包技能 browser，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/computer-use",
+  "title": "computer use 桌面",
+  "guide": "在客户端按名称选用随包技能 computer-use，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/daily-report",
+  "title": "daily report",
+  "guide": "在客户端按名称选用随包技能 daily-report，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/discord",
+  "title": "discord",
+  "guide": "在客户端按名称选用随包技能 discord，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/file-manager",
+  "title": "file manager",
+  "guide": "在客户端按名称选用随包技能 file-manager，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/google-drive",
+  "title": "google drive 云盘",
+  "guide": "在客户端按名称选用随包技能 google-drive，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/herdr",
+  "title": "herdr",
+  "guide": "在客户端按名称选用随包技能 herdr，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/image-gen",
+  "title": "image gen 绘图",
+  "guide": "在客户端按名称选用随包技能 image-gen，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/lead",
+  "title": "lead",
+  "guide": "在客户端按名称选用随包技能 lead，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/legion",
+  "title": "legion",
+  "guide": "在客户端按名称选用随包技能 legion，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/memory-management",
+  "title": "memory management 记忆",
+  "guide": "在客户端按名称选用随包技能 memory-management，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/music-gen",
+  "title": "music gen",
+  "guide": "在客户端按名称选用随包技能 music-gen，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/music-listener",
+  "title": "music listener",
+  "guide": "在客户端按名称选用随包技能 music-listener，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/notebook",
+  "title": "notebook",
+  "guide": "在客户端按名称选用随包技能 notebook，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/personal-agent",
+  "title": "personal agent",
+  "guide": "在客户端按名称选用随包技能 personal-agent，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/plan-mode",
+  "title": "plan mode",
+  "guide": "在客户端按名称选用随包技能 plan-mode，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/plan-weave",
+  "title": "plan weave",
+  "guide": "在客户端按名称选用随包技能 plan-weave，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/plugin-creator",
+  "title": "plugin creator",
+  "guide": "在客户端按名称选用随包技能 plugin-creator，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/poppy",
+  "title": "poppy",
+  "guide": "在客户端按名称选用随包技能 poppy，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/presentations",
+  "title": "presentations 幻灯片",
+  "guide": "在客户端按名称选用随包技能 presentations，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/programmatic-tools",
+  "title": "programmatic tools",
+  "guide": "在客户端按名称选用随包技能 programmatic-tools，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/reactions",
+  "title": "reactions",
+  "guide": "在客户端按名称选用随包技能 reactions，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/references",
+  "title": "references",
+  "guide": "在客户端按名称选用随包技能 references，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/relay-setup",
+  "title": "relay setup",
+  "guide": "在客户端按名称选用随包技能 relay-setup，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/scheduler",
+  "title": "scheduler",
+  "guide": "在客户端按名称选用随包技能 scheduler，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/screenshot",
+  "title": "screenshot",
+  "guide": "在客户端按名称选用随包技能 screenshot，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/self-management",
+  "title": "self management",
+  "guide": "在客户端按名称选用随包技能 self-management，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/self-reflection",
+  "title": "self reflection",
+  "guide": "在客户端按名称选用随包技能 self-reflection，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/selfie",
+  "title": "selfie",
+  "guide": "在客户端按名称选用随包技能 selfie，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/send-file",
+  "title": "send file",
+  "guide": "在客户端按名称选用随包技能 send-file，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/skill-hub",
+  "title": "skill hub",
+  "guide": "在客户端按名称选用随包技能 skill-hub，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/skill-search",
+  "title": "skill search",
+  "guide": "在客户端按名称选用随包技能 skill-search，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/system-info",
+  "title": "system info",
+  "guide": "在客户端按名称选用随包技能 system-info，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/tasks",
+  "title": "tasks 任务",
+  "guide": "在客户端按名称选用随包技能 tasks，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/team",
+  "title": "team",
+  "guide": "在客户端按名称选用随包技能 team，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/telegram",
+  "title": "telegram",
+  "guide": "在客户端按名称选用随包技能 telegram，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/theme-creator",
+  "title": "theme creator",
+  "guide": "在客户端按名称选用随包技能 theme-creator，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/thread-management",
+  "title": "thread management 会话",
+  "guide": "在客户端按名称选用随包技能 thread-management，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/todo",
+  "title": "todo",
+  "guide": "在客户端按名称选用随包技能 todo，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/travel",
+  "title": "travel",
+  "guide": "在客户端按名称选用随包技能 travel，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/twitter-cli",
+  "title": "twitter cli",
+  "guide": "在客户端按名称选用随包技能 twitter-cli，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/twitter-media",
+  "title": "twitter media",
+  "guide": "在客户端按名称选用随包技能 twitter-media，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/video-reader",
+  "title": "video reader",
+  "guide": "在客户端按名称选用随包技能 video-reader，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/voice",
+  "title": "voice",
+  "guide": "在客户端按名称选用随包技能 voice，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/web-fetch",
+  "title": "web fetch",
+  "guide": "在客户端按名称选用随包技能 web-fetch，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/web-search",
+  "title": "web search 搜索",
+  "guide": "在客户端按名称选用随包技能 web-search，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "alma-builtin/xiaohongshu-cli",
+  "title": "xiaohongshu cli",
+  "guide": "在客户端按名称选用随包技能 xiaohongshu-cli，先核对其工具依赖、账号与授权。仅在有明确需求时加载原文。",
+  "kind": "bundled"
+ },
+ {
+  "id": "agents/alma-computer-use",
+  "title": "桌面操作",
+  "guide": "对照目标应用与可访问控件，单步验证结果，不使用全局模拟输入。",
+  "kind": "recipe"
+ },
+ {
+  "id": "agents/alma-lead",
+  "title": "主控分工",
+  "guide": "先合并同类小项，再指定交付件和回收条件，避免重复开窗。",
+  "kind": "recipe"
+ },
+ {
+  "id": "agents/alma-legion",
+  "title": "团队任务",
+  "guide": "核实成员可用性和轮次，分开待命、运行和已暂停，保留用户暂停选择。",
+  "kind": "recipe"
+ },
+ {
+  "id": "agents/alma-send-file",
+  "title": "文件交付",
+  "guide": "核对接收对象、附件版本和脱敏范围，获准后发送并验证可下载性。",
+  "kind": "recipe"
+ },
+ {
+  "id": "agents/customize-agent-hud",
+  "title": "桌面仪表",
+  "guide": "先备份外观，调整位置、图标和间距，检查多屏与恢复默认。",
+  "kind": "recipe"
+ },
+ {
+  "id": "agents/local-shared-recall",
+  "title": "共享记忆",
+  "guide": "按两个主题词检索，先读来源与日期，必要时定位原文。旧记录不授予权限。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-visualize/visualize",
+  "title": "可视化",
+  "guide": "选一个可变参数和一个可观察结果，提供基线和重置按钮。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-documents/documents",
+  "title": "文档",
+  "guide": "定义标题、正文和图注样式，导出后逐页核对分页、引用和页码。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-pdf/pdf",
+  "title": "PDF",
+  "guide": "保留原件，抽查文字层和图片清晰度，导出后核对页数与中文字体。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-spreadsheets/excel-live-control",
+  "title": "表格联动",
+  "guide": "先记录目标范围和公式，仅写入授权区域，再对比公式与显示值。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-spreadsheets/spreadsheets",
+  "title": "电子表格",
+  "guide": "输入、计算和展示分层。对空值、零分母和极端值做独立复算。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-presentations/presentations",
+  "title": "演示文稿",
+  "guide": "每页只讲一个判断，让图表承担证据。检查投影对比度和可编辑性。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-template-creator/template-creator",
+  "title": "模板制作",
+  "guide": "从三个真实样例提取公共结构，写清替换区域，用极端长度回归。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-computer-history/computer-history",
+  "title": "活动回查",
+  "guide": "限定日期和应用，只提取相关事件，不把窗口出现等同任务完成。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-plan/plan",
+  "title": "计划",
+  "guide": "列目标、依赖、风险和停止条件，每个里程碑附可见交付件。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/analyze",
+  "title": "数据分析",
+  "guide": "先定义分母和时间窗，比较基线与分组，区分相关关系和因果推断。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/build-dashboard",
+  "title": "仪表盘",
+  "guide": "注明刷新时间和数据范围，空态与零值分开，筛选后允许恢复。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/create-viz",
+  "title": "制图",
+  "guide": "根据比较、趋势或分布选图，标出单位和样本量，避免截断误导。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/data-context-extractor",
+  "title": "数据字典",
+  "guide": "为每列写粒度、单位、主键和缺失语义，用两条样本验证。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/data-visualization",
+  "title": "数据可视化",
+  "guide": "把结论写进图题，标注异常点，用黑白输出复查辨识度。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/explore-data",
+  "title": "探索数据",
+  "guide": "先数行、去重和检查缺失，再看分位数及异常分组。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/sql-queries",
+  "title": "SQL 查询",
+  "guide": "先确认每张表的粒度，连接前后对账行数和唯一键，采用只读查询。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/statistical-analysis",
+  "title": "统计分析",
+  "guide": "列假设、样本量和不确定区间，做敏感性分析后再给结论。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/validate-data",
+  "title": "数据质量",
+  "guide": "检查唯一、非空、范围和跨表一致性，输出失败样例与影响行数。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-data/write-query",
+  "title": "查询设计",
+  "guide": "写出一个预期结果小表，再写筛选和聚合，核对边界日期。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/architecture",
+  "title": "架构",
+  "guide": "画依赖方向和数据边界，比较迁移成本、故障隔离和回退策略。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/code-review",
+  "title": "代码审查",
+  "guide": "沿变更路径找可复现缺陷，附位置、触发输入、影响和最小测试。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/debug",
+  "title": "排错",
+  "guide": "缩小到稳定复现，逐次只改变一个条件，修后补失败用例。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/deploy-checklist",
+  "title": "部署核对",
+  "guide": "确认构建号与备份，先灰度验证，回读实际运行版本。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/documentation",
+  "title": "技术说明",
+  "guide": "从首次使用路径写起，补齐预期输出、常见错误与恢复方法。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/incident-response",
+  "title": "故障响应",
+  "guide": "先限制影响并保留现场，按时间线核实根因和恢复证据。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/standup",
+  "title": "进度同步",
+  "guide": "围绕已验证结果、下一步和需要谁解决的阻塞写三行。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/system-design",
+  "title": "系统设计",
+  "guide": "定义流量、延迟和数据一致性目标，用单点失败检验降级方案。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/tech-debt",
+  "title": "技术债",
+  "guide": "按出现频率和影响排序，列修复代价、依赖和可验证的退出标准。",
+  "kind": "recipe"
+ },
+ {
+  "id": "plugin-engineering/testing-strategy",
+  "title": "测试策略",
+  "guide": "覆盖正常、边界、中断、重试和恢复，区分模拟与实机。",
+  "kind": "recipe"
+ }
+]

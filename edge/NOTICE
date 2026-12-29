@@ -1,0 +1,6 @@
+Alma HUD Community · Desktop module
+Contains modified Agent HUD v0.7.21, https://github.com/jazzenchen/agent-hud-open
+ada216359dddb160f7ad6e4fafa702e198bb78e3, Apache License 2.0 (LICENSE).
+Modifications by Alma HUD Community: profile isolation, embedded lifecycle,
+startup behavior, local meeting exchange persistence and presentation defaults.
+No affiliation or endorsement by the upstream project.

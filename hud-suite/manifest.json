@@ -77,6 +77,12 @@
     ],
     "commands": [
       {
+        "id": "edgeStatistics", "title": "桌面 HUD · 用量与会话"
+      },
+      {
+        "id": "edgeSettings", "title": "桌面 HUD · 外观与位置"
+      },
+      {
         "id": "togglePanel",
         "title": "打开 / 收起 HUD 协同工作台"
       },

@@ -5,11 +5,9 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-const plugins = process.env.ALMA_PLUGINS_DIR || '';
-const dir = path.resolve(plugins,'../agent-hud');
-const home = path.join(process.env.HOME || '', '.meter');
-const MCP_BIN = path.join(dir, 'agent-hud-mcp');
-const ENGINE_BIN = path.join(dir, 'community-meter');
+import {plugins,home,resources} from './edge';
+const MCP_BIN = path.join(resources,'agent-hud-mcp');
+const ENGINE_BIN = path.join(resources,'agent-hud-engine');
 const project = promisify(execFile);
 
 interface PendingReq {
@@ -76,7 +74,7 @@ export class AgentHudClient {
     this.buf = '';
     const proc = spawn(MCP_BIN, [], {
       env: {
-        HOME: home, AGENTHUD_DATA_DIR: path.join(home,'hud-data'),
+        HOME: home, AGENTHUD_DATA_DIR: home,
         PATH: '/usr/bin:/bin:/usr/sbin:/sbin', TMPDIR: home, LANG:'en_US.UTF-8',
         AGENTHUD_ENGINE: ENGINE_BIN,
         AGENTHUD_MCP_CLIENT: 'alma-hud-suite',

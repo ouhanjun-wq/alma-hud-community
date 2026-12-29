@@ -37,8 +37,8 @@ _ORIG_DETAIL = orig_read.detail
 HOME = Path.home()
 SUP = HOME / "Library" / "Application Support"
 ALMA_DB = SUP / "alma" / "chat_threads.db"
-INGEST_DB = SUP / "app.agenthud.mac" / "ingestion.sqlite"
-CONV_DB = SUP / "AgentHUDPrivate" / "conversations.sqlite"
+INGEST_DB = HOME/'.meter' / "ingestion.sqlite"
+CONV_DB = HOME/'.meter' / "conversations.sqlite"
 EXTRA_SOURCES = ("alma", "deepseek", "gemini", "claude")
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}")

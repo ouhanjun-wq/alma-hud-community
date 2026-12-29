@@ -249,8 +249,8 @@ final class Panel:NSPanel {
     @objc func refresh(){if !busy && !covered && !resting{lastTime=Date();read("list","index")}}
     @objc func poll(){
         guard !resting,!covered,!busy else{return}
-        let dir=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
-        let s=["app.agenthud.mac/ingestion.sqlite","AgentHUDPrivate/conversations.sqlite"].flatMap{base in
+        let dir=URL(fileURLWithPath:ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory()).appendingPathComponent(".meter")
+        let s=["ingestion.sqlite","conversations.sqlite"].flatMap{base in
             [base,base+"-wal"].map{k in
                 let v=try? FileManager.default.attributesOfItem(atPath:dir.appendingPathComponent(k).path)
                 return String((v?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)

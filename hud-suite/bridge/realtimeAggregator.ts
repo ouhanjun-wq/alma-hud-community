@@ -965,9 +965,9 @@ export class RealtimeAggregator extends EventEmitter {
       name === base || name === base + '-wal' || name === base + '-journal';
     const targets: { dir: string; recursive: boolean; match?: (name: string) => boolean }[] = [
       { dir: path.join(HOME, 'AI-Collab', '群聊'), recursive: true },
-      { dir:path.join(HOME,'Library','Application Support','AgentHUDPrivate','messaging'),recursive:false,match:n=>n==='messages.json' },
-      { dir: path.join(HOME, 'Library', 'Application Support', 'AgentHUDPrivate'), recursive: false, match: n => databaseFile('conversations.sqlite', n) },
-      { dir: path.join(HOME, 'Library', 'Application Support', 'app.agenthud.mac'), recursive: false,
+      { dir:path.join(HOME,'.meter','messaging'),recursive:false,match:n=>n==='messages.json' },
+      { dir: path.join(HOME, '.meter'), recursive: false, match: n => databaseFile('conversations.sqlite', n) },
+      { dir: path.join(HOME, '.meter'), recursive: false,
         match: n => databaseFile('ingestion.sqlite', n) || n === 'last-account-readings.json' },
       { dir: path.join(HOME, 'Library', 'Application Support', 'alma'), recursive: false, match: n => databaseFile('chat_threads.db', n) },
       { dir: path.join(HOME, 'AI-Collab', '模型外观'), recursive: false },
@@ -988,8 +988,8 @@ export class RealtimeAggregator extends EventEmitter {
             this.hudChat.invalidate("read:task:list");
             this.signalChat = true;
           }
-          if (source === 'messaging') { this.hudChat.invalidate('db:exchanges:'); this.poke('fs:AgentHUDPrivate'); return; }
-          if (source === 'AgentHUDPrivate') this.hudChat.invalidate('db:exchanges:');
+          if (source === 'messaging') { this.hudChat.invalidate('db:exchanges:'); this.poke('fs:.meter'); return; }
+          if (source === '.meter') { this.hudChat.invalidate('db:exchanges:'); if (!name.startsWith('conversations.')) { this.poke('fs:ledger'); return; } }
 
           this.poke(`fs:${source}`);
         });
@@ -1028,10 +1028,10 @@ export class RealtimeAggregator extends EventEmitter {
         const sources = [...this.pokeSources];
         this.pokeSources.clear();
         if (sources.some(s => s === 'fs:alma' || s === 'alma:hook')) void this.fastRead(true);
-        if (sources.includes('fs:AgentHUDPrivate') || sources.includes('fs:群聊')) void this.readExchangeChanges(true);
+        if (sources.includes('fs:.meter') || sources.includes('fs:群聊')) void this.readExchangeChanges(true);
         void this.refreshIndex();
         this.schedulePublish();
-        if (sources.some(s => s !== 'alma:hook' && s !== 'fs:alma' && s !== 'fs:群聊' && s !== 'fs:AgentHUDPrivate')) {
+        if (sources.some(s => s !== 'alma:hook' && s !== 'fs:alma' && s !== 'fs:群聊' && s !== 'fs:.meter')) {
           if (!this.debounceTimer) this.debounceTimer = setTimeout(() => {
             this.debounceTimer = null;
             void this.syncNow('signal');

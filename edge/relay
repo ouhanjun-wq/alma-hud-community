@@ -1,0 +1,13 @@
+#!/bin/sh
+# Use only the collector owned by the host. No second standalone service.
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)
+case "${1:-}" in codex|antigravity|claudeCode|deepseek|cursor)export AGENTHUD_MCP_CLIENT="$1";; *) exit 2;; esac
+export AGENTHUD_ENGINE="$root/Alma HUD.app/Contents/Resources/agent-hud-engine"
+if [ -d "$root/../profile" ]; then
+  export HOME="$root/../profile/.meter"
+  export AGENTHUD_DATA_DIR="$HOME"
+else
+  export AGENTHUD_DATA_DIR="$HOME/Library/Application Support/org.alma.community.edge"
+fi
+exec "$root/Alma HUD.app/Contents/Resources/agent-hud-mcp"

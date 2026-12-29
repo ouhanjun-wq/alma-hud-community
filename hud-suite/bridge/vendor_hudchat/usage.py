@@ -66,6 +66,6 @@ def publish(period):
 if __name__=='__main__':
     import sys
     sys.path.insert(0,str(Path(__file__).resolve().parent))
-    from read import db,SUP
-    with db(SUP/'app.agenthud.mac/ingestion.sqlite') as c:
+    from read import db,SUP,HOME
+    with db(HOME/'.meter/ingestion.sqlite') as c:
         print('changed' if publish(periods(c)) else 'same')

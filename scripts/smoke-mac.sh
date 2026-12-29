@@ -51,7 +51,7 @@ def run_test(work):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    env = {**base, "HOME": str(home), "ALMA_DATA_DIR": str(home / "Library/Application Support/alma"),
+    env = {**base, "ALMA_HUD_TEST":"1", "HOME": str(home), "ALMA_DATA_DIR": str(home / "Library/Application Support/alma"),
            "ALMA_API_URL": f"http://127.0.0.1:{port}", "ALMA_PORT": str(port),
            "ALMA_SELFTEST_DATA_DIR": str(work / "native-test"), "TMPDIR": str(work),
            "LANG": "en_US.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}

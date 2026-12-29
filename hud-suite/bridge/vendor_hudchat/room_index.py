@@ -30,7 +30,7 @@ def save(name,key,value):
     except (OSError,TypeError,ValueError):pass
 def stamp(tasks,rows):
     paths=[tasks.CONFIG,Path(tasks.__file__),Path(tasks.R.__file__),Path(tasks.L.__file__),Path(tasks.N.__file__),Path(tasks.__file__).parent.parent/'hudchat_full.py']
-    for p in [tasks.R.SUP/'AgentHUDPrivate/conversations.sqlite']:
+    for p in [tasks.R.HOME/'.meter/conversations.sqlite']:
         paths.extend([p,Path(str(p)+'-wal')])
     for base in (tasks.L.BASE,tasks.N.STORE,tasks.L.SOL,tasks.L.HOME/'AI-Collab/模型外观',tasks.R.CR):
         paths.append(base)

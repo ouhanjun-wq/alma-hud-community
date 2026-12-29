@@ -1,0 +1,74 @@
+{
+  "version": 4,
+  "global": {
+    "botLogos": true,
+    "clearGlass": true,
+    "clipboardBubble": true,
+    "glassFollowsSystem": false,
+    "glassStyle": "regular",
+    "messageFadeSeconds": 6,
+    "requiresOptionToOpen": false,
+    "windowTransparency": 0.6
+  },
+  "screens": {},
+  "screenDefaults": {
+    "autoHide": true,
+    "dockTransparency": 0.2,
+    "edge": "right",
+    "glowBlur": 10,
+    "glowBrightness": 0.45,
+    "glowEffect": "ripple",
+    "glowGridCore": 0,
+    "glowGridFade": 1,
+    "glowGridPitch": 8,
+    "glowRange": 10,
+    "glowStyle": "blur",
+    "hudSurface": {
+      "appearance": "light",
+      "glass": "system",
+      "transparency": 0.2
+    },
+    "mergesBubbles": true,
+    "mode": "simple",
+    "offset": 0.02048847557106356,
+    "restStyle": "logos",
+    "separatesAgents": true,
+    "shortestWindowFirst": true,
+    "simpleGapScale": 0.4,
+    "simpleSize": 24,
+    "hidden": false,
+    "hidesFlights": false,
+    "hidesInFullScreen": true,
+    "hidesMessages": false,
+    "hidesRequests": false,
+    "notchOut": true,
+    "restBarColor": "auto",
+    "restBarLength": 64,
+    "restBarThickness": 4
+  },
+  "sharedLayout": {
+    "hiddenSections": [
+      "planValue"
+    ],
+    "sections": [
+      "blocks",
+      "tokens",
+      "sessions",
+      "planValue",
+      "quotaHistory"
+    ],
+    "style": {
+      "spacing": "compact"
+    }
+  },
+  "layouts": {},
+  "sharedPanelSurface": {
+    "transparency": 0.0,
+    "appearance": "system",
+    "backgroundColor": "#24364b",
+    "glass": "off"
+  },
+  "panelSurfaces": {},
+  "sources": {},
+  "presets": {}
+}

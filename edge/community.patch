@@ -1,0 +1,358 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 53b0d40..e8cd0eb 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -87,6 +87,7 @@ dependencies = [
+  "objc2-quartz-core",
+  "objc2-web-kit",
+  "png",
++ "rusqlite",
+  "serde",
+  "serde_json",
+  "tao",
+diff --git a/src/apps/desktop/src-tauri/src/main.rs b/src/apps/desktop/src-tauri/src/main.rs
+index 5fb4f58..48c9a6f 100644
+--- a/src/apps/desktop/src-tauri/src/main.rs
++++ b/src/apps/desktop/src-tauri/src/main.rs
+@@ -1,5 +1,11 @@
+ #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+ fn main() {
+-    agent_hud_host::run_with_context(tauri::generate_context!(), None);
++    // Alma: only the user-installed, fixed host may own native callbacks.
++    let fixed = std::env::var_os("HOME").map(std::path::PathBuf::from)
++        .map(|home| home.join(".local/share/Alma-Edge/Alma HUD.app/Contents/MacOS/Alma HUD"))
++        .filter(|p| p.is_absolute() && p.canonicalize().ok().as_ref()==Some(p)
++            && std::env::current_exe().ok().as_ref()==Some(p));
++    agent_hud_host::run_with_options(tauri::generate_context!(), None,
++        agent_hud_host::HostOptions { canonical_executable: fixed });
+ }
+diff --git a/src/apps/desktop/src-tauri/tauri.conf.json b/src/apps/desktop/src-tauri/tauri.conf.json
+index 56d6b7b..23563ba 100644
+--- a/src/apps/desktop/src-tauri/tauri.conf.json
++++ b/src/apps/desktop/src-tauri/tauri.conf.json
+@@ -1,9 +1,9 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+-  "productName": "Agent HUD",
+-  "mainBinaryName": "Agent HUD",
+-  "version": "0.1.0",
+-  "identifier": "app.agenthud.mac",
++  "productName": "Alma HUD",
++  "mainBinaryName": "Alma HUD",
++  "version": "0.7.21",
++  "identifier": "org.alma.community.edge",
+   "build": {
+     "beforeDevCommand": "pnpm run dev",
+     "devUrl": "http://localhost:1420",
+@@ -14,14 +14,15 @@
+     "windows": [
+       {
+         "label": "main",
+-        "title": "Agent HUD \u2014 Settings",
++        "title": "Alma HUD — Settings",
+         "titleBarStyle": "Overlay",
+         "hiddenTitle": true,
+         "width": 960,
+         "height": 720,
+         "minWidth": 880,
+         "minHeight": 560,
+-        "center": true
++        "center": true,
++        "visible": false
+       }
+     ],
+     "security": {
+diff --git a/src/crates/agents/src/cursor/mod.rs b/src/crates/agents/src/cursor/mod.rs
+index 6a3fbf7..399d1f3 100644
+--- a/src/crates/agents/src/cursor/mod.rs
++++ b/src/crates/agents/src/cursor/mod.rs
+@@ -32,7 +32,7 @@ const fn turn_log(base: Base, folder: &'static [&'static str]) -> Source {
+         },
+     }
+ }
+-static MAC_SOURCES: [Source; 2] = [HEADERS, turn_log(Base::AppData, &["app.agenthud.mac"])];
++static MAC_SOURCES: [Source; 2] = [HEADERS, turn_log(Base::AppData, &["org.alma.community.edge"])];
+ static WINDOWS_SOURCES: [Source; 1] = [HEADERS];
+ static LINUX_SOURCES: [Source; 2] = [HEADERS, turn_log(Base::DataHome, &["app.agenthud.linux"])];
+
+diff --git a/src/crates/host/Cargo.toml b/src/crates/host/Cargo.toml
+index e598c0d..0114469 100644
+--- a/src/crates/host/Cargo.toml
++++ b/src/crates/host/Cargo.toml
+@@ -11,6 +11,7 @@ publish.workspace = true
+ workspace = true
+
+ [dependencies]
++rusqlite.workspace = true
+ tauri = { version = "=2.13.0", features = ["tray-icon"] }
+ serde_json.workspace = true
+ chrono.workspace = true
+diff --git a/src/crates/host/src/lib.rs b/src/crates/host/src/lib.rs
+index dd9111a..91e23a9 100644
+--- a/src/crates/host/src/lib.rs
++++ b/src/crates/host/src/lib.rs
+@@ -188,16 +188,16 @@ pub fn run_with_options(
+                     .and_then(|product| product.claude_plugin_paths()),
+             )?);
+             app.manage(deepseek_plugin::DeepSeekPlugin::new()?);
+-            claude_plugin::repair_on_launch(app.handle());
+-            deepseek_plugin::repair_on_launch(app.handle());
+-            mcp_clients::repair_on_launch(app.handle());
++            // Alma HUD never auto-installs external client integrations.
++            // Alma HUD never auto-installs external client integrations.
++            // Alma HUD never auto-installs external client integrations.
+             app.manage(picture::Pictures::default());
+             let directory = agent_hud_runtime::local_tools_directory()?;
+             let demo_data = directory.join("demo-run");
+             let legacy = if app.state::<AppState>().demo {
+                 None
+             } else {
+-                agent_hud_runtime::legacy_preferences()
++                None::<serde_json::Value>
+             };
+             let presentation = presentation::Presentation::new(if app.state::<AppState>().demo {
+                 directory.join("demo")
+@@ -233,7 +233,7 @@ pub fn run_with_options(
+                     true,
+                     legacy.as_ref().and_then(|v| v.get("settings")).cloned(),
+                 )?;
+-                runtime.install_standard_plugins();
++                // Alma HUD never auto-installs external client integrations.
+                 // Client hooks add to the app; it starts without them, and Settings says what is missing (Open #16).
+                 if let Some(path) = &options.canonical_executable {
+                     if let Err(error) = runtime.delegate_hook_owner(path.clone()) {
+@@ -244,7 +244,7 @@ pub fn run_with_options(
+                 // from the Dock or at login lacks: read once, off the launch
+                 // path, for every later lookup of a client's command line.
+                 std::thread::spawn(agent_hud_runtime::refresh_installs);
+-                let launch_at_login = runtime.launch_at_login_enabled();
++                let launch_at_login = false;
+                 let data = agent_hud_runtime::local_tools_directory()?;
+                 let service = Service::start(
+                     app.handle().clone(),
+@@ -260,7 +260,7 @@ pub fn run_with_options(
+             }
+             // Once the hooks are in and the service answers: what is in each
+             // agent, adding what is missing.
+-            launch_check::run(app.handle());
++            // Alma HUD never auto-installs external client integrations.
+             inspect::install(app.handle(), app.state::<AppState>().demo)?;
+             app.manage(hud::HudWindows::default());
+             app.manage(auxiliary::AuxiliaryWindows::default());
+@@ -269,6 +269,20 @@ pub fn run_with_options(
+             screens::install(app)?;
+             shell::install(app.handle());
+             coordinator::start(app.handle())?;
++            if std::env::var_os("ALMA_HUD_MANAGED").is_some() {
++                use std::io::BufRead;
++                let handle=app.handle().clone();
++                std::thread::spawn(move || {
++                    for cmd in std::io::stdin().lock().lines().map_while(Result::ok) {
++                        match cmd.as_str() {
++                            "statistics" => {let _=auxiliary::show_statistics(&handle);},
++                            "settings" => auxiliary::show(&handle),
++                            _ => {}
++                        }
++                    }
++                    handle.exit(0);
++                });
++            }
+             // Keep the claimed lock throughout setup, but accept handovers
+             // only once Settings and every command owner can answer them.
+             if let Some(lock) = instance {
+diff --git a/src/crates/host/src/messages.rs b/src/crates/host/src/messages.rs
+index 34862da..7cc4ce1 100644
+--- a/src/crates/host/src/messages.rs
++++ b/src/crates/host/src/messages.rs
+@@ -28,6 +28,7 @@ use std::{
+ };
+
+ mod held;
++mod community;
+ mod own;
+ mod query;
+ use own::own_delivery;
+diff --git a/src/crates/host/src/messages/community.rs b/src/crates/host/src/messages/community.rs
+new file mode 100644
+index 0000000..2a6dd00
+--- /dev/null
++++ b/src/crates/host/src/messages/community.rs
+@@ -0,0 +1,76 @@
++// Alma HUD Community changes to Agent HUD v0.7.21. Apache-2.0.
++// Persist only explicitly addressed meeting traffic and its replies.
++use agent_hud_messaging::{Exchange, Exchanges};
++use rusqlite::{params, Connection};
++use std::{path::PathBuf,time::Duration};
++
++pub(super) struct Rooms(pub PathBuf);
++impl Rooms {
++    fn store(&self, m:&Exchange, words:Option<&str>) -> rusqlite::Result<()> {
++        let path=self.0.join("conversations.sqlite");
++        if path.is_symlink() { return Err(rusqlite::Error::InvalidPath(path)); }
++        let c=Connection::open(path)?;
++        c.busy_timeout(Duration::from_millis(300))?;
++        c.execute_batch("CREATE TABLE IF NOT EXISTS exchange(
++        id TEXT PRIMARY KEY,start INTEGER,from_source TEXT,from_session TEXT,from_title TEXT,
++        to_source TEXT,to_session TEXT,to_title TEXT,as_user INTEGER,reply_to TEXT,follows TEXT,
++        replied_by TEXT,asked INTEGER,sent_at_ms INTEGER,ended_at_ms INTEGER,turn TEXT,
++        fingerprint TEXT,words TEXT,state TEXT);
++        CREATE INDEX IF NOT EXISTS outgoing ON exchange(from_session);
++        CREATE INDEX IF NOT EXISTS incoming ON exchange(to_session);
++CREATE TABLE IF NOT EXISTS exchange_event(id TEXT NOT NULL,at_ms INTEGER,state TEXT NOT NULL,reason TEXT);
++CREATE INDEX IF NOT EXISTS exchange_event_by_id ON exchange_event(id);
++CREATE TRIGGER IF NOT EXISTS room_started AFTER INSERT ON exchange WHEN new.state IS NOT NULL AND new.state <> 'historical'
++BEGIN INSERT INTO exchange_event VALUES(new.id, new.sent_at_ms,new.state,NULL); END;
++CREATE TRIGGER IF NOT EXISTS room_changed AFTER UPDATE OF state ON exchange WHEN new.state IS NOT old.state
++BEGIN INSERT INTO exchange_event VALUES(new.id,cast((julianday('now')-2440587.5)*86400000 as integer),new.state,NULL); END;")?;
++        let root=words.and_then(|s|s.strip_prefix("[群聊 task:")).and_then(|s|s.split_once(']'))
++            .is_some_and(|(id,_)|id.len()==18 && id.bytes().all(|b|b.is_ascii_hexdigit()));
++        if !root && !c.query_row("SELECT EXISTS(SELECT 1 FROM exchange WHERE id=?1 OR
++            (id=?2 AND to_session=?3 AND from_session=?4))",
++            params![m.id,m.reply_to,m.from.session_id,m.to.session_id],|r|r.get::<_,bool>(0))? {return Ok(())}
++        c.execute("INSERT INTO exchange VALUES(?1,?2,?3,?4,NULL,?5,?6,NULL,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)
++        ON CONFLICT(id) DO UPDATE SET to_session=excluded.to_session, ended_at_ms=excluded.ended_at_ms,
++        replied_by=excluded.replied_by,turn=excluded.turn,state=excluded.state,words=coalesce(exchange.words,excluded.words)",
++        params![m.id,m.start,m.from.client,m.from.session_id,m.to.client,m.to.session_id,m.as_user,
++        m.reply_to,m.follows,m.replied_by,m.asked,m.sent_at_ms,m.ended_at_ms,m.turn,m.fingerprint,words,m.state])?;
++        Ok(())
++    }
++}
++impl Exchanges for Rooms {
++    fn changed(&self,m:&Exchange,words:Option<&str>){
++        if let Err(err)=self.store(m,words){eprintln!("Alma HUD exchange store: {err}");}
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use agent_hud_messaging::Party;
++    #[test]
++    fn meeting_only() {
++        let dir=std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
++        std::fs::create_dir(&dir).unwrap();
++        let store=Rooms(dir.clone());
++        let party=|n:&str|Party{client:n.into(),session_id:n.into(),title:None};
++        let mut m=Exchange{id:"m-1".into(),start:true,from:party("codex"),to:party("antigravity"),
++        as_user:false,reply_to:None,follows:None,replied_by:None,asked:true,sent_at_ms:1,ended_at_ms:None,
++        turn:None,fingerprint:String::new(),state:"queued".into(),reason:None};
++        store.store(&m,Some("unrelated")).unwrap();
++        let c=Connection::open(dir.join("conversations.sqlite")).unwrap();
++        let count=||c.query_row("select count(*) from exchange",[],|r|r.get::<_,i64>(0)).unwrap();
++        assert_eq!(count(),0);
++        store.store(&m,Some("[群聊 task:abcdef123456789012] test")).unwrap();
++        m.state="started".into();
++        store.store(&m,None).unwrap();
++        assert_eq!(count(),1);
++        m.id="m-2".into();m.reply_to=Some("m-1".into());
++        store.store(&m,Some("wrong direction")).unwrap();
++        assert_eq!(count(),1);
++        std::mem::swap(&mut m.from,&mut m.to);
++        store.store(&m,Some("complete")).unwrap();
++        assert_eq!(count(),2);
++        assert_eq!(c.query_row("select count(*) from exchange where words is not null",[],|r|r.get::<_,i64>(0)).unwrap(),2);
++        drop(c); std::fs::remove_dir_all(dir).unwrap();
++    }
++}
+diff --git a/src/crates/host/src/messages/own.rs b/src/crates/host/src/messages/own.rs
+index 677e4c3..bedb33e 100644
+--- a/src/crates/host/src/messages/own.rs
++++ b/src/crates/host/src/messages/own.rs
+@@ -60,7 +60,7 @@ pub(super) fn own_delivery(
+         clients,
+         starts: config,
+         start_receipts,
+-        directory: data,
++        directory: data.clone(),
+         follow: Arc::new(move |receipt| {
+             let waiting = receipt
+                 .session_id
+@@ -73,7 +73,7 @@ pub(super) fn own_delivery(
+                 .follow(&follower.starts, &receipt, waiting);
+         }),
+         conversations: None,
+-        exchanges: None,
++        exchanges: Some(Arc::new(super::community::Rooms(data))),
+     };
+     Ok((delivery, Some(own)))
+ }
+diff --git a/src/crates/platform/src/data_folder.rs b/src/crates/platform/src/data_folder.rs
+index 4ea3ddb..27e6c67 100644
+--- a/src/crates/platform/src/data_folder.rs
++++ b/src/crates/platform/src/data_folder.rs
+@@ -2,7 +2,7 @@
+ //! Every edition of the app uses the same one.
+ //!
+ //! Builds before the app took those identifiers kept their data in
+-//! `app.agenthud.next`. The app moves that folder once at launch (`adopt`),
++//! `org.alma.community.edge.previous`. The app moves that folder once at launch (`adopt`),
+ //! while it holds the lock every copy that owns client hooks takes. Until
+ //! then `resolve` keeps naming the earlier folder, so no copy reads half of
+ //! each.
+@@ -15,13 +15,13 @@ use std::{
+ /// desktop app's Tauri configuration gives it. A build uses its own system's
+ /// name; the test below checks all three on every system.
+ #[allow(dead_code)]
+-pub(crate) const MAC: &str = "app.agenthud.mac";
++pub(crate) const MAC: &str = "org.alma.community.edge";
+ #[allow(dead_code)]
+ pub(crate) const WINDOWS: &str = "app.agenthud.windows";
+ #[allow(dead_code)]
+ pub(crate) const LINUX: &str = "app.agenthud.linux";
+ /// The name earlier builds used on every system.
+-pub(crate) const EARLIER: &str = "app.agenthud.next";
++pub(crate) const EARLIER: &str = "org.alma.community.edge.previous";
+ /// The file every collector locks in the folder it uses. Once it is in this
+ /// build's folder, that folder is the one in use.
+ pub(crate) const LOCK: &str = "instance.lock";
+diff --git a/src/crates/runtime/src/lib.rs b/src/crates/runtime/src/lib.rs
+index 1cf6ebd..ebfd706 100644
+--- a/src/crates/runtime/src/lib.rs
++++ b/src/crates/runtime/src/lib.rs
+@@ -280,7 +280,9 @@ impl Runtime {
+         hooks.set_opted_in(self.core.opt_in_approvals())?;
+         hooks.delegate_owner(context)?;
+         if self.core.client_hooks_enabled() {
+-            hooks.set_enabled(true)?;
++            // Alma inherits only the user's migrated registrations. Do not install
++            // into unrelated clients on startup. Settings actions remain explicit.
++            hooks.configure(true)?;
+         }
+         Ok(())
+     }
+diff --git a/src/packages/app/src/Statistics.tsx b/src/packages/app/src/Statistics.tsx
+index c8acdfe..67a4982 100644
+--- a/src/packages/app/src/Statistics.tsx
++++ b/src/packages/app/src/Statistics.tsx
+@@ -12,7 +12,7 @@ import {
+   IndexingProgress,
+   RefreshFailed,
+ } from "./statistics/StatsParts";
+-import { dimensionsLabel, freshKinds, themeFor } from "./statistics/StatsTheme";
++import { dimensionsLabel, kinds, themeFor } from "./statistics/StatsTheme";
+ import { useStatisticsEnd } from "./statistics/use-statistics-end";
+ import { useProviderHighlight } from "./statistics/use-provider-highlight";
+ import { quotaRows } from "./statistics/dashboard/QuotaRows";
+@@ -66,7 +66,7 @@ export default function Statistics({
+   const [range, setRange] = useSavedRange();
+   const [providers, setProviders] = useState<string[] | null>(null);
+   const [models, setModels] = useState<string[] | null>(null);
+-  const [selectedKinds, setKinds] = useState<StatisticsTokenKind[]>(freshKinds);
++  const [selectedKinds, setKinds] = useState<StatisticsTokenKind[]>(kinds);
+   const [hiddenAgentCards, setHiddenAgentCards] = useState<string[]>(
+     () => (readJSON(storageKeys.hiddenAgentCards) as string[] | null) ?? [],
+   );
+diff --git a/src/packages/app/src/statistics/dashboard/use-overview.ts b/src/packages/app/src/statistics/dashboard/use-overview.ts
+index 0bcaa2c..84d7402 100644
+--- a/src/packages/app/src/statistics/dashboard/use-overview.ts
++++ b/src/packages/app/src/statistics/dashboard/use-overview.ts
+@@ -196,7 +196,7 @@ export function useSavedRange(): [Range, (range: Range) => void] {
+     } catch {
+       // A page without storage starts at 30 days.
+     }
+-    return { id: "30d" };
++    return { id: "7d" };
+   });
+   const keep = (next: Range) => {
+     setRange(next);

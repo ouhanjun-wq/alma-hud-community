@@ -6,9 +6,9 @@ import { HOME, validateSessionId, validateTaskId, redactDeep, redactText } from 
 
 const PYTHON_BIN = '/usr/bin/python3';
 const HUDCHAT_ADAPTER = path.join(process.env.ALMA_PLUGINS_DIR || path.join(HOME, '.config', 'alma', 'plugins'), 'hud-suite', 'bridge', 'hudchat_full.py');
-const CONV_DB = path.join(HOME, 'Library', 'Application Support', 'AgentHUDPrivate', 'conversations.sqlite');
+const CONV_DB = path.join(HOME, '.meter', 'conversations.sqlite');
 const ALMA_DB = path.join(HOME, 'Library', 'Application Support', 'alma', 'chat_threads.db');
-const LAST_READINGS = path.join(HOME, 'Library', 'Application Support', 'app.agenthud.mac', 'last-account-readings.json');
+const LAST_READINGS = path.join(HOME, '.meter', 'last-account-readings.json');
 const SAFE_OPEN_EXTS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.heic', '.mov', '.mp4', '.webp', '.txt', '.md', '.rtf']);
 
 const CACHE_LIMIT = 64;

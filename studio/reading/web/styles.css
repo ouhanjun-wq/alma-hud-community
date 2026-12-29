@@ -1242,15 +1242,15 @@ body:not([data-power="ac"]) :is(.flow-node, .model-sel-card, .recent-card-btn):h
 }
 #nodeLayer .branch.trunk {border-color:var(--node-c);background:color-mix(in srgb,var(--node-c) 6%,var(--paper))}
 #nodeLayer .branch:is(:hover,.is-selected,:focus-visible){box-shadow:0 0 0 2px color-mix(in srgb,var(--node-c) 45%,transparent)}
-#nodeLayer .branch img {grid-column:1;width:21px;height:21px;object-fit:contain;padding:2px;background:var(--side);border-radius:6px}
-#nodeLayer .branch :is(strong,span,small,em){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-#nodeLayer .branch strong {grid-column:2/-1;font-size:15px;line-height:22px;font-weight:640}
-#nodeLayer .branch span {grid-column:1/-1;color:var(--second);font-size:13px;line-height:20px}
-#nodeLayer .branch small {grid-column:1/3;color:var(--warn);font-size:12px;line-height:17px;font-weight:550}
-#nodeLayer .branch small:before {content:'';display:inline-block;width:6px;height:6px;margin:0 4px 2px 0;border-radius:50%;background:currentColor}
+#nodeLayer .branch:not(.flowBoardCard) img {grid-column:1;width:21px;height:21px;object-fit:contain;padding:2px;background:var(--side);border-radius:6px}
+#nodeLayer .branch:not(.flowBoardCard) :is(strong,span,small,em){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#nodeLayer .branch:not(.flowBoardCard) strong {grid-column:2/-1;font-size:15px;line-height:22px;font-weight:640}
+#nodeLayer .branch:not(.flowBoardCard) span {grid-column:1/-1;color:var(--second);font-size:13px;line-height:20px}
+#nodeLayer .branch:not(.flowBoardCard) small {grid-column:1/3;color:var(--warn);font-size:12px;line-height:17px;font-weight:550}
+#nodeLayer .branch:not(.flowBoardCard) small:before {content:'';display:inline-block;width:6px;height:6px;margin:0 4px 2px 0;border-radius:50%;background:currentColor}
 #nodeLayer .branch.is-done small {color:var(--done)}
 #nodeLayer .branch.is-running small {color:var(--run)}
-#nodeLayer .branch em {grid-column:3;color:var(--second);font-size:12px;line-height:17px;font-style:normal}
+#nodeLayer .branch:not(.flowBoardCard) em {grid-column:3;color:var(--second);font-size:12px;line-height:17px;font-style:normal}
 .route>path{fill:none;stroke-width:1.55px;stroke-linecap:round;stroke-linejoin:round}
 .route.live>path{stroke-width:2px}
 .route.back .thread-line,.edge-group.back path {stroke-dasharray:4 4}
@@ -1286,10 +1286,10 @@ body:not([data-power="ac"]) :is(.flow-node, .model-sel-card, .recent-card-btn):h
   .canvas-toolbar .ctrl-btn {padding:0 4px}
 }
 
-body[data-theme=dark] :is(#nodeLayer .branch img,.now-focus img,.node-avatar) {background:#f2f1ed;border-radius:6px}
+body[data-theme=dark] :is(#nodeLayer .branch:not(.flowBoardCard) img,.now-focus img,.node-avatar) {background:#f2f1ed;border-radius:6px}
 body[data-theme=dark] .now-focus img {padding:1px}
 #nodeLayer .branch.trunk {--node-c:var(--accent)!important}
-#nodeLayer .branch em {max-width:6em}
+#nodeLayer .branch:not(.flowBoardCard) em {max-width:6em}
 .canvas-toolbar #undoView {font-family:system-ui;font-size:19px;line-height:1}
 body[data-power=battery] .vflow-scroll {scroll-behavior:auto}
 
@@ -1299,7 +1299,7 @@ body[data-power=battery] .vflow-scroll {scroll-behavior:auto}
 #nodeLayer .branch.long-name strong {grid-area:1 / 1 / 2 / -1;font-size:var(--name-size)}
 #nodeLayer .branch.long-name img {grid-area:2 / 1;width:18px;height:18px}
 #nodeLayer .branch.long-name span {grid-area:2 / 2 / 3 / -1}
-#nodeLayer .branch small {min-width:max-content}
+#nodeLayer .branch:not(.flowBoardCard) small {min-width:max-content}
 body[data-power=battery] #segThumb {transition:none}
 @media (prefers-reduced-motion:reduce){#segThumb {transition:none}}
 @media(max-width:460px){#segThumb {transition:none}}
@@ -1307,7 +1307,7 @@ body[data-power=battery] #segThumb {transition:none}
 /* Keep identifiers readable in compact panels. */
 .node-model,.tree-card-head .tc-model,.now-focus strong,#replayStepText {white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .now-focus strong {max-width:52%}
-#nodeLayer .branch strong {font-variant-numeric:tabular-nums}
+#nodeLayer .branch:not(.flowBoardCard) strong {font-variant-numeric:tabular-nums}
 @media(max-width:470px){
  .vnode-top .node-who {min-width:0}
  .tree-card-head,.tc-top-row {flex-wrap:wrap}
@@ -1683,7 +1683,7 @@ body[data-power=ac]:not(.studio-still) .hq-seed{position:absolute;pointer-events
 /* ALMA-STUDIO-2:BEGIN */
 #studio2-toggle{font:550 11px system-ui;min-width:35px;border:1px solid var(--edge);border-radius:20px;color:var(--accent);background:var(--shade);padding:4px 7px}
 .st2 #nodeLayer .branch{border-radius:19px;background:linear-gradient(135deg,color-mix(in srgb,var(--node-c) 5%,var(--paper)),var(--paper));border-color:color-mix(in srgb,var(--node-c) 29%,var(--line));box-shadow:0 4px 15px -7px #3b30202b}
-.st2 #nodeLayer .branch img{border-radius:50%}.st2 #nodeLayer .branch:is(:hover,:focus-visible,.is-selected){box-shadow:0 0 0 2px color-mix(in srgb,var(--node-c) 25%,transparent)}
+.st2 #nodeLayer .branch:not(.flowBoardCard) img{border-radius:50%}.st2 #nodeLayer .branch:is(:hover,:focus-visible,.is-selected){box-shadow:0 0 0 2px color-mix(in srgb,var(--node-c) 25%,transparent)}
 .st2 #nodeLayer .branch.is-future-replay,.st2 .vnode.is-future-replay,.st2 #edgeLayer .st2-wait{visibility:hidden!important;pointer-events:none!important}
 .st2 #edgeLayer .thread-line{stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:480px){#studio2-toggle{padding-inline:4px;min-width:30px}}
@@ -2647,3 +2647,222 @@ body.folio[data-olio] .topbar .oCaption{max-width:none!important}
 body.folio[data-olio] .topbar .foldKey svg{stroke-width:3px!important}
 @media(max-width:420px){body.folio[data-olio] .topbar .oCaption{font-size:12px!important;max-width:61px!important}body.folio[data-olio] .topbar .oCaption:after{margin-left:4px}body.folio .topbar .topbar-right .quickSettings{width:26px;height:28px}body.folio[data-olio] .topbar{gap:3px!important}}
 @media(max-width:370px){body.folio[data-olio] .topbar .oCaption::after{display:none!important}}
+
+/* One dial in the left navigator, one settings entry, one reader menu. */
+body.folio.foldReady[data-olio][data-view=hudchat]:not(.oOpen) .app-shell .topbar .topbar-left:has(#qh-quick){display:none!important}
+body.folio.foldReady[data-view=hudchat] .app-shell .topbar .topbar-right{display:flex!important;order:3;margin-inline-start:auto}
+body.folio.foldReady[data-view=hudchat] .topbar .topbar-right>.foldKey{display:none!important}
+body.folio[data-olio].oOpen .app-shell .topbar #qh-quick.qh-dial{display:inline-flex!important;min-width:82px!important;width:auto!important;gap:6px!important;align-items:center;justify-content:center;touch-action:none}
+body.folio[data-olio].oOpen .topbar #qh-quick.qh-dial .qh-name{display:inline!important;font-size:12px}
+body.folio .topbar .quickSettings{border-radius:12px}
+body.folio .topbar .quickSettings:hover{background:var(--pill)}
+body.folio #settingsPopover:not([hidden]){z-index:450;max-height:calc(100dvh - 66px);overflow:auto}
+.odMember,.flowBoardCard{
+ --board-ink:var(--tone,var(--accent,currentColor));
+ --board-face:radial-gradient(ellipse at 12% -4%,color-mix(in srgb,var(--board-ink) 12%,transparent),transparent 56%),linear-gradient(110deg,#fff1,#8881);
+ --board-border:color-mix(in srgb,var(--board-ink) 21%,transparent);
+ --board-shadow:0 6px 18px #2116060c,inset 0 1px 0 #ffffff15;
+}
+.orbitDesk .odMember,#pane-flow .flowBoardCard,#nodeLayer .branch.flowBoardCard{
+ background-image:var(--board-face);border-color:var(--board-border);border-radius:22px;box-shadow:var(--board-shadow)
+}
+#nodeLayer .branch.flowBoardCard{background-color:var(--paper);border-radius:16px;grid-template-columns:21px minmax(0,1fr) auto}
+#pane-flow .flowBoardCard:is(.is-selected,:focus-visible),#nodeLayer .branch.flowBoardCard:is(.is-selected,:hover,:focus-visible){outline:2px solid var(--tone,var(--accent));outline-offset:-2px}
+#nodeLayer .branch.flowBoardCard>img,.flowBoardCard .node-avatar{border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--tone) 55%,transparent)}
+.flowWatch{display:inline-flex;align-items:center;gap:3px;font:normal 10px/1.3 ui-monospace,Menlo,monospace;color:var(--tone,var(--second));white-space:nowrap}
+.flowWatch:before{content:'';flex:none;width:9px;height:9px;border:1px solid currentColor;border-radius:50%;background:linear-gradient(currentColor,currentColor) center 2px/1px 3px no-repeat,linear-gradient(35deg,transparent 43%,currentColor 45% 60%,transparent 62%) 4px 4px/3px 2px no-repeat}
+#nodeLayer .branch.flowBoardCard>small{grid-column:1/3;grid-row:3;min-width:0;padding-right:38px}
+#nodeLayer .branch.flowBoardCard>.flowWatch{grid-area:3 / 2;justify-self:end;max-width:52%;overflow:hidden}
+#nodeLayer .branch.flowBoardCard>em{grid-area:3 / 3}
+.flowDetailBoard .odHeader,.flowDetailBoard .odArchive,.flowDetailBoard .odList{display:none}
+.flowDetailBoard .odGrid{grid-template-columns:minmax(0,1fr)}
+.orbitDesk .ovShell [hidden],.orbitDesk[hidden]{display:none!important}
+#pane-workboard .odArchive:has(.odPast>div){display:block!important}
+#pane-flow .flowPortrait{display:grid;place-items:center;isolation:isolate;position:relative;margin:0;padding:0;width:38px;height:38px;min-width:0;line-height:1;pointer-events:none}
+#pane-flow .flowPortrait canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+#pane-flow .flowPortrait b{display:grid;place-items:center;padding:0;font:600 13px/1 Georgia,serif;color:var(--tone)}
+#pane-flow .flowPortrait b img{width:16px;height:16px;object-fit:contain;border-radius:50%;background:transparent;box-shadow:none}
+#pane-flow .flowBoardCard .node-avatar-wrap{width:38px;height:38px}
+#pane-flow .flowBoardCard .node-avatar-wrap>.node-avatar{display:none}
+#nodeLayer .branch.flowBoardCard{grid-template-columns:34px minmax(0,1fr) auto;grid-template-rows:20px 19px 18px;gap:2px 5px}
+#nodeLayer .branch.flowBoardCard>.flowPortrait{grid-area:1 / 1 / 3 / 2;align-self:center;width:34px;height:34px}
+#nodeLayer .branch.flowBoardCard>img{display:none}
+#nodeLayer .branch.flowBoardCard>strong{grid-area:1 / 2 / 2 / -1;color:var(--text)}
+#nodeLayer .branch.flowBoardCard>span{grid-area:2 / 2 / 3 / -1;border-radius:6px;padding:0 4px;background:color-mix(in srgb,var(--tone) 8%,transparent);color:var(--text)}
+#pane-flow .flowBoardCard .vnode-title{background:color-mix(in srgb,var(--tone) 8%,transparent);border-radius:11px;padding:6px 9px}
+.boardStepDetail{margin-top:9px;font-size:12px;color:var(--odDim,var(--second))}
+.boardStepDetail summary{cursor:pointer;width:fit-content}
+.boardStepRows{display:grid;gap:4px;margin-top:6px}
+.boardStepRows>*{min-width:0;overflow-wrap:anywhere;text-align:start;padding:5px 8px;color:inherit;background:transparent;border:0;font:inherit}
+.boardStepRows>button{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+#nodeLayer.orbitDesk{margin:0;container-type:normal;isolation:auto}
+#nodeLayer.orbitDesk .branch.flowBoardCard{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+ box-sizing:border-box;gap:6px;padding:13px 15px 12px;border-radius:22px;overflow:visible;
+ background:var(--board-face),var(--paper);border:1px solid var(--board-border);box-shadow:var(--board-shadow)
+}
+#nodeLayer .branch.flowBoardCard .odTop{gap:9px;min-height:59px}
+#nodeLayer .branch.flowBoardCard .odRing{width:60px;height:60px;margin:-4px 0 -4px -5px}
+#nodeLayer .branch.flowBoardCard .odInfo strong{font-size:15px;white-space:nowrap!important;text-overflow:ellipsis;overflow:hidden;display:block}
+#nodeLayer .branch .odSteps{display:none}
+#nodeLayer .branch .odWave{width:34px;gap:1px}
+#nodeLayer .branch .odTask{margin:0;padding:7px 10px;grid-template-columns:18px minmax(0,1fr);gap:6px}
+#nodeLayer .branch .odTask span{font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nodeLayer .mapReading{display:flex;align-items:center;justify-content:space-between;font:500 11.5px/18px ui-monospace,Menlo,monospace;color:var(--second);white-space:nowrap;gap:4px}
+#nodeLayer .mapReading time{color:var(--tone)}
+#nodeLayer .mapReading em{font-style:normal;color:var(--text)}
+#nodeLayer .branch:has(.otRows:not([hidden])){z-index:40}
+#nodeLayer .branch .otRows:not([hidden]){position:absolute;inset:58px 6px auto;margin:0;background:var(--paper);z-index:4;max-height:98px;overflow:auto;box-shadow:var(--board-shadow)}
+#nodeLayer .branch .otBtn{z-index:6}
+#nodeLayer.orbitDesk .branch.flowBoardCard{position:absolute}
+#nodeLayer .branch .odState{position:static;clip-path:none;width:auto;height:auto;line-height:18px;color:var(--second)}
+#nodeLayer .branch[data-active="1"] .odState:before{content:'●  ';color:var(--tone)}
+#nodeLayer .branch .odRing{z-index:7}
+#nodeLayer .branch .otRows:not([hidden]){top:76px}
+#edgePrefs{width:min(370px,calc(100vw - 32px));box-sizing:border-box;max-height:88dvh;overflow:auto;border:1px solid var(--line);border-radius:22px;padding:20px;background:var(--paper);color:var(--text);font:inherit;box-shadow:0 20px 64px #0003}
+#edgePrefs::backdrop{background:#171b2033;backdrop-filter:blur(4px)}
+#edgePrefs fieldset{border:0;border-block:1px solid var(--line);margin:14px 0;padding:8px 0;min-width:0}
+#edgePrefs label,#edgePrefs .pop-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+#edgePrefs label{font-size:13px}
+#edgePrefs input,#edgePrefs select{accent-color:var(--accent,#387b70);font:inherit}
+#edgePrefs select{padding:4px 9px;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+#edgePrefs input[type=range]{width:48%;margin-left:auto}
+#edgePrefs output{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+#edgePrefs .pop-sub{color:var(--mute);font-size:12px;line-height:1.55;margin-block:5px}
+#edgePrefs [data-save]:enabled{background:var(--accent,#387b70);color:white}
+#edgePrefs button{cursor:pointer}
+#edgePrefs button:disabled{opacity:.55}
+
+#nodeLayer.orbitDesk .branch.flowBoardCard{padding:5px 9px;gap:1px;border-radius:15px;justify-content:center}
+#nodeLayer .branch.flowBoardCard .odTop{min-height:0;height:32px;gap:5px}
+#nodeLayer .branch.flowBoardCard .odRing{width:36px;height:36px;margin:0}
+#nodeLayer .branch.flowBoardCard .odRing b{width:18px;height:18px;font-size:11px}
+#nodeLayer .branch.flowBoardCard .odRing b img{width:15px!important;height:15px!important}
+#nodeLayer.orbitDesk .odMember .odTop .odRing button.otBtn{width:21px!important;height:21px!important;bottom:-4px!important;left:-5px!important}
+#nodeLayer .branch .otBtn .otWatch{width:13px;height:13px}
+#nodeLayer .branch.flowBoardCard .odInfo strong{font-size:12px;line-height:15px}
+#nodeLayer .branch .odState{font-size:10px;line-height:13px}
+#nodeLayer .branch .odWave{width:18px;transform:scale(.65)}
+#nodeLayer .branch .odTask{padding:0 4px;display:block;line-height:16px}
+#nodeLayer .branch .odTask strong{display:none}
+#nodeLayer .branch .odTask span{display:block;font-size:11px;line-height:16px}
+#nodeLayer .mapReading{font-size:10px;line-height:14px;gap:2px}
+#nodeLayer .mapReading>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#nodeLayer .branch .otRows:not([hidden]){top:42px;min-width:170px}
+
+.depth-view #nodeLayer.orbitDesk .branch.flowBoardCard{box-shadow:0 2px 0 color-mix(in srgb,var(--node-c) 18%,transparent),0 6px 17px #54421e0d}
+.depth-view #nodeLayer.orbitDesk .branch.flowBoardCard.trunk{box-shadow:0 0 23px color-mix(in srgb,var(--node-c) 25%,transparent),0 2px 0 var(--node-c)}
+
+#edgeSidebar{display:none}
+body.folio[data-olio].oOpen .topbar #mainSeg #edgeSidebar{display:flex;align-items:center;gap:12px;flex:none;text-align:left;background:transparent;color:var(--o-ink);font:inherit;font-size:13px;cursor:pointer;padding:11px 12px;border:0;border-top:1px solid var(--line);border-radius:10px}
+body.folio[data-olio].oOpen .topbar #mainSeg #edgeSidebar:hover{background:var(--o-raise)}
+body.folio[data-olio].oOpen .topbar #mainSeg:has(#edgeSidebar){height:min(328px,calc(100dvh - 180px))!important;overflow-y:auto!important}
+body.folio[data-olio].oOpen .topbar .oBacking:has(~ #mainSeg #edgeSidebar){height:min(392px,calc(100dvh - 112px))!important}
+
+.orbitDesk .ovShell .liveFlowWindow{position:relative;overflow:hidden;max-height:none;min-height:0}
+.liveFlowWindow iframe{position:absolute;inset:0;border:0;display:block;transform-origin:0 0}
+
+body.boardFlowOnly #app{margin:0!important;padding:0!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;max-width:none!important}
+body.boardFlowOnly :is(.topbar,.studio-guide,.studio-link,#liveBoardKey,#flowSubbar,#openDispatchBtn){display:none!important}
+body.boardFlowOnly[data-view=flow] #pane-flow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;display:flex!important;max-width:none!important;margin:0!important}
+
+/* Time tree — keep motion off text and out of hidden branches. */
+#treeInner .tt-signal{display:inline-block;vertical-align:middle;flex:0 0 auto;width:15px;height:15px;transform-origin:50% 50%;pointer-events:none}
+#treeInner .tt-stats button[data-tm],#treeInner .tt-name .tt-state:not(:empty){display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+#treeInner .tt-name .tt-state.attention{border:0;padding:0}
+#treeInner .tt-name .tt-state .tt-signal{width:14px;height:14px}
+#treeInner .tt-name .tt-state{line-height:1.42}
+#treeInner .tt-halt{color:var(--warn)}
+#treeInner .tt-stats [data-tm=attention][aria-pressed=true]{background:color-mix(in srgb,var(--warn) 11%,transparent)}
+@keyframes tt-revolve{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){
+  #treeInner.tt-signals-on .tt-stats .tt-turn,
+  #treeInner.tt-signals-on .tt-line[data-seen] .tt-turn{
+    animation:tt-revolve 1.04s linear var(--tt-offset,0s) infinite;
+  }
+  #treeInner.tt-signals-on .tt-turn.tt-attention{animation-duration:2.6s}
+}
+@container (max-width:400px){
+  #treeInner .tt-stats button[data-tm],#treeInner .tt-name .tt-state:not(:empty){gap:3px}
+  #treeInner .tt-signal,#treeInner .tt-name .tt-state .tt-signal{width:13px;height:13px}
+}
+
+
+/* Room for the workboard while a side conversation is open. */
+body[data-view=workboard] #pane-workboard.view-pane {
+ overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;
+ overscroll-behavior-y:contain;scroll-padding-block:12px;scrollbar-gutter:stable;
+}
+#pane-workboard .allWork{flex:none;min-width:0;height:auto;max-height:none;overflow:visible;padding:clamp(12px,2.1vw,28px)}
+.orbitDesk[data-fit] {--fit-pad:16px;--fit-gap:12px;--fit-ring:62px;--fit-heading:15px;--fit-task:11px;--fit-space:12px;min-width:0}
+.orbitDesk[data-fit=roomy]{--fit-pad:22px;--fit-gap:16px;--fit-ring:76px;--fit-heading:17px;--fit-task:14px;--fit-space:18px}
+.orbitDesk[data-fit=compact]{--fit-pad:12px;--fit-gap:9px;--fit-ring:51px;--fit-heading:14px;--fit-task:8px;--fit-space:8px}
+.orbitDesk[data-fit=tight]{--fit-pad:9px;--fit-gap:7px;--fit-ring:44px;--fit-heading:13px;--fit-task:6px;--fit-space:6px}
+.orbitDesk[data-fit]>.odGrid:not([hidden]){
+ display:grid!important;grid-template-columns:repeat(var(--fit-columns),minmax(0,1fr))!important;
+ grid-auto-flow:row;gap:var(--fit-gap)!important;align-items:start;overflow:visible
+}
+.orbitDesk[data-fit]>.odGrid>.odMember{padding:var(--fit-pad)!important;min-width:0;box-sizing:border-box;max-width:100%;height:auto;max-height:none}
+.orbitDesk[data-fit] .odTop{gap:var(--fit-gap)}
+.orbitDesk[data-fit] .odTop .odRing{inline-size:var(--fit-ring);block-size:var(--fit-ring);margin:0;flex:none}
+.orbitDesk[data-fit] .odRing b{inline-size:calc(var(--fit-ring)*.5);block-size:calc(var(--fit-ring)*.5)}
+.orbitDesk[data-fit] .odRing b img{width:80%!important;height:80%!important;object-fit:contain}
+.orbitDesk[data-fit] .odTop .odInfo strong{font-size:var(--fit-heading);line-height:1.26}
+.orbitDesk[data-fit][data-no-wave] .odTop .odWave{display:none}
+.orbitDesk[data-fit] .odInfo .odState{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+.orbitDesk[data-fit] .odList .odTask:not(.odOut){margin-top:var(--fit-space);padding:var(--fit-task);gap:6px;grid-template-columns:18px minmax(0,1fr);border-radius:11px}
+.orbitDesk[data-fit] .odTask span{font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:normal}
+.orbitDesk[data-fit=roomy] .odTask span{font-size:14px}
+.orbitDesk[data-fit] .odTask[data-foldable]{cursor:pointer}
+.orbitDesk[data-fit] .odTask[data-foldable]:focus-visible{outline:2px solid var(--tone);outline-offset:1px}
+.orbitDesk[data-fit]:not([data-fit=roomy]) .odTask[aria-expanded=false] span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.orbitDesk[data-fit] .odTask[aria-expanded=true] span{display:block;overflow:visible}
+.orbitDesk[data-fit] .otRows:not([hidden]){overflow-wrap:anywhere;max-height:none;height:auto}
+.orbitDesk[data-fit] .otRow span[hidden]{display:none!important}
+.orbitDesk[data-fit] .otRow{row-gap:2px;column-gap:6px}
+.orbitDesk[data-fit][data-smallcard] .otCap{flex-wrap:wrap;justify-content:space-between}
+.orbitDesk[data-fit][data-smallcard] .otCap b{flex:1 0 100%;font-size:14px}
+.orbitDesk[data-fit][data-smallcard] .otRows:not([hidden]){padding:8px}
+.orbitDesk[data-fit][data-smallcard] .odList .odTask:not(.odOut){display:block}
+.orbitDesk[data-fit][data-smallcard] .odTask strong{display:none}
+.orbitDesk[data-fit]:is([data-fit=compact],[data-fit=tight]) .odMember{border-radius:16px}
+.orbitDesk[data-fit]:is([data-fit=compact],[data-fit=tight]) .odTop .odRing .otBtn{bottom:-6px!important;left:-6px!important}
+.orbitDesk[data-fit]:is([data-fit=compact],[data-fit=tight]) .odMember:has(.boardStepDetail) .odList .odTask[data-current="0"]{display:none!important}
+#pane-workboard .orbitDesk[data-fit] .odMember .wbJump{margin-top:var(--fit-space);min-height:28px;padding:4px 10px;max-width:100%}
+#pane-workboard .orbitDesk[data-fit] .boardStepDetail{margin-top:6px}
+#pane-workboard .orbitDesk[data-fit] .boardStepRows button{white-space:normal;overflow-wrap:anywhere}
+#pane-workboard .orbitDesk[data-fit] .odHeader{flex-wrap:wrap}
+#pane-workboard .orbitDesk[data-fit=tight] .odHeader{margin-bottom:6px}
+#pane-workboard .orbitDesk[data-fit=tight] .odList .odTask[aria-expanded=false] span{-webkit-line-clamp:1}
+#pane-workboard .orbitDesk[data-fit=tight] .odMember:not(:has(.boardStepDetail)) .wbJump{background:transparent;color:var(--tone);border:0;padding:3px 6px}
+@media (max-width:480px){
+ #pane-workboard .allWork{padding:10px}
+ #pane-workboard .boardLead{padding-bottom:8px;gap:5px 10px}
+ #pane-workboard .boardLead strong{font-size:17px}
+ #pane-workboard .boardLead span{font-size:12px}
+}
+.orbitDesk[data-fit] .odTask[data-foldable] span{white-space:normal;text-overflow:clip}
+.orbitDesk[data-fit] .odTask[aria-expanded=false] span{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--fit-lines,2);overflow:hidden
+}
+.orbitDesk[data-fit=roomy] .odTask[aria-expanded=false] span{-webkit-line-clamp:4}
+.orbitDesk[data-fit] .odTask[aria-expanded=true] span{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;white-space:normal!important;max-height:none!important}
+#pane-workboard .orbitDesk[data-fit=tight] .odList .odTask[aria-expanded=false] span{-webkit-line-clamp:var(--fit-lines,1)}
+#pane-workboard .orbitDesk[data-dense-row] .odMember:not(:has(.boardStepDetail)){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px
+}
+#pane-workboard .orbitDesk[data-dense-row] .odMember:not(:has(.boardStepDetail)) .wbJump{grid-area:1/2;margin:0;font-size:12px}
+#pane-workboard .orbitDesk[data-dense-row] .odMember:not(:has(.boardStepDetail)) :is(.otRows,.odList){grid-column:1/-1}
+#pane-workboard .orbitDesk[data-dense-row] .odWave{display:none}
+#pane-workboard .orbitDesk[data-dense-row] .odList .odTask:not(.odOut){margin-top:4px;padding-block:4px}
+.orbitDesk[data-fit] .odTask[data-foldable][aria-expanded=true]{cursor:zoom-out}
+/* Outgoing cards float above their own cell, never over the first member. */
+.orbitDesk[data-fit]>.odGrid{position:relative}
+#pane-workboard .allWork{overflow-x:clip;overflow-y:visible}
+
+/* Preserve the identity in the centre while the activity arc moves. */
+.odRing> b,.odRing>b>img{border-radius:50%!important}
+.odRing>b img{object-fit:contain!important}
+.orbitDesk .odRing b{isolation:isolate}
+.orbitDesk .odRing b img{max-width:100%;max-height:100%}

@@ -11,7 +11,7 @@ final class LiveUpdates {
     private var dirty=false
     private func paths()->[String] {
         let h=ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory()
-        return ["/Library/Application Support/Alma HUD/rooms","/Library/Application Support/alma","/AI-Collab/模型外观","/AI-Collab/群聊","/AI-Collab/独立审阅","/AI-Collab/Cursor","/Library/Application Support/AgentHUDPrivate","/Library/Application Support/local.aicollab.hudchat/thread-notes","/.gemini/antigravity-agent-hud/brain"].map{h+$0}
+        return ["/Library/Application Support/Alma HUD/rooms","/Library/Application Support/alma","/AI-Collab/模型外观","/AI-Collab/群聊","/AI-Collab/独立审阅","/AI-Collab/Cursor","/.meter","/Library/Application Support/local.aicollab.hudchat/thread-notes","/.gemini/antigravity-agent-hud/brain"].map{h+$0}
     }
     func start(_ block:@escaping ()->Void) {
         if started{return};started=true;action=block

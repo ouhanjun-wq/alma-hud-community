@@ -416,7 +416,12 @@
       : slots.length ? '已完成' : results.length ? '执行待核' : '待分配';
     const assignmentSource = open ? (open.status === 'planned' ? '派单计划' : '派单回执，未核实开工')
       : slots.length ? '同版结果槽位' : results.length ? '未核实回执' : '暂无凭证';
-    return { assignmentPhase, assignmentSource, assignmentRunId:open?.runId || latest?.runId || '', plannedSlots,
+    const last = results.at(-1);
+    const terminal = {failed:'failed', rejected:'failed', blocked:'unknown', unknown:'unknown', superseded:'unknown'};
+    const previousPlan = last && results.filter(r => r.runId === last.runId && r.plannedSlots?.length).at(-1);
+    const lastAttempt = previousPlan && Object.hasOwn(terminal, last.status)
+      ? {run:last.runId, phase:terminal[last.status], lanes:previousPlan.plannedSlots} : null;
+    return { lastAttempt, assignmentPhase, assignmentSource, assignmentRunId:open?.runId || latest?.runId || '', plannedSlots,
       runId: latest?.runId || open?.runId || '', slotKey: slots[0]?.slotKey || '', owner: slots[0]?.owner || '待分配',
       model: slots[0]?.model || '未知', slots, summary: slots.length ? '已核实执行回稿' : results.length ? '有回执，执行待核' : '暂无执行凭证' };
   }
@@ -1031,9 +1036,11 @@
             const weight = el('span', 'weight');
             weight.append(el('strong', 'pct', r.pct + '%'), (r.manual ? '手动 ' : '建议 ') + r.score + ' 分 · ' + (r.manual?.reason || r.reason));
             row.append(weight);
-            const assignment = snap?.items.find(x => x.id === item.id);
-            if (assignment && assignment.assignmentPhase !== '待分配')
-              row.append(el('span','weight','执行分工 · ' + assignmentLine(assignment)));
+          }
+          const assignment = snap?.items.find(x => x.id === item.id);
+          if (assignment && assignment.assignmentPhase !== '待分配') {
+            const team = window.HUDWorkbook?.memberTree?.(assignment, identity);
+            row.append(team || el('span','weight','执行分工 · ' + assignmentLine(assignment)));
           }
           tree.append(row);
         }

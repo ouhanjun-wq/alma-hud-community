@@ -3,6 +3,7 @@ import {AsyncLocalStorage} from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import {legion} from './bridge/legion';
 import path from 'node:path';
+import { Edge, edgePanel } from './bridge/edge';
 import { AgentHudClient } from './bridge/agentHudClient';
 import { HudChatClient } from './bridge/hudChatClient';
 import { RealtimeAggregator, type HudSuiteConfig } from './bridge/realtimeAggregator';
@@ -39,6 +40,8 @@ export async function activate(context: any) {
   const inlineAvatars = loadAvatarDataUrls(avatarsDir);
 
   const agentHud = new AgentHudClient(logger);
+  const edge = new Edge(logger);
+  try {edge.start()} catch {logger.warn("桌面组件不可用，工作台继续运行")}
   const hudChat = new HudChatClient();
   const desktopRelay = new DesktopRelayBridge(context.extensionPath);
   // Only an in-process capability may describe identity, ACLs or billable models.
@@ -148,6 +151,7 @@ export async function activate(context: any) {
   const localServer = new LocalServer({
     shelf:storage.local,
     liveUsage:()=>liveUsage,
+    onEdgeSettings:edgePanel(edge,agentHud),
     meterHealth:()=>meterHealth,
     aggregator,
     hudChat,
@@ -449,6 +453,8 @@ export async function activate(context: any) {
 
   const disposables: any[] = [];
   disposables.push(
+    commands.register('edgeStatistics',{title:'桌面 HUD · 用量与会话',handler:()=>edge.open('statistics')}),
+    commands.register('edgeSettings',{title:'桌面 HUD · 外观与位置',handler:()=>edge.open('settings')}),
     commands.register('showMeter',{title:'查看会话趋势',handler:()=>{
       panel.show();panel.postMessage({type:'show-meter',value:liveUsage});return {ok:true};
     }}),
@@ -661,6 +667,7 @@ export async function activate(context: any) {
       aggregator.dispose();
       localServer.dispose();
       hudChat.dispose();
+      edge.dispose();
       agentHud.dispose();
       panelMsgSub?.dispose?.();
       for (const d of disposables) { try { d?.dispose?.(); } catch {} }

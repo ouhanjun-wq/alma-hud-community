@@ -1,3 +1,14 @@
+# 5.0 安装与升级
+
+[观看 65 秒宣传片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4) · [Mac 下载](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-macOS-arm64.dmg) · [Windows x64 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-Windows-x64.zip) · [技能与素材包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip)
+
+Mac 需要 Apple 芯片与 macOS 15 或以上。将应用拖入应用程序目录。临时签名，未公证。Windows x64 完整解压后打开 Alma.exe，需要 WebView2，未签名，已校验 ZIP 结构，尚未在 Windows 真机复测。客户端沿用 4.1 原生基础组件，部分底层版本显示仍为 4.1。请保留系统安全保护。
+
+
+[完整报告](docs/releases/5.0.0.md)
+
+## 旧版说明
+
 # Mac 与 Windows 安装指南
 
 [下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Showcase.html)
@@ -269,3 +280,5 @@ bash scripts/smoke-mac.sh "$HOME/Applications/Alma HUD Community"
 [组件与数据边界](docs/architecture.md) · [来源与许可](docs/attribution.md) · [记忆示例](examples/MEMORY.example.md) · [可选协作技能](examples/skills)
 
 examples 里的示例不会自动安装。按自己的工作流编辑后，可将需要的技能文件夹放到本版 profile/.config/alma/skills 下。请勿分享密钥、配对链接、真实对话或私人批注。
+
+[![Powered by Alma](https://alma.now/badge.svg)](https://alma.now)

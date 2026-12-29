@@ -45,7 +45,7 @@ def index():
             a=json.loads(p.read_text()); archives['cursor:'+a['session']]=(p.parent,a)
         except Exception:continue
     try:
-        with db(SUP/'app.agenthud.mac/ingestion.sqlite') as c:
+        with db(HOME/'.meter/ingestion.sqlite') as c:
             for src,uid,path,h in c.execute('select s.source,s.session_id,s.canonical_path,i.head from session_mapping s join ingestion_logs i on s.canonical_path=i.path'):
                 if src not in ('codex','antigravity','cursor') or not h:continue
                 x=json.loads(h)
@@ -69,7 +69,7 @@ def index():
             row['usage']={k:u.get(n,0) for k,n in [('input','inputTokens'),('output','outputTokens'),('read','cacheReadTokens'),('write','cacheWriteTokens')]}
             row['total']=sum(row['usage'].values())
     try:
-        with db(SUP/'AgentHUDPrivate/conversations.sqlite') as c:
+        with db(HOME/'.meter/conversations.sqlite') as c:
             for sender,target in c.execute('SELECT DISTINCT from_session,to_session FROM exchange WHERE length(words)>0'):
                 for key,peer in [(sender,target),(target,sender)]:
                     if key in data:
@@ -103,7 +103,7 @@ def files(s):
     return result
 def exchanges(uid):
     try:
-        with db(SUP/'AgentHUDPrivate/conversations.sqlite') as c:
+        with db(HOME/'.meter/conversations.sqlite') as c:
             c.row_factory=sqlite3.Row
             return [dict(x) for x in c.execute(
                 'select id,from_session,to_session,from_source,to_source,words,sent_at_ms,reply_to from exchange '
@@ -255,13 +255,13 @@ def handle(key):
     if key=='list':
         result={'rows':[{k:v for k,v in x.items() if not k.startswith('_')} for x in sorted(a.values(),key=lambda x:-x['ts'])]}
         try:
-            with db(SUP/'app.agenthud.mac/ingestion.sqlite') as c:result['periods']=metrics.periods(c)
+            with db(HOME/'.meter/ingestion.sqlite') as c:result['periods']=metrics.periods(c)
         except (OSError,sqlite3.Error):pass
         return result
     if key not in a:return {'error':'会话已变动，请刷新列表。'}
     result=detail(a[key],a)
     try:
-        with db(SUP/'app.agenthud.mac/ingestion.sqlite') as c:result['trend']=metrics.detail(c,a[key])
+        with db(HOME/'.meter/ingestion.sqlite') as c:result['trend']=metrics.detail(c,a[key])
     except (OSError,sqlite3.Error):pass
     return result
 if __name__=='__main__':
