@@ -1,14 +1,18 @@
-# 4.0.1 · 工作台与阅读界面
+# 4.1.0 · 工作台与阅读界面
 
-[完整客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg) · [安装说明](../../README-native.md) · [3.1 图文介绍](../olio/) · [安装包摘要](SHA256.txt)
+[完整客户端](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-macOS-arm64.dmg) · [安装说明](../../README-native.md) · [3.1 图文介绍](../olio/) · [安装包摘要](SHA256.txt)
 
-右上画框切换原主题与暮景。左侧四格打开导航，三条刻线打开筛选。会话阅读栏中的专注、对照和工具共用一组图标。需要更多空间时开启专注，随时可退出。状态动画遵循工作台增强动效、电源与减少动态设置。关系图中的连线保留方向。
+右上画框切换原主题与暮景。左侧四格打开导航，标题旁直接进工作板，漏斗打开筛选。会话阅读栏中的专注、对照和工具共用一组图标。需要更多空间时开启专注，随时可退出。状态动画遵循工作台增强动效、电源与减少动态设置。关系图中的连线保留方向。
 
-## 实测范围
+## [4.1 验收与范围](../../docs/releases/4.1.0.md)
+
+以下为历史测试记录，安装包以本页顶部校验文件为准。
+
+## 旧版实测范围
 
 - 模型头像使用安装包内资源。1440、390、320 像素宽的模拟会话中，四种标志在 28 像素框内均约为 20 像素。
 
-- 4.0.1 镜像 369,471,498 字节。arm64，CFBundleVersion 3105。底层 Alma 0.4.3183，社区数据目录沿用 2.1 路径，插件内部清单仍为 2.1.2。
+- 旧版镜像 369,471,498 字节。arm64，CFBundleVersion 3105。底层 Alma 0.4.3183，社区数据目录沿用 2.1 路径，插件内部清单仍为 2.1.2。
 - 在同一台 Mac 的隔离资料目录中完成原生启动自检、内置后端和 HUD 健康检查。镜像通过验证，挂载后复制应用，检查临时签名，并核对四份 Web 资源及会话桥接文件。
 - 用模拟数据检查 320、390、800、1280 宽度下的筛选、画布尺寸、键盘关闭、筛选保留、时间回溯、示例群聊与讨论入口。Mac WebKit 离屏检查覆盖工作台与独立阅读页的主题切换。未连真实模型，未测全新 Mac 的首次运行。未获 Apple 公证。
 - 本目录 web/ 是本次发布的社区界面。原生界面增量见 [olio/native](../olio/native/)，原始动效与四视图小样分别保留在 [motion.html](motion.html) 与 [views.html](views.html)。
@@ -36,7 +40,7 @@
 [观看旧聊天切换](../flight/pulse.mp4)
 
 
-[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Showcase.html)
+[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Showcase.html)
 
 在 HUD 工作台打开「思维流」，展开右上角工具，选择「外观与通道 → 协作技能 → 离线演练」。用模拟任务试一遍分工、回稿、独立复核与归档，全程不调用模型。
 
@@ -45,4 +49,4 @@
 
 打开 **HUD 会话 → AI 协作 → 新建群聊 → 开会与回稿**。第一轮可选本机规则检查。要看真实模型回稿，启动本机 Ollama 并准备至少两个聊天模型。选择成员，核对允许分享的内容，再确认派单。
 
-[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Learning.html)
+[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Learning.html)

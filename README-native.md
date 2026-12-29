@@ -1,18 +1,25 @@
 # Mac 与 Windows 安装指南
 
-[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Showcase.html)
+[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Showcase.html)
 
 Mac 适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 为未签名预览版，需 WebView2。请保留系统安全保护。
 
-## 4.0.1 · 实时工作板
+## 4.1.0 · 谁在工作，谁在等你？
 
-点工作台左上角四格标志，在「思维流」旁选「工作板」。这里汇总当前能读到的单聊、群聊和子任务，不必先进入某个群。同一模型在不同会话工作时分开显示。点头像左下角的小仪表可看计时和已上报用量。没有步骤起始记录时，从首次观察计时，缺失用量显示为横线。
+打开侧栏或全局工作台，直接点标题旁的 **工作板**。从「思维流」进来就回到思维流，从「HUD 会话」进来就回到会话。点「返回原处」即可。
 
-- 在会话页直接使用工作板、查找和可用的对照入口。宽屏还显示文件和用量，窄屏将它们收进「更多」。
-- 从入口展开工作板弹窗、设置和详情，关闭时回到触点。保留原有动效开关，电池模式或系统减少动态效果时简化。
-- 近五分钟结束的任务可在工作板回查，点「返回原群」查看回执。状态仅覆盖已连接、可识别的来源，不能把回稿视为验收完成。
+[![侧栏的常驻工作板入口，使用测试数据](https://github.com/ouhanjun-wq/alma-hud-community/raw/v4.1.0/docs/releases/410-visible.jpg)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/LiveBoard.html)
 
-[体验离线工作板](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/LiveBoard.html) · [Windows 首用检查](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52422465814)
+| 你想做什么 | 在哪里操作 |
+| --- | --- |
+| 找正在执行的任务 | 工作板按会话显示单聊和群聊。宽度足够时，入口同时显示工作数和待核数。 |
+| 先处理卡住的任务 | 点等待提示定位卡片，再点头像旁的小仪表，查看可用的时间和用量。 |
+| 找刚才的回稿 | 近五分钟优先展示，展开「更多结束记录」可查近半小时。核对群名、轮次、首稿和互评后回原群。 |
+| 切换视图或找设置 | 左上标志切页面，精读流、全景画布、星轨切换当前视图。思维流中点漏斗筛选、齿轮打开设置、省略号找更多工具。 |
+
+仅显示已接入且可识别的活动。连接异常时请先核对来源，恢复连接不会自动重发。演示任务使用模拟数据。
+
+[完整报告](https://github.com/ouhanjun-wq/alma-hud-community/blob/main/docs/releases/4.1.0.md) · [离线试用](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/LiveBoard.html) · [Windows 验收日志](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52431217201) · [历次更新](https://github.com/ouhanjun-wq/alma-hud-community/blob/main/CHANGELOG.md)
 
 ## 4.0 基础功能
 
@@ -38,9 +45,9 @@ Windows Server 2022 上已验证原生窗口、内置后端、工作台读数与
 
 在 HUD 工作台打开「思维流」，展开右上角工具，选择「外观与通道 → 协作技能 → 离线演练」。用模拟任务试一遍分工、回稿、独立复核与归档，全程不调用模型。 [技能说明](studio/skills/) · [平台源码](studio/platforms/)
 
-# 在 Mac 上安装 Alma × HUD Community 4.0.1
+# 在 Mac 上安装 Alma × HUD Community 4.1.0
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.1.0/Alma-HUD-Community-4.1.0-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
 
 ## 第一次看思维流
 
@@ -60,11 +67,11 @@ Windows Server 2022 上已验证原生窗口、内置后端、工作台读数与
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-4.0.1-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-4.1.0-macOS-arm64.dmg
 ```
 
 ```text
-9fc35ddd364b519b849372252c40f58334ed4212d0338a01ddf68ac9eb13337c
+0df66573b2f3660a13af69f63774c5391316d62c6158d3079939e4a25a4e7c79
 ```
 
 ## 换机与升级
@@ -105,7 +112,7 @@ shasum -a 256 Alma-HUD-Community-4.0.1-macOS-arm64.dmg
 
 ## 版本号
 
-社区发行版 **4.0.1** 基于 [Alma 0.4.3183](https://github.com/yetone/alma/tree/b4ce070aae1bc185bdd2274d4d975828ed06f9cc)。访达显示社区版 4.0.1，构建号 4001。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.0.1)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **4.1.0** 基于 [Alma 0.4.3183](https://github.com/yetone/alma/tree/b4ce070aae1bc185bdd2274d4d975828ed06f9cc)。访达显示社区版 4.1.0，构建号 4100。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.1.0)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---

@@ -898,6 +898,14 @@
     } else if (msg.type === 'hud-locate') {
       if(msg.taskId&&window.hudWorkspace&&ev.origin===location.origin){
         window.hudWorkspace.routeTo(msg.taskId,msg.eventId,msg.sessionId)
+        if(typeof msg.boardRound==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(msg.boardRound)){
+          let tries=0;const roomId=msg.taskId,roundID=msg.boardRound
+          const locate=()=>{
+            if(document.hidden||document.body.matches('.locked,.protected')||document.querySelector('dialog[open]'))return
+            if(typeof current!=='undefined'&&current?.id===roomId&&current.group){window.openRound?.(current,0,roundID);return}
+            if(++tries<24)setTimeout(locate,100)
+          };setTimeout(locate,120)
+        }
         return
       }
       if (msg.taskId && typeof window.taskNoteDone !== 'undefined') {
@@ -2283,7 +2291,7 @@ function clear(){layout?.abort();clearTimeout(timer);generation++;main.replaceCh
 const note=(p,s)=>el(p,'div',s,'muted'),row=p=>el(p,'div','','rr')
 function input(root,hint,value=''){const t=el(root,'textarea');t.placeholder=hint;t.setAttribute('aria-label',hint);t.rows=3;t.maxLength=12000;t.value=value;return t}
 function option(s,k,v){const o=el(s,'option',v);o.value=k;return o}
-async function groupPanel(){
+async function groupPanel(targetRound){
  const gen=clear(),key=room; parent.postMessage({goalRoom:key},location.origin)
  const send=async(op,more={})=>{
   const res=await fetch('/api/group-checks',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.__HUDCHAT_SHIM__.token},body:JSON.stringify({room:key,op,...more})})
@@ -2424,13 +2432,22 @@ async function groupPanel(){
    if(t){
     for(const [i,item] of [...records].reverse().entries()){
      const wrap=i?disclosure(recent,'第 '+(records.length-i)+' 轮 · '+item.topic.slice(0,30)):recent
-     el(wrap,'h3',item.topic);note(wrap,'回稿待你核验 · 不代表已采纳')
+     const roundHeading=el(wrap,'h3',item.topic)
+     const draftCount=item.rows.filter(x=>x.draft).length,reviewCount=item.rows.filter(x=>x.review).length
+     const review=item.mode==='checks'?'本机规则检查':draftCount<item.rows.length&&!reviewCount?'互评未开始':'互评 '+reviewCount+'/'+item.rows.length
+     note(wrap,'第 '+(records.length-i)+' 轮 · '+item.id.slice(-6)+' · 首稿 '+draftCount+'/'+item.rows.length+' · '+review)
+     note(wrap,'回稿待你核验 · 不代表已采纳')
+     if(targetRound===item.id){
+       if(i)wrap.open=true
+       roundHeading.tabIndex=-1;requestAnimationFrame(()=>{if(valid()&&roundHeading.isConnected){roundHeading.focus({preventScroll:true});roundHeading.scrollIntoView({block:'center'})}})
+       targetRound=null
+     }
      if(item.interrupted)note(wrap,'运行中断。请核对原单，不会自动补发。')
      for(const x of item.rows){
       if(!x.draft&&!x.review)continue
       const card=el(wrap,'div','','duty');el(card,'strong',x.name+' · '+x.state,'agent');note(card,x.job)
       if(x.draft)el(card,'div',x.draft,'text')
-      if(x.review){el(card,'strong','交叉复核','agent');el(card,'div',x.review,'text')}
+      if(x.review){el(card,'strong','交叉复核','agent');if(x.partialPeer)note(card,'仅复核首稿前 3500 个字符，后文未参与本轮。');el(card,'div',x.review,'text')}
      }
     }
     if(t.running)button(recent,'停止本轮',async()=>{await send('cancel',{id:t.id})})
@@ -2440,7 +2457,7 @@ async function groupPanel(){
   board.board.dataset.paused='0'
   if(t?.running)timer=setTimeout(refreshRound,900)
  }
- paint(cfg.records)
+ paint(cfg.records);if(targetRound)warn.textContent='对应轮次不可用，未自动选择其他记录。'
 }
 
 // Procedural signatures, in a shared 80-unit coordinate system.
@@ -2607,7 +2624,7 @@ function odClocks(board,cards,add){
  return function sync(rows,s={}){
   clearInterval(timer)
   function paint(){
-   if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
+   if(opened&&!opened.btn.isConnected)opened.close();if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
    let running=false
    const now=s.now??Date.now()
    rows.forEach((p,i)=>{
@@ -2674,7 +2691,7 @@ function odClocks(board,cards,add){
       dot.setAttribute('opacity',tokens>0&&j<Math.ceil(Math.log2(1+tokens/100))?1:.19);dots.append(dot)
      }
     }
-    const lines=data.map(x=>[x.name+(x.live?' · 进行中':''),fmt(x.d),rate(x.n,x.d)+' tok/s',count(x.n)+' tokens'])
+    const lines=data.map(x=>[x.name+(x.live?(x.name==='等待观察'?' · 等待中':' · 进行中'):''),fmt(x.d),rate(x.n,x.d)+' tok/s',count(x.n)+' tokens'])
     if(i<s.size||s.size==null)for(const step of p.steps)if(!data.some(x=>x.stage===step.key))lines.push([step.name,step.done?'未记录':'待开始','—','—'])
     const sig=JSON.stringify([lines,total,tokens]);if(c.clock.sig===sig)return
     c.clock.sig=sig;list.replaceChildren()
@@ -2818,7 +2835,7 @@ function odLenses(board,header,grid,toggle,add,voices){
    }
   }else if(members.length){
    const focused=rows.find(x=>x.key===selected)
-   const cnt=members.length
+   const cnt=members.length;group.dataset.many=cnt>6?'1':'0'
    const centre=make(group,'div','ovCore')
    make(centre,'b','',rows.filter(r=>r.done).length+' / '+rows.length)
    make(centre,'small','','已收步骤')
@@ -2949,7 +2966,7 @@ function workbench(rootNode){
   const frame=JSON.stringify([round,participants])
   if(previousFrame===frame)return syncClocks(participants,source)
   previousFrame=frame
-  if(lastRound!==round){for(const m of cards.values())m.orbit.destroy();grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
+  if(lastRound!==round){for(const m of cards.values()){m.clock?.close();m.orbit.destroy()}grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
   const logs=[],keys=new Set();let total=0,count=0
   participants.forEach((p,i)=>{
    const key=p.id+'-'+i;keys.add(key)
@@ -3033,7 +3050,7 @@ function workbench(rootNode){
     if(priorHeight!==finalHeight)c.list.animate([{height:priorHeight+'px'},{height:finalHeight+'px'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
    }
   })
-  for(const [k,c] of cards)if(!keys.has(k)){c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
+  for(const [k,c] of cards)if(!keys.has(k)){c.clock?.close();c.box.classList.add('odLeaving');c.box.inert=true;c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
   syncClocks(participants,source)
   title.textContent='协作进度 · '+participants.length+' 位'
   const label=count+' / '+total
@@ -3066,8 +3083,8 @@ function updateNativeDesk(desk,v){
 
 styles.textContent+=".orbitDesk .odHeader{flex-wrap:wrap;gap:7px}\n.orbitDesk .ovShell[hidden]{display:none!important}\n.orbitDesk .ovShell{--ovline:color-mix(in srgb,currentColor 14%,transparent);--ovfog:color-mix(in srgb,currentColor 5%,transparent);border-radius:20px;border:1px solid var(--ovline);background:linear-gradient(130deg,#fff3d709,transparent),var(--ovfog);margin:0 0 14px;isolation:isolate;box-shadow:inset 0 1px #fff1,0 10px 26px #1009070d;overflow:hidden;transform-origin:50% 50%;color:inherit}\n.orbitDesk button.ovKey,.orbitDesk .ovShell button{display:inline-flex;align-items:center;justify-content:center;margin:0;height:auto;font:inherit;font-size:12px;line-height:1.5;min-width:0;padding:6px 11px;border-radius:20px;background:transparent;border:0;color:inherit;cursor:pointer;box-shadow:none;white-space:normal}\n.orbitDesk button.ovKey{border:1px solid color-mix(in srgb,currentColor 20%,transparent);gap:5px}\n.orbitDesk button.ovKey:before{content:'';width:12px;height:9px;box-shadow:inset 0 0 0 1.4px;border-radius:3px;transform:rotate(-10deg);border-bottom:2px double currentColor}\n.orbitDesk button.ovKey[aria-expanded=true],.orbitDesk button.ovMode[aria-pressed=true]{color:var(--bg,#332c24);background:var(--text,#f2e9d9);font-weight:600}\n.orbitDesk .ovTop,.orbitDesk .ovMeta,.orbitDesk .ovTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}\n.orbitDesk .ovTop{padding:10px 13px;justify-content:space-between;border-bottom:1px solid var(--ovline)}\n.orbitDesk .ovTabs{padding:3px;border:1px solid var(--ovline);border-radius:22px;gap:2px}\n.orbitDesk .ovMeta strong{font-size:13px;overflow-wrap:anywhere}\n.orbitDesk .ovStatus{color:var(--tone,inherit);font-size:11.5px;margin-left:auto}\n.orbitDesk .ovDim{color:var(--odDim);font-size:11.5px}\n.orbitDesk .ovStage{max-height:380px;overflow:auto;overscroll-behavior:contain}\n.orbitDesk .ovMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(213px,100%),1fr));gap:8px;padding:12px}\n.orbitDesk .ovLane{min-width:0;padding:12px;border-radius:14px;border:1px solid var(--ovline);background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 70%),var(--ovfog)}\n.orbitDesk .ovLane>.ovMeta{padding:0 2px 6px}\n.orbitDesk button.ovStep{display:grid!important;width:100%;grid-template-columns:14px auto 1fr;justify-items:start;align-items:center;gap:6px;padding:6px 3px;text-align:left;border-radius:8px}\n.orbitDesk .ovStep .ovDim{justify-self:end}\n.orbitDesk .ovDot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:12px;height:12px;color:var(--tone);border:1px solid var(--ovline);font-size:11px}\n.orbitDesk .ovText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;line-height:1.6;grid-column:1/-1;min-width:0;max-width:100%}\n.orbitDesk .ovText.ovFull{display:block;max-height:170px;overflow:auto;white-space:pre-wrap}\n.orbitDesk button.ovRow{display:grid!important;width:100%;padding:12px 15px;border-radius:0;border-bottom:1px solid var(--ovline);gap:4px;text-align:left;justify-content:stretch}\n.orbitDesk .ovRow strong,.orbitDesk .ovLane strong{color:var(--tone)}\n.orbitDesk .ovShell button:hover{box-shadow:inset 0 0 0 1px var(--ovline)}\n.orbitDesk .ovShell [data-pick][aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,transparent);box-shadow:inset 0 0 0 1px var(--tone)}\n.orbitDesk .ovFoot{padding:10px 14px;border-top:1px solid var(--ovline);font-size:12px}\n.orbitDesk .ovFoot .ovText{margin-top:7px}\n.orbitDesk button.ovRead{background:var(--ovfog);border:1px solid var(--ovline);padding:3px 9px}\n.orbitDesk .ovStars{position:relative;min-height:258px;background:radial-gradient(ellipse at center,#e9c89a15,transparent 63%),radial-gradient(var(--ovline) .65px,transparent .95px) 0 0/19px 19px}\n.orbitDesk .ovStars>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n.orbitDesk .ovCore,.orbitDesk button.ovStar{position:absolute;transform:translate(-50%,-50%);flex-direction:column;text-align:center;gap:3px}\n.orbitDesk .ovCore{left:50%;top:50%;display:flex;justify-content:center;align-items:center;aspect-ratio:1;width:70px;border-radius:50%;background:var(--bg,#302b26);box-shadow:inset 0 1px #ffecca40,0 0 30px #dbbc8820;border:1px solid var(--ovline)}\n.orbitDesk button.ovStar{width:min(180px,31%);border-radius:14px;padding:6px 3px;line-height:1.4;background:color-mix(in srgb,var(--bg,#302b26) 86%,transparent);border:1px solid color-mix(in srgb,var(--tone) 28%,transparent)}\n.orbitDesk .ovStar strong{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n.orbitDesk .ovStar small{font-size:11px;color:var(--tone)}\n.orbitDesk .ovLight{display:block;width:8px;height:8px;border-radius:50%;background:var(--tone);box-shadow:0 0 12px var(--tone),inset 0 2px 2px #fffd}\n.orbitDesk .ovShell button:focus-visible,.orbitDesk button.ovKey:focus-visible{outline:2px solid currentColor;outline-offset:-3px}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .orbitDesk:not([data-paused=\"1\"]) .ovStar[data-active=\"1\"] .ovLight{animation:ovPulse 1.85s ease-in-out infinite}\n@keyframes ovPulse{50%{transform:scale(1.32);opacity:.7}}\n}\n@container(max-width:440px){.orbitDesk .ovTop{padding:8px 5px;gap:2px}.orbitDesk .ovTop button{padding:5px 6px}.orbitDesk .ovCore{width:55px;font-size:11px}.orbitDesk .ovStage{max-height:330px}.orbitDesk .ovMeta{gap:4px}.orbitDesk button.ovStar{font-size:11px}.orbitDesk .ovStar small{font-size:10px}}\n.orbitDesk .ovLogo{display:inline-block;object-fit:contain;width:18px;height:18px;border-radius:5px;flex:none}\n.orbitDesk .ovLight:has(img){width:24px;height:24px;background:color-mix(in srgb,var(--tone) 20%,transparent);display:grid;place-items:center;box-shadow:0 0 13px color-mix(in srgb,var(--tone) 37%,transparent);outline:1px solid color-mix(in srgb,var(--tone) 45%,transparent)}\n.orbitDesk .ovPhases{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}\n.orbitDesk .ovPhase{padding:3px 7px!important}\n.orbitDesk .ovPhase[aria-pressed=true]{background:var(--ovfog);box-shadow:0 0 0 1px var(--ovline)}\n.orbitDesk button.ovMode[aria-pressed=true]{background:var(--text,#f6ecdb)!important;color:var(--bg,#332e29)!important}\n.orbitDesk .ovShell button.ovStar{background:color-mix(in srgb,var(--bg,#302b26) 92%,transparent);width:min(160px,30%);padding:9px 4px}\n.orbitDesk .ovShell button.ovStar[aria-pressed=true]{border-color:var(--tone)}\n@container(min-width:475px){.orbitDesk .ovMap[data-count=\"4\"]{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@container(max-width:480px){.orbitDesk button.ovStar strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.orbitDesk .ovStar .ovLight:has(img){width:18px;height:18px}.orbitDesk .ovStar .ovLogo{width:14px;height:14px}}\n.otRows{margin-top:6px;font-size:11px;font-variant-numeric:tabular-nums}\n.otRow{display:flex;gap:4px 8px;flex-wrap:wrap;justify-content:flex-end;padding:5px 0;border-top:1px solid #8883}\n.otRow span:first-child{margin-right:auto;color:var(--tone)}.otRows small{display:block;font-size:10.5px;color:var(--odDim)}\nbody.foldReady button.ovShortcut:not([hidden]){display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;color:inherit;background:#8881;border-radius:24px;border:1px solid #8883;padding:5px 10px;font-size:12px}\n.ovShortcut:before{content:\"\";width:10px;height:10px;border:1px solid currentColor;border-radius:3px;background:linear-gradient(90deg,transparent 40%,currentColor 40% 50%,transparent 50%);opacity:.7}\n@media(max-width:560px){body.foldReady button.ovShortcut:not([hidden]){font-size:0;gap:0;padding:7px}}\n\n.orbitDesk .odTop .odRing button.otBtn{position:absolute!important;z-index:4;left:-1px;bottom:-1px;display:grid!important;place-items:center;padding:0!important;width:26px!important;min-width:0!important;height:26px!important;min-height:0!important;background:transparent!important;box-shadow:none!important;border:0!important;cursor:pointer;border-radius:50%;color:var(--tone)!important}\n.orbitDesk .otBtn .otWatch{position:relative;display:block;width:18px;height:18px;border-radius:100%;background:color-mix(in srgb,var(--tone) 10%,var(--paper,var(--bg,#302d2b)));box-shadow:0 1px 4px #0004,inset 0 0 0 1px #ffffff24}\n.orbitDesk .odRing button.otBtn .otWatch svg,.orbitDesk .otUse svg{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;fill:none;stroke:currentColor;stroke-width:3.2;stroke-dasharray:none!important;stroke-linecap:round;color:var(--tone)!important}\n.otBtn[aria-expanded=true] .otWatch{transform:scale(1.19);outline:1px solid var(--tone)}\n.otRows:not([hidden]){padding:10px 11px;margin-top:10px;border:1px solid color-mix(in srgb,var(--tone) 20%,transparent);background:color-mix(in srgb,var(--tone) 5%,transparent);border-radius:13px}\n.otUse{display:block;position:relative;width:50px;height:15px;border-radius:20px;background:color-mix(in srgb,var(--tone) 8%,transparent);border:1px solid color-mix(in srgb,var(--tone) 21%,transparent)}\n.otUse path{stroke-width:1.5}.otUse circle{fill:currentColor;stroke:none}\n.otBtn[aria-expanded=true] .otUse,.otBtn:hover .otUse{background:color-mix(in srgb,var(--tone) 24%,transparent)}\n.otCap{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.otCap strong{font-size:20px;font-weight:500}.otCap b{margin-left:auto;color:var(--tone)}\n.otBar{display:flex;gap:3px;border-radius:12px;overflow:hidden;background:#8881;height:6px;margin:6px 0}.otBar i{background:var(--tone);border-radius:12px}\n@media(prefers-reduced-motion:no-preference){body[data-power=ac] .otWatch{transition:transform .23s}body[data-power=ac] .otRows:not([hidden]){animation:otUnfold .34s cubic-bezier(.22,.8,.22,1)}}\n@keyframes otUnfold{from{clip-path:circle(1% at 6% 0);opacity:0}to{clip-path:circle(150% at 6% 0);opacity:1}}\n@container(max-width:635px){.odTop:has(.otBtn) .odWave{display:none}}\n"
 styles.textContent+=".orbitDesk{--odDim:var(--dim,#c9c2b7);color:inherit;font-size:13px;line-height:1.55;text-align:left;margin:14px 0 18px;container-type:inline-size}\n.odHeader,.odTop{display:flex;align-items:center;gap:10px}\n.odHeader{margin-bottom:11px}.odHeader strong{font-size:14px}.odTotal,.odCount{font-variant-numeric:tabular-nums;color:var(--odDim);font-size:12px}\n.odHeader .odToggle{margin-left:auto;border:0;font-size:12px;border-radius:20px;background:#8882;color:inherit;padding:4px 12px;cursor:pointer}\n.odGrid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;align-items:start}\n.odMember{--tone:var(--day);border:1px solid color-mix(in srgb,var(--tone) 17%,transparent);background:linear-gradient(126deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 75%),#8881;border-radius:17px;min-width:0;padding:13px;box-shadow:inset 0 1px #fff1;overflow:hidden}\nbody:is(.dark,[data-theme=dark],[data-olio]) .odMember{--tone:var(--night)}\n.odRing{width:42px;height:42px;position:relative;display:grid;place-items:center;color:var(--tone);flex:none}.odRing b{font:600 17px Georgia,serif}.odRing svg{width:100%;height:100%;position:absolute;inset:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}\n.odSpin{stroke-width:1;transform-origin:center;opacity:0}\n.odInfo{flex:1;min-width:0}.odInfo strong,.odState{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.odInfo strong{font-size:14px}.odState{color:var(--odDim);font-size:12px}\n.odCount{color:var(--tone)}.odTrack{height:3px;position:relative;border-radius:4px;overflow:hidden;background:#8883;margin-top:11px}.odTrack i{height:100%;background:var(--tone);display:block}\n.odTask{overflow:hidden;display:grid;gap:4px;padding:10px 12px;margin-top:9px;border-radius:11px;background:#8881;overflow-wrap:anywhere;box-sizing:border-box}.odTask strong{font-size:12px;color:var(--tone)}.odTask span{font-size:13px}.odTask[data-current=\"0\"]{color:var(--odDim);background:transparent;padding-block:4px;display:flex;gap:10px;flex-wrap:wrap}.odTask[data-current=\"0\"] strong{color:inherit}.odArchive{margin-top:8px}.odPast{padding:8px;overflow-wrap:anywhere}.odPast div{margin-bottom:7px}.odArchive summary{cursor:pointer;color:var(--odDim)}.odMember[data-done=\"1\"]{padding-block:8px}.odMember[data-done=\"1\"] .odTrack{display:none}\n@keyframes odSpin{to{transform:rotate(360deg)}}@keyframes odFlow{from{transform:translateX(-110%)}to{transform:translateX(410%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSpin{opacity:.9;animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odTrack:after{content:'';position:absolute;top:0;left:0;width:26%;height:100%;background:linear-gradient(90deg,transparent,var(--tone),transparent);animation:odFlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odTrack i{transition:width .4s ease-out}\nbody[data-power=ac] .odReceipt{transition:stroke-dasharray .4s ease-out}}\n@container(max-width:490px){.odGrid:not([hidden]){grid-template-columns:1fr}.odHeader{gap:6px}.odTotal{font-size:11px}.odMember{padding:10px}}\n.odRing{width:60px;height:60px;margin:-4px -2px -4px -5px;isolation:isolate}\n.odRing b{position:relative;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font:600 16px Georgia,serif;color:var(--tone);overflow:hidden}\n.odRing b img{display:block!important;width:23px!important;height:23px!important;object-fit:contain!important;border-radius:50%!important;opacity:1!important;background:#f7f3ec}\n.odFire{display:none}.odMember[data-active=\"1\"] .odFire{display:inline}\n.odMember[data-done=\"1\"] .odRing{opacity:.92}\n.odMember[data-hold=\"1\"] .odRing svg{stroke-dasharray:4 5;color:var(--odDim)}\n.odMember[data-error=\"1\"] .odRing svg{color:#e69b69;stroke-dasharray:2 4}\n.odFront,.odBack{transform-origin:36px 36px}\n@keyframes odGlow{0%,100%{opacity:.68}45%{opacity:1}}\n@keyframes odFlare{0%,100%{transform:rotate(0deg) scale(.98)}50%{transform:rotate(180deg) scale(1.07)}100%{transform:rotate(360deg) scale(.98)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odFront{animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odBack{animation:odFlare calc(var(--pace)*1.55) linear infinite reverse}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odFire{animation:odGlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odRing:is([data-style=\"2\"],[data-style=\"4\"]) .odFront{animation-direction:reverse}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odRing:is([data-style=\"3\"],[data-style=\"5\"]) .odFront{animation-name:odFlare}\n}\n.orbitDesk[data-paused=\"1\"] *,.orbitDesk[data-paused=\"1\"] *:after{animation-play-state:paused!important}\n/* Per-member layout. One moving ring, one measured rail, and an ordered task list. */\n.orbitDesk .odGrid:not([hidden]){gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,287px),1fr))}\n.orbitDesk .odMember{isolation:isolate;position:relative;border-radius:22px;padding:19px 19px 15px;box-shadow:0 6px 18px #2116060c,inset 0 1px 0 #ffffff15;background:radial-gradient(ellipse at 12% -4%,color-mix(in srgb,var(--tone) 12%,transparent),transparent 56%),linear-gradient(110deg,#fff1,#8881);border:1px solid color-mix(in srgb,var(--tone) 21%,transparent);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n.orbitDesk .odMember:before{content:\"\";position:absolute;top:0;left:6%;width:75%;height:1px;background:linear-gradient(90deg,transparent,var(--tone),transparent);opacity:.65;pointer-events:none}\n.odTop{gap:14px}.orbitDesk .odRing{width:68px;height:68px;margin:-5px -1px -5px -8px}\n.orbitDesk .odRing b{width:33px;height:33px}.orbitDesk .odRing b img{width:26px!important;height:26px!important}\n.orbitDesk .odInfo strong{font-size:16px;font-weight:590;line-height:1.35;letter-spacing:-.28px}\n.odState{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.odSteps{display:flex;gap:4px;margin-top:10px;height:4px;max-width:165px}.odSteps i{position:relative;flex:1;overflow:hidden;border-radius:6px;background:#8884}.odSteps i[data-step=\"1\"]{background:var(--tone)}.odSteps i[data-step=\"2\"]{background:color-mix(in srgb,var(--tone) 24%,transparent)}\n.odMember[data-active=\"1\"] .odSteps i[data-step=\"2\"]:after{content:'';position:absolute;inset:0;width:58%;background:linear-gradient(90deg,transparent,var(--tone),transparent)}\n.odWave{display:flex;align-items:center;justify-content:center;gap:2px;width:48px;flex:none;height:31px;color:var(--tone)}\n.odWave span{border-radius:3px;display:none;width:2px;height:var(--h);background:currentColor;opacity:.9}\n.odMember[data-active=\"1\"] .odWave span{display:block}\n.odMember[data-hold=\"1\"] .odWave:before{content:'';width:5px;height:11px;border-inline:2px solid currentColor;opacity:.78}\n.odMember[data-done=\"1\"] .odWave:before{content:'';width:13px;height:7px;border-bottom:2px solid;border-left:2px solid;transform:rotate(-45deg) translate(1px,-2px)}\n.odMember[data-error=\"1\"] .odWave:before{content:'!';width:20px;height:20px;line-height:20px;text-align:center;border:1px solid;border-radius:50%;color:#df945f;opacity:1}\n.orbitDesk .odList{padding:0 0 0 1px}.orbitDesk .odTask{margin-top:17px;display:grid;grid-template-columns:23px 1fr;align-items:baseline;gap:10px;overflow-wrap:anywhere;position:relative;padding:13px 11px 13px 12px;background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 8%,transparent),#8881);border-radius:13px;box-shadow:inset 0 0 0 1px #8882}\n.orbitDesk .odTask strong{letter-spacing:.04em;font:550 12px/1.5 ui-monospace,Menlo,monospace;color:var(--tone)}\n.orbitDesk .odTask span{font-size:14px;line-height:1.67;letter-spacing:.02em;font-weight:480;min-width:0}\n.orbitDesk .odTask[data-current=\"0\"]{margin-top:5px;display:grid;grid-template-columns:23px 1fr;gap:10px;align-items:baseline;padding:8px 11px 6px 12px;background:none;box-shadow:none;color:var(--odDim)}\n.orbitDesk .odTask[data-current=\"0\"] strong{color:inherit;opacity:.8}.orbitDesk .odTask[data-current=\"0\"] span{font-size:13px;font-weight:400}\n.orbitDesk .odMember[data-done=\"1\"]{padding-block:13px}.odMember[data-done=\"1\"] .odRing{opacity:1}\n.odMember[data-hold=\"1\"] .odFire{display:inline;opacity:.38}\n@keyframes odSignal{0%,100%{transform:scaleY(.3);opacity:.53}40%{transform:scaleY(1.1);opacity:1}78%{transform:scaleY(.55)}}\n@keyframes odSweep{from{transform:translateX(-120%)}to{transform:translateX(205%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odWave span{animation:odSignal calc(var(--pace)*.64) ease-in-out var(--delay) infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSteps i[data-step=\"2\"]:after{animation:odSweep var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odMember[data-hold=\"1\"] .odBack{animation:odSpin 8s linear infinite}\nbody[data-power=ac] .odMember[data-done=\"1\"] .odReceipt{animation:odGlow 4.8s ease-in-out infinite}\nbody[data-power=ac] .odMember[data-error=\"1\"] .odBack{animation:none}\n}\n@container(max-width:520px){.orbitDesk .odGrid:not([hidden]){grid-template-columns:minmax(0,1fr)}.orbitDesk .odMember{padding:14px}.odTop{gap:9px}.orbitDesk .odRing{width:60px;height:60px}.odWave{width:36px;gap:1px}.orbitDesk .odInfo strong{font-size:15px}}\n.orbitDesk .odGrid{position:relative}\n.orbitDesk .odList{position:relative;display:flow-root;padding:0}\n.orbitDesk .odMember,.orbitDesk .odMember[data-done=\"1\"]{padding-block:19px 15px}\n.orbitDesk .odTask,.orbitDesk .odTask[data-current=\"0\"]{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:baseline;padding:11px 12px;margin:7px 0 0;position:relative;isolation:isolate;box-shadow:none;background:none;color:inherit;overflow:visible}\n.orbitDesk .odTask:first-child:not(.odOut),.orbitDesk .odTask.odOut + .odTask:not(.odOut){margin-top:14px}\n.orbitDesk .odTask span,.orbitDesk .odTask[data-current=\"0\"] span{font-size:14px;line-height:1.62;letter-spacing:.01em;font-weight:460}\n.orbitDesk .odTask:before{content:'';position:absolute;inset:0;border-radius:13px;z-index:-1;background:linear-gradient(112deg,color-mix(in srgb,var(--tone) 10%,transparent),#8881);box-shadow:inset 0 0 0 1px #8882;opacity:1}\n.orbitDesk .odTask[data-current=\"0\"]:before{opacity:0}\n.orbitDesk .odTask[data-current=\"0\"]{opacity:.7}\n.orbitDesk .odTask[data-current=\"0\"] strong{opacity:1;color:var(--odDim)}\n.orbitDesk .odTask.odOut{margin:0}\n.odTrace{position:absolute;z-index:4;pointer-events:none;background:var(--tone);width:5px;height:5px;border-radius:50%;box-shadow:0 0 7px 1px var(--tone)}\n.orbitDesk .odWave{position:relative}\n.orbitDesk .odWave:before{display:none!important}\n.orbitDesk .odWave .odGlyph{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:none;height:auto;width:auto;transform:scale(.87);animation:none!important}\n.orbitDesk .odWave .odBar{display:block}\n.orbitDesk .odMember:not([data-active=\"1\"]) .odWave .odBar{opacity:0;transform:scaleY(.12)}\n.orbitDesk .odMember[data-done=\"1\"] .odCheck,.orbitDesk .odMember[data-error=\"1\"] .odAlert,.orbitDesk .odMember[data-hold=\"1\"]:not([data-error=\"1\"]) .odHold{opacity:1;transform:none}\n.orbitDesk .odMember[data-error=\"1\"] .odAlert{color:#edab81}\n.orbitDesk .odMember .odFire{display:inline;opacity:.18}\n.orbitDesk .odMember[data-active=\"1\"] .odFire{opacity:1}\n.orbitDesk .odMember[data-hold=\"1\"] .odFire{opacity:.36}\n.orbitDesk .odMember[data-done=\"1\"] .odFire{opacity:.12}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .orbitDesk .odWave .odBar,body[data-power=ac] .orbitDesk .odWave .odGlyph,body[data-power=ac] .orbitDesk .odMember .odFire{transition:opacity .55s ease,transform .52s cubic-bezier(.22,.8,.2,1)}\nbody[data-power=ac] .orbitDesk .odTask,body[data-power=ac] .orbitDesk .odTask strong,body[data-power=ac] .orbitDesk .odTask:before{transition:opacity .58s .31s ease,color .58s .31s ease}\nbody[data-power=ac] .orbitDesk .odSteps i{transition:background-color .64s ease}\n}\n.orbitDesk .odRing canvas{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none}\n.orbitDesk .odRing b{background:color-mix(in srgb,var(--tone) 8%,transparent);box-shadow:inset 0 0 0 1px #fff2}\n";
-async function compose(){
- if(/^task:local-[a-f0-9]{32}$/.test(room))return groupPanel()
+async function compose(targetRound){
+ if(/^task:local-[a-f0-9]{32}$/.test(room))return groupPanel(targetRound)
  clear()
  el(main,'h3','说一句话，就能开会')
  note(main,'请先在插件设置中启用多人协作。在 Alma 里说「开个会，帮我把首次使用流程拆开评审」。先各自完成一个问题，收齐再讨论。桌面成员需要独立空白窗口和对应型号，遇到其他对话会暂停。')
@@ -3397,10 +3414,11 @@ async function render(id){
    o.title=x.title
  }
  const t=r.current
+ if(id&&!t&&!room.startsWith('task:local-')){warn.textContent='原轮次不可用，请核对原群。';return}
  snapshot=t||sampleRoom(current)
  pickedPair=0;savedScroll=[0,0,0]
  lensTab(viewTab,true)
- if(!t){history.parentElement.hidden=true;return compose()}
+ if(!t){history.parentElement.hidden=true;return compose(id)}
  history.value=t.id;history.hidden=r.items.length<2||!r.items.length;history.parentElement.hidden=history.hidden
  const head=el(main,'div','','titleblock')
  const pageTitle=el(head,'h3',cleanTitle(t))
@@ -3593,7 +3611,7 @@ async function render(id){
  await paint(t)
 }
 
-window.openRound=(g,startTab=0)=>{
+window.openRound=(g,startTab=0,roundID)=>{
  if(modal.open||document.body.matches('.locked,.protected')||!g?.group)return
  room=g.id;title=g.title;modal.replaceChildren()
  const head=el(modal,'div','','head'),a=row(head)
@@ -3611,7 +3629,7 @@ window.openRound=(g,startTab=0)=>{
  lens=el(modal,'div','','lens');lens.hidden=true
  document.body.append(modal);modal.showModal()
  lensTab(viewTab,true)
- render().catch(e=>warn.textContent=e.message)
+ render(roundID).catch(e=>warn.textContent=e.message)
 }
 modal.onclose=()=>{if(room.startsWith('task:local-'))window.hudSignal?.();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
 const protect=()=>new MutationObserver(()=>{if(modal.open&&!valid())modal.close()}).observe(document.body,{attributes:true,attributeFilter:['class']})
@@ -3839,6 +3857,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(focus&&!group)rail.querySelector('button')?.focus({preventScroll:true})
  }
  if(group){rail.style.setProperty('display','none','important');pinned=false}
+ if(!group){
+    pinned=false;rail.style.setProperty('display','none','important')
+    const gear=make(host,'button','quickSettings')
+    hint(gear,'外观与通道');gear.innerHTML=icon('settings')
+    gear.onclick=()=>{if(safe())q('#settingsBtn')?.click()}
+    host.insertBefore(gear,key)
+    gear.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1 2v3.6l1 2-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1-2v-3.6l-1-2 2-3.5 2 .3z"/></svg>'
+    key.innerHTML=icon('more')
+ }
  const inside=e=>[key,rail,extra].some(n=>n.contains(e.target))
  key.onclick=e=>{if(opened){close(true);soft=false}else {open(false);if(group&&focusKey&&extra.hidden){focusKey.click();if(e.detail===0)extra.querySelector('button')?.focus({preventScroll:true})}}}
  key.onpointerenter=key.onfocus=()=>{if(!opened)showTip(key)};key.onpointerleave=key.onblur=hideTip
@@ -3876,10 +3903,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    hint(key,'更多工具');key.innerHTML=icon('more')
    const st=make(document.head,'style','','.deskDirect{display:flex;gap:2px;align-items:center;flex:none}body.folio main>header .deskDirect .folioTool{display:grid!important;place-items:center;color:inherit;width:29px;height:30px;border:0;background:none;border-radius:10px;padding:0}.deskDirect .folioTool:hover{background:var(--pill)}@media(max-width:570px){body.folio main>header .deskDirect .folioTool:not(:first-child){display:none!important}}')
    const quick=make(host,'button','quickRead','对照');host.insertBefore(quick,key);hint(quick,'反驳对照')
-   const taskKey=make(host,'button','ovShortcut','工作板');host.insertBefore(taskKey,quick);hint(taskKey,'工作板');taskKey.onclick=()=>{if(!safe())return;const b=q('#round-open');if(b)b.click();else parentDoc?.querySelector('#mainSeg [data-view=workboard]')?.click()}
+   const taskKey=make(host,'button','ovShortcut','讨论');host.insertBefore(taskKey,quick);hint(taskKey,'本群讨论');taskKey.onclick=()=>{if(!safe())return;const b=q('#round-open');if(b)b.click();else parentDoc?.querySelector('#mainSeg [data-view=workboard]')?.click()}
    quick.onclick=()=>q('#heading .lensOpen')?.click()
    let previous=null
-   const sync=()=>{let a=q('#heading .lensOpen');quick.hidden=!a;taskKey.hidden=!parentDoc&&!q("#round-open")
+   const sync=()=>{let a=q('#heading .lensOpen');quick.hidden=!a;taskKey.hidden=!q("#round-open")
     if(previous!==a){previous=a;if(opened){build();anchor();if(group&&extra.hidden)focusKey.click()}}
     if(!q('#models button'))body.classList.remove('filterUp')
    }
@@ -4297,7 +4324,7 @@ function mount(){
  const stamps=[
  ['.oFocus','M4 9V6a2 2 0 0 1 2-2h3m6 0h3a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-3m-6 0H6a2 2 0 0 1-2-2v-3'],
  ['.quickRead','M5.8 4.5h12.4A2.8 2.8 0 0 1 21 7.3v9.4a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 16.7V7.3a2.8 2.8 0 0 1 2.8-2.8ZM12 4.5v15M6.4 9.5h2.3m-2.3 4h2.3m6.6-4h2.3m-2.3 4h2.3'],
- ['.foldKey','M4 7.5h4m4.8 0H20M4 16.5h7.2m4.8 0h4M12.5 7.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Zm3.5 9a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Z'],
+ ['.foldKey','M4 12h1m6 0h1m6 0h1'],
  ['#collapse','M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5ZM9 5v14M6 8.5h.2m-.2 3.5h.2']
  ]
  for(const [sel,path] of stamps){
@@ -4479,3 +4506,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    changed.forEach(change)
  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']})
 })()
+
+;(()=>{const s=document.createElement('style');s.textContent=".qh-dial .qh-wheel i{border-radius:1px!important;background:currentColor!important;box-shadow:none!important;opacity:.84}\n.qh-dial .qh-wheel{background:none!important;box-shadow:none!important}\n@media(max-width:560px){body.foldReady button.ovShortcut:not([hidden]){font-size:12px!important;padding:4px!important}body.foldReady .ovShortcut:before{display:none}}\n.orbitDesk{--bg:var(--paper);--odDim:var(--second)}\n.orbitDesk .ovCore,.orbitDesk .ovMode[aria-pressed=true],.orbitDesk .ovKey[aria-expanded=true]{background:var(--text)!important;color:var(--paper)!important}\n.orbitDesk .ovStar,.orbitDesk .ovStar strong,.orbitDesk .ovStar span,.orbitDesk .ovLane strong,.orbitDesk .ovRow strong,.orbitDesk .ovMeta strong{color:var(--text)!important}\n.orbitDesk .ovStar{background:var(--paper)!important;border:1px solid var(--line)!important}\n.orbitDesk .ovStar[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}\n.orbitDesk .odMember .odInfo strong{white-space:normal!important;overflow-wrap:anywhere;line-height:1.3}\n.orbitDesk .odMember .odTop .odRing button.otBtn{width:38px!important;height:38px!important;left:-7px!important;bottom:-7px!important;display:grid;place-items:center}\n.orbitDesk .otBtn .otWatch{width:18px;height:18px}\n.orbitDesk .otRows .otRow{font-variant-numeric:tabular-nums}\n";document.head.append(s)})();

@@ -502,7 +502,7 @@ function odClocks(board,cards,add){
  return function sync(rows,s={}){
   clearInterval(timer)
   function paint(){
-   if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
+   if(opened&&!opened.btn.isConnected)opened.close();if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
    let running=false
    const now=s.now??Date.now()
    rows.forEach((p,i)=>{
@@ -534,7 +534,7 @@ function odClocks(board,cards,add){
     const data=ops.map(([id,o])=>{
      const post=s.posts?.find(x=>x.op===id),start=o.at>0?+o.at:null
      const end=+o.ended||+post?.at||0
-     const live=!!(s.active&&start&&start<=now&&!end&&!post&&['sent','submitted','waiting','running'].includes(o.state))
+     const live=!!(s.active&&start&&start<=now&&!end&&!post&&['sent','submitted','waiting','running','waiting-check'].includes(o.state))
      running||=live
      const d=start&&(live||end>=start)?(live?now:end)-start:null
      const n=Number.isSafeInteger(o.tokens)&&o.tokens>=0?o.tokens:null
@@ -544,9 +544,9 @@ function odClocks(board,cards,add){
     const current=data.filter(x=>x.live).at(-1)||data.filter(x=>x.d!=null).at(-1)||data.at(-1)
     const sum=k=>data.some(x=>x[k]!=null)?data.reduce((a,x)=>a+(x[k]??0),0):null
     const total=sum('d'),tokens=sum('n'),partial=data.some(x=>x.n==null)&&tokens!=null
-    const label=(current?.live?'进行中 ':current?'最近 ':'本步 ')+fmt(current?.d)+'　累计 '+fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':'')
-    const usage=rate(current?.n,current?.d)+' tok/s　'+count(tokens)+(partial?'*':'')+' tokens'
-    const tip=p.name+' · '+label+' · 最近平均速率与本轮用量 '+usage+' · 点开查看每一步'
+    const label=(s.allBoard&&!p.active?'已观察等待 ':current?.live?'进行中 ':current?'最近 ':'本步 ')+fmt(current?.d)+'　累计 '+fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':'')
+    const usage=(s.allBoard&&!p.active?'—':rate(current?.n,current?.d))+' tok/s　'+count(tokens)+(partial?'*':'')+' tokens'
+    const tip=p.name+' · '+label+' · '+(tokens==null?'本步用量未上报':usage)+' · 点开查看每一步'
     if(btn.getAttribute("aria-label")!==tip){
      btn.setAttribute('aria-label',tip)
      const dur=current?.d
@@ -569,15 +569,15 @@ function odClocks(board,cards,add){
       dot.setAttribute('opacity',tokens>0&&j<Math.ceil(Math.log2(1+tokens/100))?1:.19);dots.append(dot)
      }
     }
-    const lines=data.map(x=>[x.name+(x.live?' · 进行中':''),fmt(x.d),rate(x.n,x.d)+' tok/s',count(x.n)+' tokens'])
+    const lines=data.map(x=>[x.name+(x.live?(x.name==='等待观察'?' · 等待中':' · 进行中'):''),fmt(x.d),(s.allBoard&&!p.active?'—':rate(x.n,x.d))+' tok/s',count(x.n)+' tokens'])
     if(!s.allBoard&&(i<s.size||s.size==null))for(const step of p.steps)if(!data.some(x=>x.stage===step.key))lines.push([step.name,step.done?'未记录':'待开始','—','—'])
-    const reported=ops.at(-1)?.[1].sessionTokens;if(Number.isSafeInteger(reported)&&reported>=0)lines.push(['会话累计','—','—',count(reported)+' tokens']);const sig=JSON.stringify([lines,total,tokens]);if(c.clock.sig===sig)return
+    const reported=ops.at(-1)?.[1].sessionTokens;if(tokens!=null&&Number.isSafeInteger(reported)&&reported>=0)lines.push(['会话累计','—','—',count(reported)+' tokens']);const sig=JSON.stringify([lines,total,tokens,reported]);if(c.clock.sig===sig)return
     c.clock.sig=sig;list.replaceChildren()
     const cap=add(list,'div','otCap')
     cap.append(use)
     add(cap,'strong','',fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':''))
-    add(cap,'span','','本轮累计')
-    add(cap,'b','',count(tokens)+(partial?'*':'')+' tokens')
+    add(cap,'span','',tokens==null&&Number.isSafeInteger(reported)?'会话累计':s.allBoard?(p.active?'观察用时':'已观察等待'):'本轮累计')
+    add(cap,'b','',tokens==null?(Number.isSafeInteger(reported)?count(reported)+' tokens':'用量未上报'):count(tokens)+(partial?'*':'')+' tokens')
     const bar=add(list,'div','otBar')
     data.forEach((x,j)=>{if(x.d){const part=add(bar,'i','');part.style.flex=x.d+' 0 0';part.style.opacity=.35+.65*(j+1)/data.length;part.title=x.name+' '+fmt(x.d)}})
     for(const line of lines){const row=add(list,'div','otRow');for(const t of line)add(row,'span','',t)}
@@ -602,7 +602,7 @@ function odLenses(board,header,grid,toggle,add,voices){
  bar.setAttribute('role','group');bar.setAttribute('aria-label','工作板视图')
  const main=make(shell,'div','ovStage'),foot=make(shell,'div','ovFoot')
  const labels=['精读流','全景画布','星图']
- let mode=1,opened=false,anim=null,round='',snapshot='',rows=[],members=[],selected='',source=null,sourceStamp='',detailOpen=false
+ let mode=innerWidth<540?0:1,opened=false,anim=null,round='',snapshot='',rows=[],members=[],selected='',source=null,sourceStamp='',detailOpen=false
  const tabs=labels.map((s,i)=>key(bar,'ovMode',s,()=>choose(i)))
  const close=key(top,'ovClose','收回',()=>setOpen(false))
  const motion=()=>state.motion!=='off'&&document.body.dataset.power==='ac'&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&board.dataset.paused!=='1'&&!document.body.classList.contains('still')&&localStorage.getItem('studio-v2-live')!=='off'
@@ -703,7 +703,7 @@ function odLenses(board,header,grid,toggle,add,voices){
    for(const p of members){
     const lane=make(group,'div','ovLane');badge(lane,p)
     const h=make(lane,'div','ovMeta');icon(h,p);make(h,'strong','',p.name)
-    make(h,'span','ovStatus',p.done+' / '+p.tasks.length)
+    make(h,'span','ovStatus',p.tasks[0]?.status||'待核')
     for(const r of p.tasks){
      const b=item(lane,r,'ovStep');b.dataset.done=String(r.done)
      make(b,'span','ovDot',r.done?'✓':'')
@@ -713,10 +713,10 @@ function odLenses(board,header,grid,toggle,add,voices){
    }
   }else if(members.length){
    const focused=rows.find(x=>x.key===selected)
-   const cnt=members.length
+   const cnt=members.length;group.dataset.many=cnt>6?'1':'0'
    const centre=make(group,'div','ovCore')
-   make(centre,'b','',rows.filter(r=>r.done).length+' / '+rows.length)
-   make(centre,'small','','已收步骤')
+   make(centre,'b','',rows.filter(r=>r.active).length+' / '+rows.length)
+   make(centre,'small','','工作中')
    const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
    layer.setAttribute('viewBox','0 0 100 100');layer.setAttribute('preserveAspectRatio','none');layer.setAttribute('aria-hidden','true');group.prepend(layer)
    function line(d,stroke){
@@ -731,7 +731,7 @@ function odLenses(board,header,grid,toggle,add,voices){
     if(!r)return [x,y]
     const b=item(group,r,'ovStar');b.style.left=x+'%';b.style.top=y+'%'
     const bulb=make(b,'i','ovLight');icon(bulb,p);make(b,'strong','',p.name)
-    make(b,'small','',p.done+'/'+p.tasks.length+' · '+r.status)
+    make(b,'small','',r.status)
     if(p.tasks.some(t=>t.active))b.dataset.active='1'
     if(p.done){const link=line('M 50 50 Q '+(50+(x-50)*.52-(y-50)*.2)+' '+(50+(y-50)*.52+(x-50)*.2)+' '+x+' '+y,p.colour);link.style.opacity='.65'}
     return [x,y]
@@ -764,7 +764,7 @@ function odLenses(board,header,grid,toggle,add,voices){
    person.tasks=p.steps.map((step,n)=>{
     const post=data?.posts?.filter(z=>z.i===(i<data.size?i:-1)&&z.stage===(i<data.size?step.key:step.key?3:-1)&&z.text?.trim()).at(-1)
     const live=active===step&&p.active
-    const r={...person,index:n,key:i+'-'+p.id+'-'+step.key,step:step.name,detail:step.detail,done:step.done,active:live,post,status:step.done?'已收':live?'进行中':/停止|受阻|超时|失败|中断/.test(p.state)?'未收':'待回'}
+    const r={...person,index:n,key:p.id+'-'+step.key,step:step.name,detail:step.detail,done:step.done,active:live,post,status:p.state}
     rows.push(r);return r
    });return person
   })
@@ -844,7 +844,7 @@ function workbench(rootNode){
   const frame=JSON.stringify([round,participants])
   if(previousFrame===frame)return syncClocks(participants,source)
   previousFrame=frame
-  if(lastRound!==round){for(const m of cards.values())m.orbit.destroy();grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
+  if(lastRound!==round){for(const m of cards.values()){m.clock?.close();m.orbit.destroy()}grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
   const logs=[],keys=new Set();let total=0,count=0
   participants.forEach((p,i)=>{
    const key=p.id;keys.add(key)
@@ -929,7 +929,7 @@ function workbench(rootNode){
     if(priorHeight!==finalHeight)c.list.animate([{height:priorHeight+'px'},{height:finalHeight+'px'}],{duration:680,delay:315,easing:settle,fill:'backwards'})
    }
   })
-  for(const [k,c] of cards)if(!keys.has(k)){c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
+  for(const [k,c] of cards)if(!keys.has(k)){c.clock?.close();c.box.classList.add('odLeaving');c.box.inert=true;c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
   syncClocks(participants,source)
   title.textContent='会话 · '+participants.length+' 位'
   const label=count+' / '+total
@@ -944,17 +944,54 @@ function workbench(rootNode){
 }
 
   let desk,liveHost,remoteRows=[],lastFetch=0,fetching=false,serialBoard=0,offlineBoard=false;
-  let pastGroups=[],boardBefore=new Map();const boardEnded=new Map();
+  let singleReceipts=[],boardProblem="",pastGroups=[],boardBefore=new Map();const boardEnded=new Map();
   const sinceBoard=new Map();
+  let lastBoardRequest=0,boardProbe=false,boardCounts=null
+  function liveShortcut(){
+    const bar=document.querySelector('.topbar')
+    if(!bar||!bar.isConnected||document.hidden)return
+    let b=document.getElementById('liveBoardKey')
+    if(!b){
+      b=document.createElement('button');b.id='liveBoardKey';b.type='button';b.setAttribute('aria-controls','pane-workboard')
+      b.innerHTML='<svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="M2 9h2l2-5 3 10 3-12 2 7h2"/></svg><strong>工作板</strong><span></span>'
+      b.onclick=()=>{if(state.view==='workboard'){lastFetch=0;syncBoard();return}pushPosition();setView('workboard');document.querySelector('.boardLead strong')?.focus({preventScroll:true})}
+      bar.insertBefore(b,bar.querySelector('.topbar-right'))
+    }
+    const caption=bar.querySelector('.oCaption')
+    if(caption&&caption.nextElementSibling!==b)caption.after(b)
+    const active=state.view==='workboard',stale=!state.data||offlineBoard
+    const seen=new Map()
+    for(const n of state.data?.graph?.nodes||[])if(!n.private&&!n.hidden&&!n.isIncognito&&!n.archived&&n.visibility!=='private'&&['running','waiting','waitingForApproval','blocked','starting','working'].includes(n.status))seen.set(n.sessionId||n.id,['running','working','starting'].includes(n.status))
+    for(const n of state.data?.almaThreads||[])if(n.isGenerating&&!n.isIncognito&&!n.hidden&&!n.private)seen.set('alma:'+n.id,true)
+    for(const r of remoteRows)seen.set(r.id,r.active)
+    const running=[...seen.values()].filter(Boolean).length
+    const [busy,wait]=active&&boardCounts?boardCounts:[running,seen.size-running]
+    const short=stale?'…':busy+(wait?' · '+wait+' 待核':'')+(boardProblem?' · 部分':'')
+    const title=stale?'工作板 · 正在核对连接':'工作板 · '+busy+' 项工作中，'+wait+' 项当前等待或待核'+(boardProblem?'，'+boardProblem:'')
+    if(b.title!==title){b.title=title;b.setAttribute('aria-label',title);b.querySelector('span').textContent=short}
+    b.setAttribute('aria-pressed',String(active));b.dataset.warn=String(!!wait&&!stale)
+    if(!active&&state.data&&!boardProbe&&!transport.isPanel&&Date.now()-lastBoardRequest>6500){
+      lastBoardRequest=Date.now();boardProbe=true
+      transport.api('/api/workboard',{cache:'no-store',signal:AbortSignal.timeout(5800)}).then(x=>{
+        if(state.view==='workboard'||document.hidden)return
+        remoteRows=x.rows||[];boardProblem='';liveShortcut()
+      }).catch(()=>{if(state.view!=='workboard'){remoteRows=[];boardProblem='群聊状态待核'}}).finally(()=>boardProbe=false)
+    }
+  }
+  setInterval(()=>{if(!document.hidden&&state.view!=='workboard')liveShortcut()},7500)
+  document.addEventListener('visibilitychange',liveShortcut)
+
   function syncBoard(){
     const root=document.getElementById('pane-workboard')
+    liveShortcut()
+    if(document.body.matches('.locked,.protected')){boardEnded.clear();pastGroups=[];singleReceipts=[];boardBefore.clear()}
     if(!root||state.view!=='workboard'||document.hidden||document.body.matches('.locked,.protected')){
       if(liveHost){liveHost.remove();liveHost=null;desk=null;remoteRows=[];serialBoard++;fetching=false;lastFetch=0}
       return
     }
     if(!liveHost){
       liveHost=document.createElement('div');liveHost.className='allWork';root.replaceChildren(liveHost)
-      liveHost.innerHTML='<div class="boardLead"><strong>实时工作板</strong><span role="status"></span></div><div class="boardBlank"></div>'
+      liveHost.innerHTML='<div class="boardLead"><strong tabindex="-1">实时工作板</strong><span role="status"></span><button class="boardWait" hidden>定位等待项</button></div><div class="boardBlank"></div>'
       desk=workbench(liveHost);const last=document.createElement("section");last.className="lastWork";liveHost.append(last)
     }
     const d=state.data||{},now=Date.now(),graph=d.graph||{},map=new Map(),privateIds=new Set()
@@ -969,10 +1006,10 @@ function workbench(rootNode){
       const first=sinceBoard.get(id)||now
       sinceBoard.set(id,first)
       const stateText=offlineBoard?'连接待核':label
-      map.set(id,{id,name:name||'型号待核',state:stateText,active:active&&!offlineBoard,group,metric,
+      map.set(id,{id,room:metric?.room,round:metric?.round,name:name||'型号待核',state:stateText,active:active&&!offlineBoard,group,metric,
        steps:[{key:0,name:group?'群聊':'单聊',detail:(group?'群聊 · ':'单聊 · ')+String(title||'当前任务').slice(0,80),done:false}]})
     }
-    for(const r of remoteRows)if(allowed(r))add(r.id,r.name,r.state,r.active,true,r.title,r.metric)
+    for(const r of remoteRows)if(allowed(r))add(r.id,r.name,r.state,r.active,true,r.title,{...r.metric,room:r.room,round:r.round})
     for(const n of graph.nodes||[]){
        if(!allowed(n)||!['running','waiting','waitingForApproval','blocked','starting','working'].includes(n.status))continue
        const id=n.sessionId||n.id
@@ -985,51 +1022,81 @@ function workbench(rootNode){
     const rows=[...map.values()],ops={}
     rows.forEach((x,i)=>{
       const op=x.metric||{},at=Number(op.at)||sinceBoard.get(x.id);
-      ops[i]={i,at,state:x.active?'running':'waiting-check',ended:op.ended,tokens:op.tokens,stage:0,name:op.at?'本步':'本次观察',sessionTokens:op.sessionTokens}
+      ops[i]={i,at,state:x.active?'running':'waiting-check',ended:op.ended,tokens:op.tokens,stage:0,name:!x.active?'等待观察':op.at?'本步':'本次观察',sessionTokens:op.sessionTokens}
       delete x.metric
     })
     const count=rows.filter(x=>x.active).length
+    boardCounts=[count,rows.length-count];liveShortcut()
     const summary=liveHost.querySelector('.boardLead span')
-    summary.textContent=offlineBoard?'连接中断 · 保留上次记录':count+' 项工作中　'+(rows.length-count)+' 项等待或待核'
+    summary.textContent=offlineBoard?'连接中断 · 保留上次记录':count+' 项工作中　'+(rows.length-count)+' 项当前等待或待核'
     const empty=liveHost.querySelector('.boardBlank')
     empty.hidden=!!rows.length
-    empty.textContent=offlineBoard?'暂时无法刷新，正在重新连接。':!d.graph?'正在读取工作状态…':'目前没有运行中的任务。单聊和群聊开始工作后会自动显示。'
+    empty.textContent=offlineBoard?'暂时无法刷新，正在重新连接。':!d.graph?'正在读取工作状态…':'未看到正在运行的任务。回稿与验收请回原会话核对。'
     desk.board.hidden=!rows.length
     desk.update('all-live',rows,{allBoard:true,ops,size:rows.length,active:!offlineBoard,posts:[]})
     desk.board.querySelector('.odTotal').textContent=rows.length+' 项'
-    const recent=liveHost.querySelector('.lastWork')
-    for(const [id,x] of boardBefore)if(!map.has(id)&&!x.group&&!privateIds.has(id)&&!offlineBoard&&graph.nodes?.some(y=>y.sessionId===id&&allowed(y)&&['done','completed','failed','stopped'].includes(y.status)))boardEnded.set(id,{id,at:now,name:x.name,label:'活动已结束 · 查看记录'})
-    if(!offlineBoard)boardBefore=new Map(map)
-    for(const [id,item] of boardEnded)if(now-item.at>300000||map.has(id)||privateIds.has(id))boardEnded.delete(id)
-    const last=[...pastGroups,...boardEnded.values()].filter(x=>now-x.at<300000&&(!x.room||!remoteRows.some(y=>y.id.startsWith(x.room+'-')))).sort((a,b)=>b.at-a.at).slice(0,8)
-    const fingerprint=JSON.stringify(last)
-    if(recent.dataset.state!==fingerprint){
-      recent.dataset.state=fingerprint;recent.replaceChildren();recent.hidden=!last.length
-      if(last.length){
-        const title=document.createElement('strong');title.textContent='刚刚结束 · 近 5 分钟';recent.append(title)
-        for(const r of last){
-          const key=document.createElement('button');key.type='button'
-          key.textContent=r.name+'　'+r.label+(r.room?'　返回原群':'　打开会话')
-          key.onclick=()=>{
-            pushPosition();autoOpened=true;setView('hudchat')
-            const frame=document.getElementById('hudchatFrame')
-            const select=()=>{if(state.view==='hudchat')frame.contentWindow?.postMessage({type:'hud-locate',taskId:r.room,sessionId:r.id},location.origin)}
-            if(state.hudchatLoaded)select();else frame.addEventListener('load',select,{once:true})
-          }
-          recent.append(key)
-        }
-      }
+    function jump(r){
+      if(typeof window.hudSampleJump==='function')return window.hudSampleJump(r)
+      if(!r.room&&!r.id)return
+      pushPosition();autoOpened=true;setView('hudchat')
+      const frame=document.getElementById('hudchatFrame')
+      const select=()=>{if(state.view==='hudchat')frame.contentWindow?.postMessage({type:'hud-locate',boardRound:r.round,taskId:r.room,sessionId:r.room?undefined:r.id},location.origin)}
+      if(state.hudchatLoaded)select();else frame.addEventListener('load',select,{once:true})
     }
-    if(last.length&&!rows.length)empty.textContent='当前没有进行中的工作。最近的回执在下方。'
+    if(boardProblem){summary.textContent+=' · '+boardProblem;if(!rows.length)empty.textContent='正在等待可核实的状态。'}
+    const cards=desk.board.querySelectorAll('.odGrid>.odMember:not(.odLeaving)')
+    rows.forEach((x,i)=>{
+      const c=cards[i];if(!c)return
+      let b=c.querySelector('.wbJump')
+      if(!b){b=document.createElement('button');b.type='button';b.className='wbJump';c.append(b)}
+      b.textContent=x.room?'返回原群':x.active?'打开会话':'查看待办'
+      b.setAttribute('aria-label',b.textContent+' · '+x.name+' · '+x.steps[0].detail)
+      b.onclick=()=>jump(x)
+    })
+    const waitKey=liveHost.querySelector('.boardWait')
+    waitKey.hidden=offlineBoard||rows.every(x=>x.active)
+    waitKey.onclick=()=>{const buttons=[...liveHost.querySelectorAll('.odMember:not(.odLeaving)[data-hold="1"] .wbJump')];const b=buttons[Number(waitKey.dataset.index||0)%buttons.length];if(!b)return;waitKey.dataset.index=String((Number(waitKey.dataset.index||0)+1)%buttons.length);if(desk.board.querySelector('.odGrid').hidden)desk.board.querySelector('.odToggle').click();b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}
+    const recent=liveHost.querySelector('.lastWork')
+    for(const y of graph.nodes||[]){
+      const id=y.sessionId||y.id,at=Number(y.completedAtMs)
+      if(!id||!allowed(y)||privateIds.has(id)||map.has(id)||offlineBoard||!Number.isFinite(at)||at<=0||now-at>1800000||at>now+3000)continue
+      const end={done:'活动结束',completed:'已完成',failed:'失败',stopped:'已停止',cancelled:'已取消',error:'异常'}[y.status]
+      if(!end)continue
+      boardEnded.set(id,{id,at,name:y.modelName||y.host,label:end+' · '+(names.get(id)||y.actionTitle||'查看记录').slice(0,55),issue:!['done','completed'].includes(y.status)})
+    }
+    for(const [id,item] of boardEnded)if(now-item.at>1800000||map.has(id)||privateIds.has(id))boardEnded.delete(id)
+    const actual=singleReceipts.filter(x=>!privateIds.has(x.id)&&allowed(x))
+    const last=[...pastGroups,...actual,...[...boardEnded.values()].filter(x=>!actual.some(a=>a.id===x.id&&Math.abs(a.at-x.at)<15000))].filter(x=>now-x.at<1800000&&x.at<=now+3000).sort((a,b)=>b.at-a.at)
+    const fingerprint=JSON.stringify(last.map(x=>[x.id,x.room,x.round,x.label,x.at,now-x.at<300000]))
+    if(recent.dataset.state!==fingerprint){
+      const expanded=recent.querySelector('details')?.open
+      recent.dataset.state=fingerprint;recent.replaceChildren();recent.hidden=!last.length
+      const more=document.createElement('details'),cap=document.createElement('summary');more.append(cap);more.open=!!expanded
+      let extra=0,shown=0
+      for(const r of last){
+        const quick=now-r.at<300000&&shown<8
+        if(quick&&!shown++){const title=document.createElement('strong');title.textContent='刚刚结束 · 近 5 分钟';recent.append(title)}
+        const key=document.createElement('button');key.type='button'
+        const when=new Date(r.at).toLocaleTimeString('zh-CN',{hour12:false})
+        const display=d.tasks?.find(t=>t.id===r.room&&allowed(t))?.title||r.name;key.textContent=when+'　'+display+(r.round?' · '+r.round.slice(-6):'')+'　'+r.label+(r.room?'　返回原群':'　打开会话')
+        if(r.issue)key.classList.add('wbAttention')
+        key.onclick=()=>jump(r)
+        if(!quick)extra++
+        ;(quick?recent:more).append(key)
+      }
+      if(last.length){const hint=document.createElement('small');hint.textContent='这里只列近期记录。更早的回稿和未完成项请回原群核对。';recent.append(hint)}
+      if(extra){cap.textContent='更多结束记录 · 近 30 分钟（'+extra+'）';recent.append(more)}
+    }
+    if(last.length&&!rows.length&&!boardProblem&&!offlineBoard)empty.textContent='当前没有进行中的工作。下方是近期回执，不代表全部通过验收。'
     if(!fetching&&now-lastFetch>=3000&&!transport.isPanel){
       const seq=serialBoard
       lastFetch=now;fetching=true
       transport.api('/api/workboard',{cache:'no-store',signal:AbortSignal.timeout(6500)}).then(result=>{
         if(seq!==serialBoard)return
-        remoteRows=result.rows||[];pastGroups=result.recent||[]
+        boardProblem='';if(state.data?.connection?.state!=='offline')offlineBoard=false;remoteRows=result.rows||[];pastGroups=(result.recent||[]).filter(allowed);singleReceipts=(result.single||[]).filter(allowed);
         if(state.data&&result.threads)state.data.almaThreads=result.threads
         syncBoard()
-      }).catch(e=>{if(seq===serialBoard&&e.message!=='HTTP 404'){offlineBoard=true;syncBoard()}}).finally(()=>{if(seq===serialBoard)fetching=false})
+      }).catch(e=>{if(seq===serialBoard){boardProblem=e.message==='HTTP 404'?'群聊服务尚未更新，重启后再试':'群聊连接中断 · 状态待核';remoteRows=[];syncBoard()}}).finally(()=>{if(seq===serialBoard)fetching=false})
     }
   }
   setInterval(()=>{if(state.view==='workboard')syncBoard()},3100)
@@ -5184,7 +5251,7 @@ function workbench(rootNode){
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 4.0.1 · Alma 0.4.3183</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 4.1.0 · Alma 0.4.3183</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -5461,7 +5528,7 @@ function workbench(rootNode){
 
   document.addEventListener('click', (e) => {
     const pop = document.getElementById('settingsPopover');
-    if (state.settingsOpen && pop && !e.composedPath().includes(pop) && !e.composedPath().some(el=>el.matches?.('#settingsBtn,.folioTool[aria-label="外观与通道"]'))) {
+    if (state.settingsOpen && pop && !e.composedPath().includes(pop) && !e.composedPath().some(el=>el.matches?.('#settingsBtn,.quickSettings,.folioTool[aria-label="外观与通道"]'))) {
       state.settingsOpen = false; pop.hidden = true;
     }
   });
@@ -6101,7 +6168,7 @@ function hudDial(button,select,enabled){
  }
  const icon=k=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="'+(k==='more'?3.5:1.65)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph[k]+'"/></svg>'
  const key=make(host,'button','foldKey'),rail=make(body,'div','folioRail'),extra=make(body,'div','foldTools folioExtra'),tip=make(body,'div','folioTip')
- const label=group?'阅读工具':'工作台工具'
+ const label=group?'阅读工具':'更多工具'
  const pref='folio-pin-'+(group?'reader':'app')
  let pinned=read(pref)==='yes',opened=false,soft=false,animation=null,returnTo=null,timer=0,lastY=0,frame=0,focusKey
  const safe=()=>!body.matches('.locked,.protected')
@@ -6192,7 +6259,7 @@ function hudDial(button,select,enabled){
    link('建立主目标','plus','.wb-empty .wb-summary',0,app)
    link(app.body.classList.contains('st2')?'原版动效':'增强动效','sun','#studio2-toggle',0,app)
    link('用量速览','clock','#topRatePill',0,app)
-   for(const b of app.querySelectorAll('#mainSeg .seg-btn'))if(!b.offsetWidth)add(b.querySelector('.seg-full')?.textContent||b.textContent,'side',()=>b.click())
+   for(const b of app.querySelectorAll('#mainSeg .seg-btn'))if(!b.offsetWidth&&!body.hasAttribute('data-olio'))add(b.querySelector('.seg-full')?.textContent||b.textContent,'side',()=>b.click())
   }
   return actions
  }
@@ -6200,7 +6267,7 @@ function hudDial(button,select,enabled){
    dismiss();rail.replaceChildren();extra.replaceChildren()
    const avail=(key.getBoundingClientRect().left-head.getBoundingClientRect().left)/(key.currentCSSZoom||1)
    const count=Math.max(0,Math.floor((avail-(group?158:284))/33))
-   const list=getActions(),shown=list.filter(a=>a.primary).sort((a,b)=>a.primary-b.primary).slice(0,count)
+   const list=getActions().filter(x=>x.name!=='外观与通道'),shown=[]
    function tool(parent,name,sign,fn){
     const b=make(parent,'button','folioTool');b.innerHTML=icon(sign);hint(b,name)
     if(parent===extra)make(b,'span','',name)
@@ -6231,8 +6298,8 @@ function hudDial(button,select,enabled){
      hideTip();extra.hidden=!extra.hidden;focusKey.setAttribute('aria-expanded',String(!extra.hidden))
      if(!extra.hidden){
        extra.scrollTop=0
-       if(!event.detail)extra.querySelector('button')?.focus({preventScroll:true})
-       if(canMove())extra.animate([{opacity:0,clipPath:'inset(0 0 calc(100% - 30px) calc(100% - 40px) round 16px)'},{opacity:1,clipPath:'inset(0 round 18px)'}],{duration:240,easing:'cubic-bezier(.18,.8,.24,1)'})
+       if(!group&&!event.detail)extra.querySelector('button')?.focus({preventScroll:true})
+       if(group&&canMove())extra.animate([{opacity:0,clipPath:'inset(0 0 calc(100% - 30px) calc(100% - 40px) round 16px)'},{opacity:1,clipPath:'inset(0 round 18px)'}],{duration:240,easing:'cubic-bezier(.18,.8,.24,1)'})
      }
    })
    extra.id='folio-more';focusKey.setAttribute('aria-controls',extra.id)
@@ -6246,7 +6313,16 @@ function hudDial(button,select,enabled){
    if(!safe()||!key.offsetWidth)return
    soft=false;opened=true;body.classList.add('folioOpen');key.setAttribute('aria-expanded','true')
    build();move(true);anchor()
-   if(focus)rail.querySelector('button')?.focus({preventScroll:true})
+   if(!group&&focusKey&&extra.hidden)focusKey.click();if(focus)extra.querySelector('button')?.focus({preventScroll:true})
+ }
+ if(!group){
+    pinned=false;rail.style.setProperty('display','none','important')
+    const gear=make(host,'button','quickSettings')
+    hint(gear,'外观与通道');gear.innerHTML=icon('settings')
+    gear.onclick=()=>{if(safe())q('#settingsBtn')?.click()}
+    host.insertBefore(gear,key)
+    gear.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M9 4l1-2h4l1 2 2 1 2-.3 2 3.5-1 2v3.6l1 2-2 3.5-2-.3-2 1-1 2h-4l-1-2-2-1-2 .3-2-3.5 1-2v-3.6l-1-2 2-3.5 2 .3z"/></svg>'
+    key.innerHTML=icon('more')
  }
  const inside=e=>[key,rail,extra].some(n=>n.contains(e.target))
  key.onclick=e=>{if(opened){close(true);soft=false}else open(e.detail===0)}
@@ -6255,7 +6331,7 @@ function hudDial(button,select,enabled){
  doc.addEventListener('keydown',e=>{
   if(opened&&e.key==='Escape'&&!q('dialog[open]')&&!e.target.closest('input,textarea,[contenteditable=true]')){
    e.preventDefault();e.stopImmediatePropagation()
-   if(!extra.hidden){dismiss();focusKey.focus({preventScroll:true})}else{close(true);key.focus({preventScroll:true})}
+   close(true);key.focus({preventScroll:true})
   }else if(opened&&!extra.hidden&&extra.contains(e.target)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
    const buttons=[...extra.querySelectorAll('button')],at=buttons.indexOf(e.target)
    const next={Home:0,End:buttons.length-1,ArrowLeft:at-1,ArrowRight:at+1,ArrowUp:at-2,ArrowDown:at+2}[e.key]
@@ -6335,7 +6411,7 @@ function mount(){
   btn.innerHTML=svg('M5 3.5h3.5Q10 3.5 10 5v3.5Q10 10 8.5 10H5Q3.5 10 3.5 8.5V5Q3.5 3.5 5 3.5ZM15.5 3.5H19q1.5 0 1.5 1.5v3.5Q20.5 10 19 10h-3.5Q14 10 14 8.5V5q0-1.5 1.5-1.5ZM5 14h3.5q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5H5q-1.5 0-1.5-1.5v-3.5Q3.5 14 5 14ZM15.5 14H19q1.5 0 1.5 1.5V19q0 1.5-1.5 1.5h-3.5Q14 20.5 14 19v-3.5q0-1.5 1.5-1.5Z')
   caption.addEventListener('click',()=>btn.click())
   btn.title='工作台侧栏';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-controls','mainSeg')
-  bar.prepend(btn,deck);nav.after(caption)
+  bar.prepend(btn,deck);nav.after(caption);const pinned=bar.querySelector('#liveBoardKey');if(pinned)caption.after(pinned)
   let opened=false,closing=[]
   const tiny=()=>innerHeight/(bar.currentCSSZoom||1)<420
   function reveal(show,keyboard=false){
@@ -6413,7 +6489,7 @@ function mount(){
  const stamps=[
  ['.oFocus','M4 9V6a2 2 0 0 1 2-2h3m6 0h3a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-3m-6 0H6a2 2 0 0 1-2-2v-3'],
  ['.quickRead','M5.8 4.5h12.4A2.8 2.8 0 0 1 21 7.3v9.4a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 16.7V7.3a2.8 2.8 0 0 1 2.8-2.8ZM12 4.5v15M6.4 9.5h2.3m-2.3 4h2.3m6.6-4h2.3m-2.3 4h2.3'],
- ['.foldKey','M4 7.5h4m4.8 0H20M4 16.5h7.2m4.8 0h4M12.5 7.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Zm3.5 9a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 1 1 4.5 0Z'],
+ ['.foldKey','M4 12h1m6 0h1m6 0h1'],
  ['#collapse','M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5ZM9 5v14M6 8.5h.2m-.2 3.5h.2']
  ]
  for(const [sel,path] of stamps){
@@ -6559,7 +6635,7 @@ function init(){
  const root=d.getElementById('flowSubbar'),top=d.querySelector('.topbar')
  const btn=d.querySelector('#flowFilterKey')
  if(!root||!btn||!top)return
- btn.innerHTML=svg('<g class="sSlats"><path d="M4 6h16"/><path d="M6 12h12"/><path d="M9 18h6"/></g><g class="sPins"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="12" cy="18" r="1.8"/></g>')
+ btn.innerHTML=svg('<path d="M3 5h18l-7 8v5l-4 2v-7Z"/>')
  let current=null
  function closeList(focus){
   if(!current)return

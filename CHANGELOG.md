@@ -6,7 +6,7 @@
 
 ## 按问题找版本
 
-- **想看所有模型现在在做什么？** [3.1.5 群内工作板](docs/releases/3.1.5.md) → [4.0.0 计时与接力](docs/releases/4.0.0.md) → [4.0.1 实时工作板](docs/releases/4.0.1.md)
+- **想看所有模型现在在做什么？** [3.1.5 群内工作板](docs/releases/3.1.5.md) → [4.0.0 计时与接力](docs/releases/4.0.0.md) → [4.0.1 实时工作板](docs/releases/4.0.1.md) → [4.1.0 常驻入口](docs/releases/4.1.0.md)
 - **想看一次任务怎样分出去、收回来？** [1.0.2 多路分工](docs/releases/1.0.2.md) → [2.1.2 独立首稿与互评](docs/releases/2.1.2.md) → [3.1.1 跟镜回放](docs/releases/3.1.1.md)
 - **想找回某条原话？** [1.0.3 双向定位](docs/releases/1.0.3.md) → [2.1.3 原稿与回应](docs/releases/2.1.3.md) → [3.1.3 旧聊天定位](docs/releases/3.1.3.md)
 - **第一次安装？** [Mac 拖放版](docs/releases/1.0.1.md) · [Windows 首个预览版](docs/releases/3.1.4.md) · [当前安装指南](README-native.md)
@@ -15,6 +15,7 @@
 
 | 版本报告 | 日期（UTC） | 这次解决的问题 | 发行范围 |
 | --- | --- | --- | --- |
+| [4.1.0](docs/releases/4.1.0.md) | 2026-12-29 | 一步看全局工作，按轮次回到现场 | Mac · Windows 预览 |
 | [4.0.1](docs/releases/4.0.1.md) | 2026-12-29 | 不进群也能看到谁在工作 | Mac · Windows 预览 |
 | [4.0.0](docs/releases/4.0.0.md) | 2026-12-29 | 核对上游更新，把剩下的任务交给本机模型 | Mac · Windows 预览 |
 | [3.1.5](docs/releases/3.1.5.md) | 2026-12-29 | 看到每位成员的分工、回稿与复核 | Mac · Windows 预览 |
