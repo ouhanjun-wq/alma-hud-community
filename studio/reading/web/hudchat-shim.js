@@ -2595,6 +2595,289 @@ function fireOrbit(node,index,name,identified){
  return {set,destroy}
 }
 // Workbench progress is derived from observable receipts, never elapsed time.
+function odClocks(board,cards,add){
+ let timer,opened
+ const host=board
+ host.addEventListener('pointerdown',e=>{if(opened&&!opened.btn.contains(e.target)&&!opened.list.contains(e.target))opened.close()},true)
+ board.closest('dialog')?.addEventListener('cancel',e=>{if(opened&&board.isConnected){e.preventDefault();opened.close()}},{signal:(()=>{const a=new AbortController();new MutationObserver((_,obs)=>{if(!board.isConnected){a.abort();obs.disconnect()}}).observe(board.closest('dialog'),{childList:true,subtree:true});return a.signal})()})
+ host.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();opened.close()}},true)
+ const fmt=v=>v==null?'—':v<1000?'<1 秒':(v>=36e5?Math.floor(v/36e5)+':':'')+[Math.floor(v/60000)%60,Math.floor(v/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+ const count=n=>n==null?'—':n.toLocaleString('en-US')
+ const rate=(n,d)=>n!=null&&d>0?+(1000*n/d).toFixed(1):'—'
+ return function sync(rows,s={}){
+  clearInterval(timer)
+  function paint(){
+   if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
+   let running=false
+   const now=s.now??Date.now()
+   rows.forEach((p,i)=>{
+    const c=cards.get(p.id+'-'+i);if(!c)return
+    if(!c.clock){
+     const ring=c.box.querySelector('.odRing')
+     const box=add(c.box,'div','otRows'),btn=add(ring,'button','otBtn'),watch=add(btn,'span','otWatch'),use=document.createElement('span')
+     btn.type='button';box.hidden=true;btn.setAttribute('aria-expanded','false')
+     box.id='timer-'+Math.random().toString(36).slice(2);btn.setAttribute('aria-controls',box.id)
+     c.list.before(box);c.clock={btn,watch,use,list:box}
+     let pinned=false,leave
+     function close(){clearTimeout(leave);pinned=false;box.hidden=true;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-pressed','false');if(opened===c.clock)opened=null}
+     function show(){clearTimeout(leave);if(opened===c.clock)return
+       opened?.close();opened=c.clock;box.hidden=false;btn.setAttribute('aria-expanded','true')
+     }
+     c.clock.close=close
+     const hideSoon=()=>{clearTimeout(leave);if(!pinned)leave=setTimeout(close,180)}
+     btn.onpointerenter=e=>{if(e.pointerType!=='touch'&&!opened?.btn.matches('[aria-pressed=true]'))show()}
+     btn.onpointerleave=hideSoon;box.onpointerenter=()=>clearTimeout(leave);box.onpointerleave=hideSoon
+     btn.onfocus=()=>{if(btn.matches(':focus-visible'))show()};btn.onblur=()=>{if(!pinned)close()}
+     btn.onclick=()=>{if(pinned)return close();show();pinned=true;btn.setAttribute('aria-pressed','true')}
+     watch.innerHTML='<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" opacity=".26"/><g transform="rotate(-90 27 27)"></g><path d="M27 27L27 11" stroke-width="5"/><circle cx="27" cy="27" r="3" fill="currentColor"/><path d="M12 34A17 17 0 1 1 42 34" stroke-width="2.5" opacity=".62"/></svg>'
+     use.className='otUse'
+     use.innerHTML='<svg viewBox="0 0 54 16"><path/><g/></svg>'
+    }
+    const {btn,watch,use,list}=c.clock
+    const coord=i>=s.size||p.id&&p.id===s.coord
+    const ops=Object.entries(s.ops||{}).filter(([,o])=>o&&!o.private&&!o.privateNote&&o.visibility!=='private'&&!o.withdrawn&&!o.outdated&&(o.i===i||coord&&o.i===-1)).sort((a,b)=>a[1].at-b[1].at)
+    const data=ops.map(([id,o])=>{
+     const post=s.posts?.find(x=>x.op===id),start=o.at>0?+o.at:null
+     const end=+o.ended||+post?.at||0
+     const live=!!(s.active&&start&&start<=now&&!end&&!post&&['sent','submitted','waiting','running'].includes(o.state))
+     running||=live
+     const d=start&&(live||end>=start)?(live?now:end)-start:null
+     const n=Number.isSafeInteger(o.tokens)&&o.tokens>=0?o.tokens:null
+     const name=({'-1':'拆分问题','-2':'整理议题',0:'独立首稿',1:'交叉复核',2:'定向回应',3:'汇总'})[o.stage]||'步骤 '+o.stage
+     return {name,live,d,n,stage:o.stage}
+    })
+    const current=data.filter(x=>x.live).at(-1)||data.filter(x=>x.d!=null).at(-1)||data.at(-1)
+    const sum=k=>data.some(x=>x[k]!=null)?data.reduce((a,x)=>a+(x[k]??0),0):null
+    const total=sum('d'),tokens=sum('n'),partial=data.some(x=>x.n==null)&&tokens!=null
+    const label=(current?.live?'进行中 ':current?'最近 ':'本步 ')+fmt(current?.d)+'　累计 '+fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':'')
+    const usage=rate(current?.n,current?.d)+' tok/s　'+count(tokens)+(partial?'*':'')+' tokens'
+    const tip=p.name+' · '+label+' · 最近平均速率与本轮用量 '+usage+' · 点开查看每一步'
+    if(btn.getAttribute("aria-label")!==tip){
+     btn.setAttribute('aria-label',tip)
+     const dur=current?.d
+
+     const NS='http://www.w3.org/2000/svg'
+     const g=watch.querySelector('g');g.replaceChildren()
+     let acc=0
+     for(const [j,x] of data.entries())if(x.d&&total){
+      const seg=document.createElementNS(NS,'circle')
+      for(const [k,v] of Object.entries({cx:27,cy:27,r:24,pathLength:100,'stroke-dasharray':Math.max(.1,x.d/total*100-2)+' 100','stroke-dashoffset':-acc,opacity:.35+.65*(j+1)/data.length}))seg.setAttribute(k,v)
+      g.append(seg);acc+=x.d/total*100
+     }
+     watch.querySelector('path').setAttribute('transform','rotate('+(dur==null?45:(dur%60000*.006))+' 27 27)')
+     watch.querySelector('path').style.opacity=dur==null ? .42 : 1
+     let speed=rate(current?.n,dur)
+     use.querySelector('path').setAttribute('d',speed==='—'?'M5 8h16':Array.from({length:9},(_,j)=>{let h=1+Math.min(5,Math.log2(1+speed)*.62)*Math.sin(j*Math.PI/8)**2;return 'M'+(5+j*2.3)+' '+(8-h)+'v'+(2*h)}).join(''))
+     const dots=use.querySelector('g');dots.replaceChildren()
+     for(let j=0;j<8;j++){
+      const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',31+j%4*4.5);dot.setAttribute('cy',6+4*Math.floor(j/4));dot.setAttribute('r',1.55)
+      dot.setAttribute('opacity',tokens>0&&j<Math.ceil(Math.log2(1+tokens/100))?1:.19);dots.append(dot)
+     }
+    }
+    const lines=data.map(x=>[x.name+(x.live?' · 进行中':''),fmt(x.d),rate(x.n,x.d)+' tok/s',count(x.n)+' tokens'])
+    if(i<s.size||s.size==null)for(const step of p.steps)if(!data.some(x=>x.stage===step.key))lines.push([step.name,step.done?'未记录':'待开始','—','—'])
+    const sig=JSON.stringify([lines,total,tokens]);if(c.clock.sig===sig)return
+    c.clock.sig=sig;list.replaceChildren()
+    const cap=add(list,'div','otCap')
+    cap.append(use)
+    add(cap,'strong','',fmt(total)+(total!=null&&data.some(x=>x.d==null)?'*':''))
+    add(cap,'span','','本轮累计')
+    add(cap,'b','',count(tokens)+(partial?'*':'')+' tokens')
+    const bar=add(list,'div','otBar')
+    data.forEach((x,j)=>{if(x.d){const part=add(bar,'i','');part.style.flex=x.d+' 0 0';part.style.opacity=.35+.65*(j+1)/data.length;part.title=x.name+' '+fmt(x.d)}})
+    for(const line of lines){const row=add(list,'div','otRow');for(const t of line)add(row,'span','',t)}
+    add(list,'small','','含等待 · 平均速率按每步总量 ÷ 用时计算'+(lines.some(l=>l.join('').includes('—'))?' · — 未上报':'')+(partial||total!=null&&data.some(x=>x.d==null)?' · * 仅计已报项':''))
+   })
+   return running
+  }
+  if(paint()&&s.now==null)timer=setInterval(()=>{if(!paint())clearInterval(timer)},1000)
+ }
+}
+// Expand the live board. No independent fetch, timer, storage or dispatch.
+function odLenses(board,header,grid,toggle,add,voices){
+ const uid='odv-'+Math.random().toString(36).slice(2)
+ const make=(p,tag,c,t)=>add(p,tag,c,t)
+ const key=(p,c,t,fn)=>{const b=make(p,'button',c,t);b.type='button';b.onclick=fn;return b}
+ const trigger=key(header,'ovKey','视图',()=>setOpen(!opened))
+ header.insertBefore(trigger,toggle)
+ const shell=make(board,'section','ovShell');grid.before(shell);shell.hidden=true;shell.id=uid
+ trigger.setAttribute('aria-controls',uid);trigger.setAttribute('aria-expanded','false')
+ trigger.title='展开精读流、全景画布和星图'
+ const top=make(shell,'div','ovTop'),bar=make(top,'div','ovTabs')
+ bar.setAttribute('role','group');bar.setAttribute('aria-label','工作板视图')
+ const main=make(shell,'div','ovStage'),foot=make(shell,'div','ovFoot')
+ const labels=['精读流','全景画布','星图']
+ let mode=1,opened=false,anim=null,round='',snapshot='',rows=[],members=[],selected='',source=null,sourceStamp='',detailOpen=false
+ const tabs=labels.map((s,i)=>key(bar,'ovMode',s,()=>choose(i)))
+ const close=key(top,'ovClose','收回',()=>setOpen(false))
+ const motion=()=>document.body.dataset.power==='ac'&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&board.dataset.paused!=='1'&&!document.body.classList.contains('still')&&localStorage.getItem('studio-v2-live')!=='off'
+ const host=board.closest('dialog')
+ let scroll=[0,0,0]
+ function choose(i){
+  if(mode===i)return
+  scroll[mode]=main.scrollTop;mode=i;draw(true)
+  main.scrollTop=scroll[mode]
+  if(motion())main.animate([{opacity:.4,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.18,.76,.22,1)'})
+ }
+ bar.onkeydown=ev=>{
+  const k=['ArrowLeft','ArrowRight','Home','End'].indexOf(ev.key);if(k<0)return
+  ev.preventDefault();ev.stopPropagation();choose([(mode+2)%3,(mode+1)%3,0,2][k]);tabs[mode].focus({preventScroll:true})
+ }
+ function setOpen(on){
+  if(opened===on)return
+  opened=on;trigger.setAttribute('aria-expanded',String(on))
+  trigger.title=on?'收回工作板视图':'展开精读流、全景画布和星图'
+  if(on){shell.hidden=false;shell.inert=false;draw(false);main.scrollTop=scroll[mode]}
+  else{scroll[mode]=main.scrollTop;shell.inert=true;trigger.focus({preventScroll:true})}
+  if(anim&&motion()&&anim.playState==='running'){anim.reverse();return}
+  anim?.cancel();anim=null
+  if(!motion()||!shell.animate){shell.hidden=!opened;return}
+  const t=trigger.getBoundingClientRect(),r=shell.getBoundingClientRect()
+  if(!r.width||!t.width){shell.hidden=!opened;return}
+  const dx=(t.left+t.width*.5-r.left-r.width*.5)/(shell.currentCSSZoom||1),dy=(t.top+t.height*.5-r.top-r.height*.5)/(shell.currentCSSZoom||1)
+  // Like the four-view drawer, pull the edge nearest the control in first.
+  const poses=Array.from({length:25},(_,j)=>{
+    const q=j/24,scale=1-.97*q*q,side=[]
+    for(let k=0;k<=20;k++){
+     const v=1-k/20,bend=v*v*(3-2*v)
+     const neck=Math.min(1,q*(.75+1.4*bend)+.25*q*q)
+     side.push([48*neck*neck*(3-2*neck),k*5])
+    }
+    const path=side.map(([x,y])=>x+'% '+y+'%').concat(side.reverse().map(([x,y])=>100-x+'% '+y+'%'))
+    return {transform:'translate3d('+dx*q*q+'px,'+dy*(1-scale)+'px,0) scaleY('+scale+')',clipPath:'polygon('+path.join(',')+')',opacity:Math.min(1,(1-q)*8),offset:q}
+  })
+  anim=shell.animate(poses,{duration:390,direction:on?'reverse':'normal',easing:'cubic-bezier(.38,.02,.22,1)'})
+  anim.onfinish=()=>{anim=null;shell.hidden=!opened}
+ }
+ function esc(e){if(opened&&e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();setOpen(false)}}
+ board.addEventListener('keydown',esc,true)
+ function showDetail(){
+  const r=rows.find(r=>r.key===selected)
+  foot.replaceChildren()
+  if(!r){make(foot,'span','ovDim',mode===2?'点成员查看任务与回稿':'点选任务，查看分工与回稿');return}
+  const meta=make(foot,'div','ovMeta')
+  make(meta,'strong','',r.name+' · '+r.step)
+  make(meta,'span','ovStatus',r.status)
+  if(r.post&&source?.open)key(meta,'ovRead','定位原文',e=>source.open(r.post,e.currentTarget))
+  key(meta,'ovRead',detailOpen?'收起详情':'展开详情',()=>{detailOpen=!detailOpen;showDetail();foot.querySelector('button:last-child')?.focus({preventScroll:true})})
+  if(mode===2){
+   const phases=make(foot,'div','ovPhases')
+   for(const t of members[r.idx].tasks){
+    const b=key(phases,'ovPhase',t.step+' · '+t.status,()=>{select(t);foot.querySelector('.ovPhase[aria-pressed=true]')?.focus({preventScroll:true})})
+    b.setAttribute('aria-pressed',String(t.key===r.key))
+   }
+  }
+  const d=make(foot,'div','ovText'+(detailOpen?' ovFull':''),r.post?.text||r.detail||r.status)
+  if(!detailOpen)d.title='展开详情可查看全文'
+ }
+ function select(r){
+  selected=r.key;detailOpen=false
+  main.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(mode===2?b.dataset.person===String(r.idx):b.dataset.pick===selected)))
+  showDetail()
+ }
+ function badge(el,p){el.style.setProperty('--tone',p.colour);el.style.setProperty('--daytone',p.day)}
+ function draw(fresh){
+  if(!opened)return
+  const prev=main.scrollTop,focus=main.contains(document.activeElement)?document.activeElement.dataset.pick:null
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)))
+  const oldRects=new Map([...main.querySelectorAll('[data-pick]')].map(b=>[b.dataset.pick,b.getBoundingClientRect()]))
+  const tree=document.createDocumentFragment()
+  const group=make(tree,'div',['ovStream','ovMap','ovStars'][mode])
+  group.dataset.count=String(members.length)
+  function icon(parent,p){
+   const label=['gemini','antigravity','claude','dsh-flash','dot-coordinator','chatgpt'][p.voice]
+   const src=window.boardMarks?.[label]||(window.__HUDCHAT_SHIM__?.token?'/hudchat/icons/'+label+'.png?token='+encodeURIComponent(window.__HUDCHAT_SHIM__.token):null)
+   if(p.voice<0||!src)return
+   const im=make(parent,'img','ovLogo');im.alt='';im.onerror=()=>im.remove();im.src=src
+  }
+  if(!rows.length)make(group,'div','ovDim','等待本轮分工')
+  function item(parent,r,cn){
+   const b=key(parent,cn,'',()=>select(r));b.dataset.pick=r.key;b.dataset.person=String(r.idx)
+   b.setAttribute('aria-pressed',String(selected===r.key));badge(b,r)
+   b.title=r.name+' · '+r.step+' · '+r.status
+   return b
+  }
+  if(mode===0){
+   const list=[...rows].sort((a,b)=>(a.post?.at||Infinity)-(b.post?.at||Infinity)||a.index-b.index)
+   for(const r of list){
+    const b=item(group,r,'ovRow');const h=make(b,'span','ovMeta')
+    icon(h,r);make(h,'strong','',r.name);make(h,'span','ovDim',r.step);make(h,'span','ovStatus',r.status)
+    make(b,'span','ovText',r.post?.text||r.detail||'等待分工')
+   }
+  }else if(mode===1){
+   for(const p of members){
+    const lane=make(group,'div','ovLane');badge(lane,p)
+    const h=make(lane,'div','ovMeta');icon(h,p);make(h,'strong','',p.name)
+    make(h,'span','ovStatus',p.done+' / '+p.tasks.length)
+    for(const r of p.tasks){
+     const b=item(lane,r,'ovStep');b.dataset.done=String(r.done)
+     make(b,'span','ovDot',r.done?'✓':'')
+     make(b,'span','',r.step);make(b,'span','ovDim',r.status)
+     if(r.active)make(b,'span','ovText',r.detail)
+    }
+   }
+  }else if(members.length){
+   const focused=rows.find(x=>x.key===selected)
+   const cnt=members.length
+   const centre=make(group,'div','ovCore')
+   make(centre,'b','',rows.filter(r=>r.done).length+' / '+rows.length)
+   make(centre,'small','','已收步骤')
+   const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   layer.setAttribute('viewBox','0 0 100 100');layer.setAttribute('preserveAspectRatio','none');layer.setAttribute('aria-hidden','true');group.prepend(layer)
+   function line(d,stroke){
+    let path=document.createElementNS(layer.namespaceURI,'path');path.setAttribute('d',d);path.setAttribute('stroke',stroke);path.setAttribute('fill','none');path.setAttribute('vector-effect','non-scaling-stroke');layer.append(path);return path
+   }
+   for(const rad of [22,36])line('M '+(50-rad)+' 50a '+rad+' '+rad+' 0 1 0 '+rad*2+' 0a '+rad+' '+rad+' 0 1 0 '+(-2*rad)+' 0','currentColor').style.opacity='.14'
+   group.style.height=Math.max(293,Math.ceil(cnt/2)*104)+'px'
+   let points=members.map((p,i)=>{
+    const t=2*Math.PI*i/cnt-Math.PI/2+(cnt%2?0:Math.PI/cnt)
+    const x=50+33*Math.cos(t),y=50+36*Math.sin(t)
+    const r=p.tasks.find(t=>t.key===selected)||p.tasks.find(t=>t.active)||p.tasks.filter(t=>t.post).at(-1)||p.tasks.find(t=>!t.done)||p.tasks.at(-1)
+    if(!r)return [x,y]
+    const b=item(group,r,'ovStar');b.style.left=x+'%';b.style.top=y+'%'
+    const bulb=make(b,'i','ovLight');icon(bulb,p);make(b,'strong','',p.name)
+    make(b,'small','',p.done+'/'+p.tasks.length+' · '+r.status)
+    if(p.tasks.some(t=>t.active))b.dataset.active='1'
+    if(p.done){const link=line('M 50 50 Q '+(50+(x-50)*.52-(y-50)*.2)+' '+(50+(y-50)*.52+(x-50)*.2)+' '+x+' '+y,p.colour);link.style.opacity='.65'}
+    return [x,y]
+   })
+   for(const r of rows)if(r.post?.reviewOf||r.post?.quoted){
+    const from=rows.find(k=>k.post?.source&&(k.post.source===r.post.reviewOf||k.post.source===r.post.quoted))
+    if(!from||from.idx===r.idx)continue
+    const [x,y]=points[from.idx],[u,v]=points[r.idx]
+    const l=line('M'+x+' '+y+' Q50 50 '+u+' '+v,r.colour);l.setAttribute('stroke-dasharray','3 4');l.style.opacity='.8'
+   }
+  }
+  main.replaceChildren(tree);main.scrollTop=fresh?scroll[mode]:prev
+  if(motion()&&!fresh)for(const b of main.querySelectorAll('[data-pick]')){
+   const r=oldRects.get(b.dataset.pick),n=b.getBoundingClientRect()
+   if(r&&(Math.abs(r.y-n.y)>1||Math.abs(r.x-n.x)>1))b.animate([{translate:(r.x-n.x)+'px '+(r.y-n.y)+'px'},{translate:'0px 0px'}],{duration:370,easing:'cubic-bezier(.2,.75,.2,1)'})
+  }
+  if(focus)Array.from(main.querySelectorAll('[data-pick]')).find(b=>b.dataset.pick===focus)?.focus({preventScroll:true})
+  showDetail()
+ }
+ return function sync(id,people,data){
+  const reset=round!==id;round=id
+  if(reset){selected='';detailOpen=false;scroll=[0,0,0];if(opened)setOpen(false)}
+  const sig=JSON.stringify([id,people,data?.posts?.map(p=>[p.i,p.stage,p.at,p.text,p.source,p.reviewOf,p.quoted])])
+  if(sig===snapshot)return
+  source=data;snapshot=sig;rows=[]
+  members=people.map((p,i)=>{
+   let j=voices.findIndex(v=>v[0].test(p.name+' '+p.id));const voice=j;if(j<0)j=(i+2)%voices.length
+   const active=p.steps.find(s=>!s.done)
+   const person={idx:i,voice,name:p.name,colour:voices[j][1],day:voices[j][2],done:p.steps.filter(s=>s.done).length}
+   person.tasks=p.steps.map((step,n)=>{
+    const post=data?.posts?.filter(z=>z.i===(i<data.size?i:-1)&&z.stage===(i<data.size?step.key:step.key?3:-1)&&z.text?.trim()).at(-1)
+    const live=active===step&&p.active
+    const r={...person,index:n,key:i+'-'+p.id+'-'+step.key,step:step.name,detail:step.detail,done:step.done,active:live,post,status:step.done?'已收':live?'进行中':/停止|受阻|超时|失败|中断/.test(p.state)?'未收':'待回'}
+    rows.push(r);return r
+   });return person
+  })
+  if(!rows.some(r=>r.key===selected))selected=''
+  draw(false)
+ }
+}
+
 function workbench(rootNode){
  const add=(p,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;p.append(e);return e}
  const board=add(rootNode,'section','orbitDesk'),header=add(board,'div','odHeader')
@@ -2660,9 +2943,11 @@ function workbench(rootNode){
  }
  const cards=new Map();let lastRound='',lastArchive='',previousFrame=''
  const enabled=()=>!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&document.body.dataset.power==='ac'&&!grid.hidden
- function update(round,participants){
+ const syncClocks=odClocks(board,cards,add);const refreshViews=odLenses(board,header,grid,toggle,add,voices)
+ function update(round,participants,source={}){
+  refreshViews(round,participants,source)
   const frame=JSON.stringify([round,participants])
-  if(previousFrame===frame)return
+  if(previousFrame===frame)return syncClocks(participants,source)
   previousFrame=frame
   if(lastRound!==round){for(const m of cards.values())m.orbit.destroy();grid.replaceChildren();cards.clear();lastRound=round;lastArchive='';archive.open=false}
   const logs=[],keys=new Set();let total=0,count=0
@@ -2749,6 +3034,7 @@ function workbench(rootNode){
    }
   })
   for(const [k,c] of cards)if(!keys.has(k)){c.orbit.destroy();leave(c.box,+c.box.dataset.voice,'#e2d8ba');cards.delete(k)}
+  syncClocks(participants,source)
   title.textContent='协作进度 · '+participants.length+' 位'
   const label=count+' / '+total
   if(meter.textContent!==label)meter.textContent=label
@@ -2764,16 +3050,21 @@ function updateNativeDesk(desk,v){
  const posts=(v.posts||[]).filter(x=>!x.private&&!x.privateNote&&!x.outdated&&!x.withdrawn&&x.visibility!=='private')
  const active=v.state==='讨论中'
  const members=v.people.map((p,i)=>{
-  const status=v.memberState?.[i]||'等待分工',job=v.plan?.units?.[i],ops=Object.values(v.ops||{}).filter(x=>x.i===i)
+  const status=v.memberState?.[i]||'等待分工',job=v.plan?.units?.[i],ops=Object.values(v.workMetrics||v.ops||{}).filter(x=>x.i===i)
   const steps=[{key:0,name:'独立首稿',detail:job?.question||v.plan?.roles?.[i]||'等待分工'},{key:1,name:'交叉复核',detail:v.agenda?.ask?.find(x=>x.i===i)?.question||'各方首稿收齐后开始'}]
   if(ops.some(o=>o.stage===2)||posts.some(x=>x.i===i&&x.stage===2))steps.push({key:2,name:'定向回应',detail:'回答本轮追问'})
   for(const x of steps)x.done=posts.some(o=>o.i===i&&o.stage===x.key)
   return {id:p.id,name:p.name,state:active?status:v.state,active:active&&ops.some(x=>['sent','submitted','waiting'].includes(x.state)),steps}
  })
  if(v.coordinator&&!v.people.some(x=>x.id&&x.id===v.coordinator.id))members.push({id:v.coordinator.id,name:v.coordinator.name||'协调员',state:active?v.memberState?.[-1]||'等待汇合':v.state,active:active&&[-1,3].includes(v.stage),steps:[{key:0,name:'拆分问题',detail:'明确共同目标',done:!!v.plan},{key:1,name:'汇总',detail:'保留不同意见',done:posts.some(p=>p.stage===3)}]})
- desk.update(v.id,members)
+ desk.update(v.id,members,{posts,ops:v.workMetrics||v.ops,active,coord:v.coordinator?.id,size:v.people.length,open:(post,button)=>{
+  const list=posts.filter(cleanPosts),idx=list.indexOf(post)
+  if(idx>=0&&valid()&&snapshot?.id===v.id&&window.folioOriginal)window.folioOriginal(list.map(x=>({...x,name:x.i<0?v.coordinator?.name:v.people[x.i]?.name,stage:phaseName(x.stage)})),idx,button)
+ }})
 }
 
+
+styles.textContent+=".orbitDesk .odHeader{flex-wrap:wrap;gap:7px}\n.orbitDesk .ovShell[hidden]{display:none!important}\n.orbitDesk .ovShell{--ovline:color-mix(in srgb,currentColor 14%,transparent);--ovfog:color-mix(in srgb,currentColor 5%,transparent);border-radius:20px;border:1px solid var(--ovline);background:linear-gradient(130deg,#fff3d709,transparent),var(--ovfog);margin:0 0 14px;isolation:isolate;box-shadow:inset 0 1px #fff1,0 10px 26px #1009070d;overflow:hidden;transform-origin:50% 50%;color:inherit}\n.orbitDesk button.ovKey,.orbitDesk .ovShell button{display:inline-flex;align-items:center;justify-content:center;margin:0;height:auto;font:inherit;font-size:12px;line-height:1.5;min-width:0;padding:6px 11px;border-radius:20px;background:transparent;border:0;color:inherit;cursor:pointer;box-shadow:none;white-space:normal}\n.orbitDesk button.ovKey{border:1px solid color-mix(in srgb,currentColor 20%,transparent);gap:5px}\n.orbitDesk button.ovKey:before{content:'';width:12px;height:9px;box-shadow:inset 0 0 0 1.4px;border-radius:3px;transform:rotate(-10deg);border-bottom:2px double currentColor}\n.orbitDesk button.ovKey[aria-expanded=true],.orbitDesk button.ovMode[aria-pressed=true]{color:var(--bg,#332c24);background:var(--text,#f2e9d9);font-weight:600}\n.orbitDesk .ovTop,.orbitDesk .ovMeta,.orbitDesk .ovTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}\n.orbitDesk .ovTop{padding:10px 13px;justify-content:space-between;border-bottom:1px solid var(--ovline)}\n.orbitDesk .ovTabs{padding:3px;border:1px solid var(--ovline);border-radius:22px;gap:2px}\n.orbitDesk .ovMeta strong{font-size:13px;overflow-wrap:anywhere}\n.orbitDesk .ovStatus{color:var(--tone,inherit);font-size:11.5px;margin-left:auto}\n.orbitDesk .ovDim{color:var(--odDim);font-size:11.5px}\n.orbitDesk .ovStage{max-height:380px;overflow:auto;overscroll-behavior:contain}\n.orbitDesk .ovMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(213px,100%),1fr));gap:8px;padding:12px}\n.orbitDesk .ovLane{min-width:0;padding:12px;border-radius:14px;border:1px solid var(--ovline);background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 70%),var(--ovfog)}\n.orbitDesk .ovLane>.ovMeta{padding:0 2px 6px}\n.orbitDesk button.ovStep{display:grid!important;width:100%;grid-template-columns:14px auto 1fr;justify-items:start;align-items:center;gap:6px;padding:6px 3px;text-align:left;border-radius:8px}\n.orbitDesk .ovStep .ovDim{justify-self:end}\n.orbitDesk .ovDot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:12px;height:12px;color:var(--tone);border:1px solid var(--ovline);font-size:11px}\n.orbitDesk .ovText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;line-height:1.6;grid-column:1/-1;min-width:0;max-width:100%}\n.orbitDesk .ovText.ovFull{display:block;max-height:170px;overflow:auto;white-space:pre-wrap}\n.orbitDesk button.ovRow{display:grid!important;width:100%;padding:12px 15px;border-radius:0;border-bottom:1px solid var(--ovline);gap:4px;text-align:left;justify-content:stretch}\n.orbitDesk .ovRow strong,.orbitDesk .ovLane strong{color:var(--tone)}\n.orbitDesk .ovShell button:hover{box-shadow:inset 0 0 0 1px var(--ovline)}\n.orbitDesk .ovShell [data-pick][aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,transparent);box-shadow:inset 0 0 0 1px var(--tone)}\n.orbitDesk .ovFoot{padding:10px 14px;border-top:1px solid var(--ovline);font-size:12px}\n.orbitDesk .ovFoot .ovText{margin-top:7px}\n.orbitDesk button.ovRead{background:var(--ovfog);border:1px solid var(--ovline);padding:3px 9px}\n.orbitDesk .ovStars{position:relative;min-height:258px;background:radial-gradient(ellipse at center,#e9c89a15,transparent 63%),radial-gradient(var(--ovline) .65px,transparent .95px) 0 0/19px 19px}\n.orbitDesk .ovStars>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n.orbitDesk .ovCore,.orbitDesk button.ovStar{position:absolute;transform:translate(-50%,-50%);flex-direction:column;text-align:center;gap:3px}\n.orbitDesk .ovCore{left:50%;top:50%;display:flex;justify-content:center;align-items:center;aspect-ratio:1;width:70px;border-radius:50%;background:var(--bg,#302b26);box-shadow:inset 0 1px #ffecca40,0 0 30px #dbbc8820;border:1px solid var(--ovline)}\n.orbitDesk button.ovStar{width:min(180px,31%);border-radius:14px;padding:6px 3px;line-height:1.4;background:color-mix(in srgb,var(--bg,#302b26) 86%,transparent);border:1px solid color-mix(in srgb,var(--tone) 28%,transparent)}\n.orbitDesk .ovStar strong{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n.orbitDesk .ovStar small{font-size:11px;color:var(--tone)}\n.orbitDesk .ovLight{display:block;width:8px;height:8px;border-radius:50%;background:var(--tone);box-shadow:0 0 12px var(--tone),inset 0 2px 2px #fffd}\n.orbitDesk .ovShell button:focus-visible,.orbitDesk button.ovKey:focus-visible{outline:2px solid currentColor;outline-offset:-3px}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .orbitDesk:not([data-paused=\"1\"]) .ovStar[data-active=\"1\"] .ovLight{animation:ovPulse 1.85s ease-in-out infinite}\n@keyframes ovPulse{50%{transform:scale(1.32);opacity:.7}}\n}\n@container(max-width:440px){.orbitDesk .ovTop{padding:8px 5px;gap:2px}.orbitDesk .ovTop button{padding:5px 6px}.orbitDesk .ovCore{width:55px;font-size:11px}.orbitDesk .ovStage{max-height:330px}.orbitDesk .ovMeta{gap:4px}.orbitDesk button.ovStar{font-size:11px}.orbitDesk .ovStar small{font-size:10px}}\n.orbitDesk .ovLogo{display:inline-block;object-fit:contain;width:18px;height:18px;border-radius:5px;flex:none}\n.orbitDesk .ovLight:has(img){width:24px;height:24px;background:color-mix(in srgb,var(--tone) 20%,transparent);display:grid;place-items:center;box-shadow:0 0 13px color-mix(in srgb,var(--tone) 37%,transparent);outline:1px solid color-mix(in srgb,var(--tone) 45%,transparent)}\n.orbitDesk .ovPhases{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}\n.orbitDesk .ovPhase{padding:3px 7px!important}\n.orbitDesk .ovPhase[aria-pressed=true]{background:var(--ovfog);box-shadow:0 0 0 1px var(--ovline)}\n.orbitDesk button.ovMode[aria-pressed=true]{background:var(--text,#f6ecdb)!important;color:var(--bg,#332e29)!important}\n.orbitDesk .ovShell button.ovStar{background:color-mix(in srgb,var(--bg,#302b26) 92%,transparent);width:min(160px,30%);padding:9px 4px}\n.orbitDesk .ovShell button.ovStar[aria-pressed=true]{border-color:var(--tone)}\n@container(min-width:475px){.orbitDesk .ovMap[data-count=\"4\"]{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@container(max-width:480px){.orbitDesk button.ovStar strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.orbitDesk .ovStar .ovLight:has(img){width:18px;height:18px}.orbitDesk .ovStar .ovLogo{width:14px;height:14px}}\n.otRows{margin-top:6px;font-size:11px;font-variant-numeric:tabular-nums}\n.otRow{display:flex;gap:4px 8px;flex-wrap:wrap;justify-content:flex-end;padding:5px 0;border-top:1px solid #8883}\n.otRow span:first-child{margin-right:auto;color:var(--tone)}.otRows small{display:block;font-size:10.5px;color:var(--odDim)}\nbody.foldReady button.ovShortcut:not([hidden]){display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;color:inherit;background:#8881;border-radius:24px;border:1px solid #8883;padding:5px 10px;font-size:12px}\n.ovShortcut:before{content:\"\";width:10px;height:10px;border:1px solid currentColor;border-radius:3px;background:linear-gradient(90deg,transparent 40%,currentColor 40% 50%,transparent 50%);opacity:.7}\n@media(max-width:560px){body.foldReady button.ovShortcut:not([hidden]){font-size:0;gap:0;padding:7px}}\n\n.orbitDesk .odTop .odRing button.otBtn{position:absolute!important;z-index:4;left:-1px;bottom:-1px;display:grid!important;place-items:center;padding:0!important;width:26px!important;min-width:0!important;height:26px!important;min-height:0!important;background:transparent!important;box-shadow:none!important;border:0!important;cursor:pointer;border-radius:50%;color:var(--tone)!important}\n.orbitDesk .otBtn .otWatch{position:relative;display:block;width:18px;height:18px;border-radius:100%;background:color-mix(in srgb,var(--tone) 10%,var(--paper,var(--bg,#302d2b)));box-shadow:0 1px 4px #0004,inset 0 0 0 1px #ffffff24}\n.orbitDesk .odRing button.otBtn .otWatch svg,.orbitDesk .otUse svg{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;fill:none;stroke:currentColor;stroke-width:3.2;stroke-dasharray:none!important;stroke-linecap:round;color:var(--tone)!important}\n.otBtn[aria-expanded=true] .otWatch{transform:scale(1.19);outline:1px solid var(--tone)}\n.otRows:not([hidden]){padding:10px 11px;margin-top:10px;border:1px solid color-mix(in srgb,var(--tone) 20%,transparent);background:color-mix(in srgb,var(--tone) 5%,transparent);border-radius:13px}\n.otUse{display:block;position:relative;width:50px;height:15px;border-radius:20px;background:color-mix(in srgb,var(--tone) 8%,transparent);border:1px solid color-mix(in srgb,var(--tone) 21%,transparent)}\n.otUse path{stroke-width:1.5}.otUse circle{fill:currentColor;stroke:none}\n.otBtn[aria-expanded=true] .otUse,.otBtn:hover .otUse{background:color-mix(in srgb,var(--tone) 24%,transparent)}\n.otCap{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.otCap strong{font-size:20px;font-weight:500}.otCap b{margin-left:auto;color:var(--tone)}\n.otBar{display:flex;gap:3px;border-radius:12px;overflow:hidden;background:#8881;height:6px;margin:6px 0}.otBar i{background:var(--tone);border-radius:12px}\n@media(prefers-reduced-motion:no-preference){body[data-power=ac] .otWatch{transition:transform .23s}body[data-power=ac] .otRows:not([hidden]){animation:otUnfold .34s cubic-bezier(.22,.8,.22,1)}}\n@keyframes otUnfold{from{clip-path:circle(1% at 6% 0);opacity:0}to{clip-path:circle(150% at 6% 0);opacity:1}}\n@container(max-width:635px){.odTop:has(.otBtn) .odWave{display:none}}\n"
 styles.textContent+=".orbitDesk{--odDim:var(--dim,#c9c2b7);color:inherit;font-size:13px;line-height:1.55;text-align:left;margin:14px 0 18px;container-type:inline-size}\n.odHeader,.odTop{display:flex;align-items:center;gap:10px}\n.odHeader{margin-bottom:11px}.odHeader strong{font-size:14px}.odTotal,.odCount{font-variant-numeric:tabular-nums;color:var(--odDim);font-size:12px}\n.odHeader .odToggle{margin-left:auto;border:0;font-size:12px;border-radius:20px;background:#8882;color:inherit;padding:4px 12px;cursor:pointer}\n.odGrid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;align-items:start}\n.odMember{--tone:var(--day);border:1px solid color-mix(in srgb,var(--tone) 17%,transparent);background:linear-gradient(126deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 75%),#8881;border-radius:17px;min-width:0;padding:13px;box-shadow:inset 0 1px #fff1;overflow:hidden}\nbody:is(.dark,[data-theme=dark],[data-olio]) .odMember{--tone:var(--night)}\n.odRing{width:42px;height:42px;position:relative;display:grid;place-items:center;color:var(--tone);flex:none}.odRing b{font:600 17px Georgia,serif}.odRing svg{width:100%;height:100%;position:absolute;inset:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}\n.odSpin{stroke-width:1;transform-origin:center;opacity:0}\n.odInfo{flex:1;min-width:0}.odInfo strong,.odState{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.odInfo strong{font-size:14px}.odState{color:var(--odDim);font-size:12px}\n.odCount{color:var(--tone)}.odTrack{height:3px;position:relative;border-radius:4px;overflow:hidden;background:#8883;margin-top:11px}.odTrack i{height:100%;background:var(--tone);display:block}\n.odTask{overflow:hidden;display:grid;gap:4px;padding:10px 12px;margin-top:9px;border-radius:11px;background:#8881;overflow-wrap:anywhere;box-sizing:border-box}.odTask strong{font-size:12px;color:var(--tone)}.odTask span{font-size:13px}.odTask[data-current=\"0\"]{color:var(--odDim);background:transparent;padding-block:4px;display:flex;gap:10px;flex-wrap:wrap}.odTask[data-current=\"0\"] strong{color:inherit}.odArchive{margin-top:8px}.odPast{padding:8px;overflow-wrap:anywhere}.odPast div{margin-bottom:7px}.odArchive summary{cursor:pointer;color:var(--odDim)}.odMember[data-done=\"1\"]{padding-block:8px}.odMember[data-done=\"1\"] .odTrack{display:none}\n@keyframes odSpin{to{transform:rotate(360deg)}}@keyframes odFlow{from{transform:translateX(-110%)}to{transform:translateX(410%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSpin{opacity:.9;animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odTrack:after{content:'';position:absolute;top:0;left:0;width:26%;height:100%;background:linear-gradient(90deg,transparent,var(--tone),transparent);animation:odFlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odTrack i{transition:width .4s ease-out}\nbody[data-power=ac] .odReceipt{transition:stroke-dasharray .4s ease-out}}\n@container(max-width:490px){.odGrid:not([hidden]){grid-template-columns:1fr}.odHeader{gap:6px}.odTotal{font-size:11px}.odMember{padding:10px}}\n.odRing{width:60px;height:60px;margin:-4px -2px -4px -5px;isolation:isolate}\n.odRing b{position:relative;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font:600 16px Georgia,serif;color:var(--tone);overflow:hidden}\n.odRing b img{display:block!important;width:23px!important;height:23px!important;object-fit:contain!important;border-radius:50%!important;opacity:1!important;background:#f7f3ec}\n.odFire{display:none}.odMember[data-active=\"1\"] .odFire{display:inline}\n.odMember[data-done=\"1\"] .odRing{opacity:.92}\n.odMember[data-hold=\"1\"] .odRing svg{stroke-dasharray:4 5;color:var(--odDim)}\n.odMember[data-error=\"1\"] .odRing svg{color:#e69b69;stroke-dasharray:2 4}\n.odFront,.odBack{transform-origin:36px 36px}\n@keyframes odGlow{0%,100%{opacity:.68}45%{opacity:1}}\n@keyframes odFlare{0%,100%{transform:rotate(0deg) scale(.98)}50%{transform:rotate(180deg) scale(1.07)}100%{transform:rotate(360deg) scale(.98)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odFront{animation:odSpin var(--pace) linear infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odBack{animation:odFlare calc(var(--pace)*1.55) linear infinite reverse}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odFire{animation:odGlow var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odRing:is([data-style=\"2\"],[data-style=\"4\"]) .odFront{animation-direction:reverse}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odRing:is([data-style=\"3\"],[data-style=\"5\"]) .odFront{animation-name:odFlare}\n}\n.orbitDesk[data-paused=\"1\"] *,.orbitDesk[data-paused=\"1\"] *:after{animation-play-state:paused!important}\n/* Per-member layout. One moving ring, one measured rail, and an ordered task list. */\n.orbitDesk .odGrid:not([hidden]){gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,287px),1fr))}\n.orbitDesk .odMember{isolation:isolate;position:relative;border-radius:22px;padding:19px 19px 15px;box-shadow:0 6px 18px #2116060c,inset 0 1px 0 #ffffff15;background:radial-gradient(ellipse at 12% -4%,color-mix(in srgb,var(--tone) 12%,transparent),transparent 56%),linear-gradient(110deg,#fff1,#8881);border:1px solid color-mix(in srgb,var(--tone) 21%,transparent);font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n.orbitDesk .odMember:before{content:\"\";position:absolute;top:0;left:6%;width:75%;height:1px;background:linear-gradient(90deg,transparent,var(--tone),transparent);opacity:.65;pointer-events:none}\n.odTop{gap:14px}.orbitDesk .odRing{width:68px;height:68px;margin:-5px -1px -5px -8px}\n.orbitDesk .odRing b{width:33px;height:33px}.orbitDesk .odRing b img{width:26px!important;height:26px!important}\n.orbitDesk .odInfo strong{font-size:16px;font-weight:590;line-height:1.35;letter-spacing:-.28px}\n.odState{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.odSteps{display:flex;gap:4px;margin-top:10px;height:4px;max-width:165px}.odSteps i{position:relative;flex:1;overflow:hidden;border-radius:6px;background:#8884}.odSteps i[data-step=\"1\"]{background:var(--tone)}.odSteps i[data-step=\"2\"]{background:color-mix(in srgb,var(--tone) 24%,transparent)}\n.odMember[data-active=\"1\"] .odSteps i[data-step=\"2\"]:after{content:'';position:absolute;inset:0;width:58%;background:linear-gradient(90deg,transparent,var(--tone),transparent)}\n.odWave{display:flex;align-items:center;justify-content:center;gap:2px;width:48px;flex:none;height:31px;color:var(--tone)}\n.odWave span{border-radius:3px;display:none;width:2px;height:var(--h);background:currentColor;opacity:.9}\n.odMember[data-active=\"1\"] .odWave span{display:block}\n.odMember[data-hold=\"1\"] .odWave:before{content:'';width:5px;height:11px;border-inline:2px solid currentColor;opacity:.78}\n.odMember[data-done=\"1\"] .odWave:before{content:'';width:13px;height:7px;border-bottom:2px solid;border-left:2px solid;transform:rotate(-45deg) translate(1px,-2px)}\n.odMember[data-error=\"1\"] .odWave:before{content:'!';width:20px;height:20px;line-height:20px;text-align:center;border:1px solid;border-radius:50%;color:#df945f;opacity:1}\n.orbitDesk .odList{padding:0 0 0 1px}.orbitDesk .odTask{margin-top:17px;display:grid;grid-template-columns:23px 1fr;align-items:baseline;gap:10px;overflow-wrap:anywhere;position:relative;padding:13px 11px 13px 12px;background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 8%,transparent),#8881);border-radius:13px;box-shadow:inset 0 0 0 1px #8882}\n.orbitDesk .odTask strong{letter-spacing:.04em;font:550 12px/1.5 ui-monospace,Menlo,monospace;color:var(--tone)}\n.orbitDesk .odTask span{font-size:14px;line-height:1.67;letter-spacing:.02em;font-weight:480;min-width:0}\n.orbitDesk .odTask[data-current=\"0\"]{margin-top:5px;display:grid;grid-template-columns:23px 1fr;gap:10px;align-items:baseline;padding:8px 11px 6px 12px;background:none;box-shadow:none;color:var(--odDim)}\n.orbitDesk .odTask[data-current=\"0\"] strong{color:inherit;opacity:.8}.orbitDesk .odTask[data-current=\"0\"] span{font-size:13px;font-weight:400}\n.orbitDesk .odMember[data-done=\"1\"]{padding-block:13px}.odMember[data-done=\"1\"] .odRing{opacity:1}\n.odMember[data-hold=\"1\"] .odFire{display:inline;opacity:.38}\n@keyframes odSignal{0%,100%{transform:scaleY(.3);opacity:.53}40%{transform:scaleY(1.1);opacity:1}78%{transform:scaleY(.55)}}\n@keyframes odSweep{from{transform:translateX(-120%)}to{transform:translateX(205%)}}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .odMember[data-active=\"1\"] .odWave span{animation:odSignal calc(var(--pace)*.64) ease-in-out var(--delay) infinite}\nbody[data-power=ac] .odMember[data-active=\"1\"] .odSteps i[data-step=\"2\"]:after{animation:odSweep var(--pace) ease-in-out infinite}\nbody[data-power=ac] .odMember[data-hold=\"1\"] .odBack{animation:odSpin 8s linear infinite}\nbody[data-power=ac] .odMember[data-done=\"1\"] .odReceipt{animation:odGlow 4.8s ease-in-out infinite}\nbody[data-power=ac] .odMember[data-error=\"1\"] .odBack{animation:none}\n}\n@container(max-width:520px){.orbitDesk .odGrid:not([hidden]){grid-template-columns:minmax(0,1fr)}.orbitDesk .odMember{padding:14px}.odTop{gap:9px}.orbitDesk .odRing{width:60px;height:60px}.odWave{width:36px;gap:1px}.orbitDesk .odInfo strong{font-size:15px}}\n.orbitDesk .odGrid{position:relative}\n.orbitDesk .odList{position:relative;display:flow-root;padding:0}\n.orbitDesk .odMember,.orbitDesk .odMember[data-done=\"1\"]{padding-block:19px 15px}\n.orbitDesk .odTask,.orbitDesk .odTask[data-current=\"0\"]{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:baseline;padding:11px 12px;margin:7px 0 0;position:relative;isolation:isolate;box-shadow:none;background:none;color:inherit;overflow:visible}\n.orbitDesk .odTask:first-child:not(.odOut),.orbitDesk .odTask.odOut + .odTask:not(.odOut){margin-top:14px}\n.orbitDesk .odTask span,.orbitDesk .odTask[data-current=\"0\"] span{font-size:14px;line-height:1.62;letter-spacing:.01em;font-weight:460}\n.orbitDesk .odTask:before{content:'';position:absolute;inset:0;border-radius:13px;z-index:-1;background:linear-gradient(112deg,color-mix(in srgb,var(--tone) 10%,transparent),#8881);box-shadow:inset 0 0 0 1px #8882;opacity:1}\n.orbitDesk .odTask[data-current=\"0\"]:before{opacity:0}\n.orbitDesk .odTask[data-current=\"0\"]{opacity:.7}\n.orbitDesk .odTask[data-current=\"0\"] strong{opacity:1;color:var(--odDim)}\n.orbitDesk .odTask.odOut{margin:0}\n.odTrace{position:absolute;z-index:4;pointer-events:none;background:var(--tone);width:5px;height:5px;border-radius:50%;box-shadow:0 0 7px 1px var(--tone)}\n.orbitDesk .odWave{position:relative}\n.orbitDesk .odWave:before{display:none!important}\n.orbitDesk .odWave .odGlyph{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:none;height:auto;width:auto;transform:scale(.87);animation:none!important}\n.orbitDesk .odWave .odBar{display:block}\n.orbitDesk .odMember:not([data-active=\"1\"]) .odWave .odBar{opacity:0;transform:scaleY(.12)}\n.orbitDesk .odMember[data-done=\"1\"] .odCheck,.orbitDesk .odMember[data-error=\"1\"] .odAlert,.orbitDesk .odMember[data-hold=\"1\"]:not([data-error=\"1\"]) .odHold{opacity:1;transform:none}\n.orbitDesk .odMember[data-error=\"1\"] .odAlert{color:#edab81}\n.orbitDesk .odMember .odFire{display:inline;opacity:.18}\n.orbitDesk .odMember[data-active=\"1\"] .odFire{opacity:1}\n.orbitDesk .odMember[data-hold=\"1\"] .odFire{opacity:.36}\n.orbitDesk .odMember[data-done=\"1\"] .odFire{opacity:.12}\n@media(prefers-reduced-motion:no-preference){\nbody[data-power=ac] .orbitDesk .odWave .odBar,body[data-power=ac] .orbitDesk .odWave .odGlyph,body[data-power=ac] .orbitDesk .odMember .odFire{transition:opacity .55s ease,transform .52s cubic-bezier(.22,.8,.2,1)}\nbody[data-power=ac] .orbitDesk .odTask,body[data-power=ac] .orbitDesk .odTask strong,body[data-power=ac] .orbitDesk .odTask:before{transition:opacity .58s .31s ease,color .58s .31s ease}\nbody[data-power=ac] .orbitDesk .odSteps i{transition:background-color .64s ease}\n}\n.orbitDesk .odRing canvas{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none}\n.orbitDesk .odRing b{background:color-mix(in srgb,var(--tone) 8%,transparent);box-shadow:inset 0 0 0 1px #fff2}\n";
 async function compose(){
  if(/^task:local-[a-f0-9]{32}$/.test(room))return groupPanel()
@@ -2940,7 +3231,7 @@ async function openTurn(v,gen){
  note(results,'在原聊天里说「继续会谈，…」可以接着讨论。')
  results.append(workspace); return results
 }
-let viewTab=0,lens,tabButtons=[],snapshot,stopClock=()=>{},pickedPair=0,timePos=null,scenario=0,policy=0,seenKey='',savedScroll=[0,0,0]
+let viewTab=0,lens,tabButtons=[],snapshot,pickedPair=0,savedScroll=[0,0,0]
 const paperColors=['#398574','#bd754d','#8a78b3','#537fa8','#b39137']
 const cleanPosts=p=>p&&!p.withdrawn&&!p.outdated&&!p.private&&!p.privateNote&&p.visibility!=='private'&&typeof p.text==='string'&&p.text.trim()
 function sampleRoom(g){
@@ -2960,7 +3251,7 @@ function sampleRoom(g){
 function lensTab(n,reset=false){
  if(!lens||!main||!valid())return
  if(!reset)savedScroll[viewTab]=(viewTab?lens:main).scrollTop
- stopClock();viewTab=n
+ viewTab=n
  main.hidden=!!n;lens.hidden=!n
  const top=modal.querySelector('.head strong');top.textContent=n?'群聊  /  '+(n===1?'反驳对照':'回稿时间轴'):'一起讨论 · '+title;top.title=title
  tabButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===n)))
@@ -3089,77 +3380,13 @@ function lensTab(n,reset=false){
   range.oninput=()=>step(Number(range.value))
   function step(i){at=Math.max(0,Math.min(posts.length-1,i));range.value=at;back.disabled=!at;next.disabled=at===posts.length-1;count.textContent=(at+1)+' / '+posts.length;story.replaceChildren();card(story,posts[at],v.plain?'原话':phaseName(posts[at].stage))}
   timeline.ontoggle=()=>{if(timeline.open)step(at)}
- }else{
-  el(lens,'h3','第 45 秒，先看哪一份？')
-  const real=posts.filter(x=>x.stage===0&&x.at&&x.i>=0).sort((a,b)=>a.at-b.at)
-  const base=v.at||real[0]?.at
-  const strip=el(lens,'div','','lineup')
-  ;['本轮记录','演示 · 核验慢','演示 · 晚到'].forEach((label,i)=>{
-   const b=button(strip,label,()=>{scenario=i;timePos=45;lensTab(2,true)})
-   b.setAttribute('aria-pressed',String(i===scenario))
-  })
-  let jobs=scenario?[12,36,95,150].map((s,i)=>({i,at:scenario===2&&!i?52:s,ready:i===0?(scenario===1?52.08:53.05):s+1.06,tag:'ABCD'[i]})):real.map((p,i)=>({i:p.i,p,at:Math.max(0,(p.at-base)/1000),ready:Math.max(0,(p.at-base)/1000),tag:name(p.i)}))
-  const count=scenario?4:v.plain?jobs.length:v.people.length
-  const duration=Math.ceil(Math.max(45,...jobs.map(x=>x.ready)))
-  const rail=el(lens,'div','','rail'),dial=el(rail,'div','','dial'),box=el(rail,'div')
-  const meter=el(box,'b'),range=el(box,'input')
-  range.type='range';range.min=0;range.max=duration;range.step=.1;range.setAttribute('aria-label','回放秒数')
-  const controls=row(box)
-  let frame=0,playing=false
-  stopClock=()=>{cancelAnimationFrame(frame);playing=false}
-  const play=button(controls,'▶ 播放',()=>{
-   if(playing){stopClock();play.textContent='▶ 继续';return}
-   if(timePos>=duration)timePos=0
-   const start=performance.now(),offset=timePos;playing=true;play.textContent='Ⅱ 暂停'
-   function tick(now){
-    if(!valid()||!playing||viewTab!==2||document.hidden){stopClock();play.textContent='▶ 继续';return}
-    timePos=Math.min(duration,offset+(now-start)*duration/16000);paintClock()
-    if(timePos<duration)frame=requestAnimationFrame(tick);else{playing=false;play.textContent='↻ 重播'}
-   }
-   frame=requestAnimationFrame(tick)
-  })
-  function seek(x){stopClock();timePos=x;play.textContent='▶ 播放';paintClock()}
-  button(controls,'起点',()=>seek(0));button(controls,'45 秒',()=>seek(45))
-  button(controls,'到末尾',()=>seek(duration))
-  range.oninput=()=>seek(+range.value)
-  const modes=el(lens,'div','','lineup'),keys=['逐份看','等两份','等全员'].map((t,i)=>button(modes,t,()=>{policy=i;paintClock()}))
-  const lines=el(lens,'div'),hits=el(lens,'div','','chosen')
-  const rows=jobs.map(job=>{
-   const item=el(lines,'div','','clockrow');ink(item,job.i)
-   el(item,'span',job.tag,'tone')
-   const line=el(el(item,'div','','bar'),'i')
-   const b=button(item,job.ready.toFixed(1)+' 秒',()=>seek(job.ready));return {line,b}
-  })
-  note(lens,scenario?'固定输入演示 · 不是本轮的模型耗时。':'按原群首稿入档时间回放。收稿不代表通过内容核验，切换规则只改变本页显示。')
-  let last=''
-  function paintClock(){
-   const now=timePos
-   range.value=String(now);dial.textContent=Math.floor(now)+'s';dial.style.setProperty('--angle',360*now/duration+'deg')
-   const got=jobs.filter(j=>j.at<=now),checked=jobs.filter(j=>j.ready<=now)
-   const show=checked.length>=[1,2,count][policy]?checked:[]
-   meter.textContent='已收 '+got.length+'/'+count+'　·　可看 '+show.length+' 份'
-   keys.forEach((k,i)=>k.setAttribute('aria-pressed',String(i===policy)))
-   rows.forEach(({line,b},i)=>{const x=jobs[i];line.style.setProperty('--length',Math.min(100,100*now/Math.max(.01,x.ready))+'%');b.setAttribute('aria-pressed',String(x.ready<=now))})
-   const key=policy+'-'+show.length+'-'+got.length
-   if(last===key)return
-   last=key;hits.replaceChildren()
-   if(!show.length){
-    el(hits,'strong',checked.length?'还在等其他成员':'此刻暂无可看成果')
-    note(hits,checked.length?'切到逐份看，就能先读已到的内容。':'没收到的仍然待回，不会触发重派。')
-    if(jobs.length>=[1,2,count][policy])button(hits,'跳到首次可见',()=>seek(Math.min(duration,jobs.map(j=>j.ready).sort((a,b)=>a-b)[[1,2,count][policy]-1]??duration)))
-   }else for(const job of show){
-    if(job.p)card(hits,job.p,'首稿')
-    else el(hits,'p',job.tag+'　'+['A02 · 740 ms','B02 · 520 ms','C01 · 810 ms','D03 · 930 ms'][job.i]+'　可复查')
-   }
-  }
-  timePos=Math.min(timePos??45,duration);paintClock()
  }
  lens.scrollTop=savedScroll[n]
 }
 
 
 async function render(id){
- stopClock()
+
  const gen=clear(),r=await request('read',{id})
  if(gen!==generation)return
  latest=r.items.at(-1)?.id||''
@@ -3171,7 +3398,7 @@ async function render(id){
  }
  const t=r.current
  snapshot=t||sampleRoom(current)
- pickedPair=0;timePos=45;savedScroll=[0,0,0]
+ pickedPair=0;savedScroll=[0,0,0]
  lensTab(viewTab,true)
  if(!t){history.parentElement.hidden=true;return compose()}
  history.value=t.id;history.hidden=r.items.length<2||!r.items.length;history.parentElement.hidden=history.hidden
@@ -3377,16 +3604,16 @@ window.openRound=(g,startTab=0)=>{
 
  history=el(b,'select');history.setAttribute('aria-label','历史讨论');history.onchange=()=>render(history.value).catch(e=>warn.textContent=e.message)
  warn=el(modal,'div','','warn');warn.setAttribute('role','status')
- viewTab=startTab;scenario=policy=0;seenKey='';snapshot=null
+ viewTab=startTab===1?1:0;snapshot=null
  const strip=el(head,'nav','','lensTabs')
- tabButtons=['一起讨论','反驳对照','45 秒回放'].map((name,i)=>button(strip,name,()=>lensTab(i)))
+ tabButtons=['一起讨论','反驳对照'].map((name,i)=>button(strip,name,()=>lensTab(i)))
  main=el(modal,'div','','main')
  lens=el(modal,'div','','lens');lens.hidden=true
  document.body.append(modal);modal.showModal()
  lensTab(viewTab,true)
  render().catch(e=>warn.textContent=e.message)
 }
-modal.onclose=()=>{if(room.startsWith('task:local-'))window.hudSignal?.();stopClock();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
+modal.onclose=()=>{if(room.startsWith('task:local-'))window.hudSignal?.();snapshot=null;layout?.abort();clearTimeout(timer);generation++;modal.replaceChildren();modal.remove();room=''}
 const protect=()=>new MutationObserver(()=>{if(modal.open&&!valid())modal.close()}).observe(document.body,{attributes:true,attributeFilter:['class']})
 if(document.body)protect();else document.addEventListener('DOMContentLoaded',protect,{once:true})
 function setupLens(){
@@ -3406,7 +3633,7 @@ function setupLens(){
   const anchor=document.querySelector('#round-open')
   if(anchor&&!anchor.parentNode.querySelector('.lensOpen')){
    let last=anchor
-   for(const [idx,label] of [[1,'反驳对照'],[2,'45 秒回放']]){
+   for(const [idx,label] of [[1,'反驳对照']]){
     const menu=document.createElement('button');menu.type='button';menu.className='note-action lensOpen'
     menu.textContent=label;menu.onclick=()=>window.openRound(current,idx)
     last.after(menu);last=menu
@@ -3537,7 +3764,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    add(body.classList.contains('folioWide')?'舒适宽度':'适合窗口','fit',()=>{let on=body.classList.toggle('folioWide');save('folio-width',on?'wide':'book');window.folioLocate?.();if(opened)build()},4)
    link('文件','file','#documents',2)
    link('反驳对照','compare','#heading .lensOpen',1)
-   link('45 秒回放','clock','#heading .lensOpen + .lensOpen',2)
    link('一起讨论','message','#round-open')
    link('对话','message','#dialog');link('群聊','message','#team');link('思维流','window','#hudFlowJump')
    link('四视图','side','header .st2-trigger.qh-dial')
@@ -3575,7 +3801,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const parts=['阅读','讨论与资料','视图与窗口','工作台']
    const section=a=>{
      if(['minus','fit','text'].includes(a.sign)||a.name==='放大字号'||a.name==='查找')return 0
-     if(['message','file','compare'].includes(a.sign)||['45 秒回放','成员与来源','成员筛选','收起筛选'].includes(a.name))return 1
+     if(['message','file','compare'].includes(a.sign)||['成员与来源','成员筛选','收起筛选'].includes(a.name))return 1
      if(['side','window'].includes(a.sign))return 2
      return 3
    }
@@ -3643,9 +3869,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     })
    },{passive:true})
    const quick=make(host,'button','quickRead','对照');host.insertBefore(quick,key);hint(quick,'反驳对照')
+   const taskKey=make(host,'button','ovShortcut','工作板');host.insertBefore(taskKey,quick);hint(taskKey,'工作板');taskKey.onclick=()=>q('#round-open')?.click()
    quick.onclick=()=>q('#heading .lensOpen')?.click()
    let previous=null
-   const sync=()=>{let a=q('#heading .lensOpen');quick.hidden=!a
+   const sync=()=>{let a=q('#heading .lensOpen');quick.hidden=!a;taskKey.hidden=!a||!q("#round-open")
     if(previous!==a){previous=a;if(opened){build();anchor()}}
     if(!q('#models button'))body.classList.remove('filterUp')
    }

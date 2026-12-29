@@ -1,0 +1,36 @@
+--- a/internal/app/sidebar.go
++++ b/internal/app/sidebar.go
+@@ -58,6 +58,7 @@
+ 		if !collapsed {
+ 			a.rcHostBar(c, p, 0) // whose chat: this computer or another (rc_host.go)
+ 			a.hdsToggle(c, p, 0) // Alma/Herdr (hds_toggle.go)
++			a.hudSidebarEntry(c, p)
+ 		}
+ 		a.threadListView(c, p, collapsed)
+ 		if !collapsed {
+@@ -464,10 +465,14 @@
+ 				// the list cut them off. Its basis is its text's width, not
+ 				// Grow's 0, so a narrow row shortens the project tag before
+ 				// the title.
++				titleSize := float32(mgText)
++				if a.folio() {
++					titleSize = 13.5
++				}
+ 				wt, fg := a.sbTitleFace(p, id, active || sideActive, a.threadUnread(id), fg)
+ 				tt := ui.Text(c, m1TitleText(c, id, title)).Grow(1).MinWidth(0).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").
+-					FontSize(mgText).LineHeight(lhSm).FontWeight(wt).TextColor(fg)
+-				if w, _ := c.MeasureText(0, ui.Span{Text: title, Size: mgText, Weight: wt}); w > 0 {
++					FontSize(titleSize).LineHeight(lhSm).FontWeight(wt).TextColor(fg)
++				if w, _ := c.MeasureText(0, ui.Span{Text: title, Size: titleSize, Weight: wt}); w > 0 {
+ 					tt.Basis(w)
+ 				}
+ 				m1TitleDecorate(c, p, tt, id, title, false, false)                      // m1_title.go: thinking shimmer, typewriter caret
+@@ -512,7 +517,7 @@
+ 			// button: the row just clicked open sits under the pointer, so
+ 			// the hover buttons hid the open thread's spinner until another
+ 			// row was clicked (tangcuyu, Linux, Simple sidebar).
+-			p3ClockSpinner(c).FontSize(textXs).LineHeight(lhXs).MarginEnd(4.95)
++			a.quadSidebar(c, id).MarginEnd(4.95)
+ 		case show && !split:
+ 			// The armed "Click again to confirm" holds the row's end alone:
+ 			// beside Snooze and Archive it ran past the row's end at the

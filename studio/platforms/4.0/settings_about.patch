@@ -1,0 +1,10 @@
+--- a/internal/app/settings_about.go
++++ b/internal/app/settings_about.go
+@@ -103,6 +103,7 @@
+ 		sGroup(c.Key("about"), p, "", func() {
+ 			aboutVersionRow(c, p, aboutVersion(), func() { a.ux24CopyVersion(c, p, st) }) // ux24_version.go
+ 			a.aboutUpdateRow(c, p, st, u, supported)
++			a.hudUpstreamRow(c, p)
+ 			if supported {
+ 				a.aboutScheduleRows(c, p)
+ 			}

@@ -1,8 +1,16 @@
 # Mac 与 Windows 安装指南
 
-[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Showcase.html)
+[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Showcase.html)
 
 Mac 适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 为未签名预览版，需 WebView2。请保留系统安全保护。
+
+## 4.0 新增
+
+**设置 → 关于 → 原作者更新 → 刷新**。直接核对 [yetone/alma](https://github.com/yetone/alma) 的最新提交。发现新版本会把差异同步到本机更新目录，显示待合并状态。未经构建验证不会覆盖应用。
+
+工作板头像左下角可以展开计时与用量详情。目标工作簿有未完成项时，展开「模型接力」，核对摘要后点选本机 Ollama 模型。社区版不携带私人账号、余额和跨账号自动派单配置。
+
+[同步范围与测试](studio/platforms/4.0/) · [Windows 4.0 首用验收](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52418552717)
 
 ## 第一场会
 
@@ -20,9 +28,9 @@ Windows Server 2022 上已验证原生窗口、内置后端、工作台读数与
 
 在 HUD 工作台打开「思维流」，展开右上角工具，选择「外观与通道 → 协作技能 → 离线演练」。用模拟任务试一遍分工、回稿、独立复核与归档，全程不调用模型。 [技能说明](studio/skills/) · [平台源码](studio/platforms/)
 
-# 在 Mac 上安装 Alma × HUD Community 3.1.5
+# 在 Mac 上安装 Alma × HUD Community 4.0.0
 
-[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
+[**下载完整 DMG**](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-macOS-arm64.dmg)　 ·　 [校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-macOS-arm64.dmg.sha256)　 ·　 [查看本版测试](studio/reading/README.md)
 
 ## 第一次看思维流
 
@@ -42,11 +50,11 @@ Windows Server 2022 上已验证原生窗口、内置后端、工作台读数与
 在下载目录运行以下命令，结果应与下面的一行一致。
 
 ```sh
-shasum -a 256 Alma-HUD-Community-3.1.5-macOS-arm64.dmg
+shasum -a 256 Alma-HUD-Community-4.0.0-macOS-arm64.dmg
 ```
 
 ```text
-2ffbb753878a804ef05f3a8be94b6c75fe0d3feaa67c07806fdc70bb375401d6
+219858ced7959e3374607600cb485f178abf3519c2b4fb6a813d9187c75cd55f
 ```
 
 ## 换机与升级
@@ -87,7 +95,7 @@ shasum -a 256 Alma-HUD-Community-3.1.5-macOS-arm64.dmg
 
 ## 版本号
 
-社区发行版 **3.1.5** 基于 [Alma 0.4.3159](https://github.com/yetone/alma/tree/698bccd831ddca27d2008a01b0c5f6498385c1b3)。访达显示社区版 3.1.5，构建号 3105。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v3.1.5)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
+社区发行版 **4.0.0** 基于 [Alma 0.4.3183](https://github.com/yetone/alma/tree/b4ce070aae1bc185bdd2274d4d975828ed06f9cc)。访达显示社区版 4.0.0，构建号 4000。当前完整下载在 [GitHub Releases](https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.0.0)。旧的增量 ZIP 使用较早的构建，新安装请选择 DMG。
 
 
 ---

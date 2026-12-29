@@ -1,6 +1,6 @@
 # 暮景 · Alma × HUD 3.1
 
-[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
+[下载完整版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-macOS-arm64.dmg) · [试用小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Olio.html) · [安装和回退](../../README-native.md) · [验收记录](../reading/)
 
 [![新图标](brand/main128.png)](brand/)
 
@@ -40,14 +40,14 @@
 
 演示使用模拟数据。日用增强动效需要接入电源并允许运动。原版视角和静态显示继续保留。
 
-### 3.1.5 · 常驻流光
+### 4.0.0 · 常驻流光
 
 工作台和会话共用桌面版的模型头像，修复宽屏聊天中标志放大、互相遮挡的问题。应用入口沿用暮景油画四格。在全景画布或星轨里打开旧聊天，连线完成后仍有流光沿箭头前进，落点随成员节奏明灭。流光表示已有交接关系，任务状态以文字为准。接电、窗口聚焦且允许动态效果时显示。
 
 [观看旧聊天切换](../flight/pulse.mp4)
 
 
-[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Alma-HUD-Community-3.1.5-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Showcase.html)
+[下载 Mac 版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-macOS-arm64.dmg)　·　[下载 Windows x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-Windows-x64.zip)　·　[图文介绍与系统识别](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Showcase.html)
 
 在 HUD 工作台打开「思维流」，展开右上角工具，选择「外观与通道 → 协作技能 → 离线演练」。用模拟任务试一遍分工、回稿、独立复核与归档，全程不调用模型。
 
@@ -56,4 +56,4 @@
 
 打开 **HUD 会话 → AI 协作 → 新建群聊 → 开会与回稿**。第一轮可选本机规则检查。要看真实模型回稿，启动本机 Ollama 并准备至少两个聊天模型。选择成员，核对允许分享的内容，再确认派单。
 
-[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Learning.html)
+[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Learning.html)

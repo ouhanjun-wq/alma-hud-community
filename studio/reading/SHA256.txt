@@ -1,2 +1,2 @@
-5e0580553431eaf138f34f2aaafc231de5a057f3cd865f980e6db96257cf9c98  Alma-HUD-Community-3.1.5-Windows-x64.zip
-2ffbb753878a804ef05f3a8be94b6c75fe0d3feaa67c07806fdc70bb375401d6  Alma-HUD-Community-3.1.5-macOS-arm64.dmg
+ddf2a8cbc2f5b401bbc736f35708fa26b6547b2b65f6eae17127d74b35bca1dc  Alma-HUD-Community-4.0.0-Windows-x64.zip
+219858ced7959e3374607600cb485f178abf3519c2b4fb6a813d9187c75cd55f  Alma-HUD-Community-4.0.0-macOS-arm64.dmg

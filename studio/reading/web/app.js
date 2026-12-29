@@ -293,6 +293,7 @@
   // supplies currentThreadId. A task never inherits an unrelated active chat.
   let localGoal='',planBusy=false
   const planner=b=>transport.api('/api/natural-plan',{method:'POST',body:JSON.stringify(b)})
+  window.hudLocalRelay=planner;
   async function updatePlans(){
     if(planBusy||document.hidden||!state.data||!state.token)return
     const c=goalContext()
@@ -4485,7 +4486,7 @@
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 3.1.5 · 纸墨统一风格</div></div>
+        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 4.0 · Alma 0.4.3183</div></div>
         <button type="button" class="icon-btn" id="popClose">✕</button>
       </div>
       <div class="pop-section">
@@ -5360,7 +5361,7 @@ function hudDial(button,select,enabled){
   let on=true;try{on=localStorage.getItem('studio-v2-live')!=='off'}catch{}
   const control=document.createElement('button')
   control.type='button';control.id='studio2-toggle';control.title='Studio 2.1 · 切换原版和增强过渡'
-  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'3.1.5':'原版';control.setAttribute('aria-pressed',String(on))}
+  function apply(){document.body.classList.toggle('st2',on);control.textContent=on?'4.0':'原版';control.setAttribute('aria-pressed',String(on))}
   control.onclick=()=>{on=!on;apply();try{localStorage.setItem('studio-v2-live',on?'on':'off')}catch{}}
   document.querySelector('.topbar-right')?.prepend(control);apply()
 

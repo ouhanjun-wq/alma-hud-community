@@ -936,6 +936,49 @@
       return box;
     }
 
+    function localRelay(){
+      const unfinished=[...items.values()].filter(x=>x.kind==='child'&&x.state!=='done');
+      const master=[...items.values()].find(x=>x.kind==='main');
+      if(!master||master.state==='done'&&!unfinished.length)return;
+      const section=el('details','takeover'), caption=el('summary','','模型接力 · 查看剩余工作'), panel=el('div','tree');
+      section.append(caption,panel);body.append(section);
+      let opened=false;
+      section.ontoggle=async()=>{
+        if(!section.open||opened)return;
+        opened=true;
+        const stateAtOpen=data.history.length;
+        const summary=['共同目标 · '+master.text,...[...items.values()].filter(x=>x.kind==='keep').map(x=>'保留 · '+x.text),...unfinished.map(x=>'待核对 · '+x.text)].join('\n');
+        const valid=()=>section.isConnected&&activeContext(identity)&&read(key).data.history.length===stateAtOpen;
+        panel.append(note('只向选定的本机 Ollama 模型发送下方内容。使用本机算力，不走云端计费接口。回稿仍需验收。'));
+        const input=el('textarea');input.rows=5;input.value=summary;input.maxLength=3000;input.setAttribute('aria-label','接力摘要');panel.append(input);
+        const actions=line(),result=el('p','copy','正在检查本机模型…');panel.append(actions,result);
+        try{
+          const list=await window.hudLocalRelay({op:'settings'});
+          if(!valid())return;
+          result.textContent=list.models.length?'请先核对原单和未完成项，再点选一个模型。':'未发现可用模型。请启动本机 Ollama 后重新打开目标页。';
+          for(const model of list.models){
+            actions.append(button('交给 '+model,async e=>{
+              if(!e.isTrusted||!valid()||input.readOnly||!input.value.trim())return;
+              const ref=key+':handoff:'+stateAtOpen;
+              if(localStorage.getItem(ref)){result.textContent='本版已有交接，请先核对原单。';return}
+              localStorage.setItem(ref,model);
+              actions.replaceChildren();input.readOnly=true;result.textContent='等待 '+model+' 回稿…';
+              let text;
+              try{
+                const r=await window.hudLocalRelay({op:'relay',confirm:true,model,seed:input.value});
+                if(r.blocked){localStorage.removeItem(ref);result.textContent='未发送，请核对模型和摘要，重新打开后再试。';return}
+                if(!r.answer)throw Error();
+                text=model+' · 待复核\n'+r.answer;
+              }catch{text='接收状态待核 · '+model+'。请检查原单，不自动重发。'}
+              localStorage.setItem(ref,JSON.stringify({text}));result.textContent=text
+            }))
+          }
+          const last=localStorage.getItem(key+':handoff:'+stateAtOpen);
+          if(last){input.readOnly=true;actions.replaceChildren();result.textContent=last.startsWith('{')?JSON.parse(last).text:'原单待核 · '+last}
+        }catch{result.textContent='暂时无法核对本机模型。'}
+      }
+    }
+
     function tree() {
       const weights = priorities(items, data);
       const pending = data.messages.filter(m => m.kind === 'pending').length;
@@ -954,6 +997,7 @@
           button('新增主目标', () => editor('main'), 'primary'));
         return;
       }
+      localRelay();
       const snap = snapshot(identity);
       if (snap) {
         const active = snap.items.find(x => x.id === snap.currentItemId);

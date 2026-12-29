@@ -1,0 +1,18 @@
+--- a/plugins/hud-suite/main.mjs
++++ b/plugins/hud-suite/main.mjs
+@@ -6392,6 +6392,15 @@
+  return next
+ }
+ async function planAPI(service,b){
++ if(b.op==='relay'){
++  if(b.confirm!==true||typeof b.seed!=='string'||!b.seed.trim()||b.seed.length>3000||!publicText(b.seed)||!(await localModels()).includes(b.model))return {blocked:true}
++  const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',redirect:'error',signal:AbortSignal.timeout(180000),headers:{'Content-Type':'application/json'},body:JSON.stringify({model:b.model,stream:false,messages:[{role:'user',content:'仅接续未完成部分，已做的不要重复。列出结论、待核项和验证办法。不要外发或另行派单。\n'+b.seed}]})})
++  if(!r.ok)throw Error()
++  const v=await r.json()
++  if(!v.done||v.done_reason==='length'||v.model!==b.model||!publicText(v.message?.content))throw Error()
++  return {answer:v.message.content}
++ }
++
+  const cfg=planPrefs()
+  if(b.op==='settings')return {...cfg,models:await localModels()}
+  if(b.op==='set'&&typeof b.enabled==='boolean'&&(b.model===''||(await localModels()).includes(b.model))){

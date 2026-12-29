@@ -2,7 +2,7 @@
 
 打开 **HUD 会话 → AI 协作 → 新建群聊 → 开会与回稿**。第一轮可选本机规则检查。要看真实模型回稿，启动本机 Ollama 并准备至少两个聊天模型。选择成员，核对允许分享的内容，再确认派单。
 
-[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v3.1.5/Learning.html)
+[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Learning.html)
 
 ## 选择派单方式
 
@@ -30,4 +30,4 @@ Windows 测试使用托管的 Windows Server 2022 与 Edge 操作由客户端启
 
 参考 [UI Stacks](https://uistacks.dev/) 的协作视图、[分段进度](https://fluent2.microsoft.design/components/web/react/core/progressbar/usage) 和 [Motion 的错峰时序](https://motion.dev/docs/stagger)。本项目独立实现了 SVG 状态圈和卡片进退动作。实际集成代码见 [工作台脚本](../reading/web/) 与 [平台增量](../platforms/)。
 
-[六种状态圈与进退场](visibility.md) · [离线与首次使用测试](tests/) · [Windows 原始基线](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52407493284) · [新版 Windows 运行记录](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52412784008)
+[六种状态圈与进退场](visibility.md) · [离线与首次使用测试](tests/) · [Windows 原始基线](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52407493284) · [新版 Windows 运行记录](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52418552717)
