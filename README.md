@@ -2,17 +2,27 @@
 
 <h1 align="center">Alma × HUD Community</h1>
 
-<p align="center"><strong>4.0.0 · 暮景</strong>　把画布留给正在做的事。</p>
+<p align="center"><strong>4.0.1 · 暮景</strong>　把画布留给正在做的事。</p>
 
 <p align="center">
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-HUD-Community-4.0.0-Windows-x64.zip"><strong>Windows x64 预览版</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Olio.html">试用离线小样</a>　 ·
-  <a href="studio/olio/">暮景系列</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Showcase.html">下载图文介绍</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-Windows-x64.zip"><strong>Windows x64 预览版</strong></a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Olio.html">试用离线小样</a>　 ·
+  <a href="studio/olio/">暮景系列</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Showcase.html">下载图文介绍</a>　 ·
   <a href="README-native.md">安装与升级</a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.0.0">版本说明</a>
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.0.1">版本说明</a>
 </p>
 
-## 4.0 新增
+## 4.0.1 · 实时工作板
+
+点工作台左上角四格标志，在「思维流」旁选「工作板」。这里汇总当前能读到的单聊、群聊和子任务，不必先进入某个群。同一模型在不同会话工作时分开显示。点头像左下角的小仪表可看计时和已上报用量。没有步骤起始记录时，从首次观察计时，缺失用量显示为横线。
+
+- 在会话页直接使用工作板、查找和可用的对照入口。宽屏还显示文件和用量，窄屏将它们收进「更多」。
+- 从入口展开工作板弹窗、设置和详情，关闭时回到触点。保留原有动效开关，电池模式或系统减少动态效果时简化。
+- 近五分钟结束的任务可在工作板回查，点「返回原群」查看回执。状态仅覆盖已连接、可识别的来源，不能把回稿视为验收完成。
+
+[体验离线工作板](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/LiveBoard.html) · [Windows 首用检查](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52422465814)
+
+## 4.0 基础功能
 
 **设置 → 关于 → 原作者更新 → 刷新**。直接核对 [yetone/alma](https://github.com/yetone/alma) 的最新提交。发现新版本会把差异同步到本机更新目录，显示待合并状态。未经构建验证不会覆盖应用。
 
@@ -28,11 +38,11 @@ Mac 适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Win
 
 打开 **HUD 会话 → AI 协作 → 新建群聊 → 开会与回稿**。第一轮可选本机规则检查。要看真实模型回稿，启动本机 Ollama 并准备至少两个聊天模型。选择成员，核对允许分享的内容，再确认派单。
 
-[![暮景六人工作板 · 模拟任务](studio/member-board/board.jpg)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.mp4)
+[![暮景六人工作板 · 模拟任务](studio/member-board/board.jpg)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.mp4)
 
 头像外圈和波形表示活动，分段条按收到的步骤点亮。任务卡收起后，展开「已收步骤」或回到原群查阅。双模型可先独立作答，再互读首稿。收到回稿不表示内容已通过验收。
 
-[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Learning.html)
+[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Learning.html)
 
 普通主聊和本地群聊中的任务句可形成待复核目标。默认使用本机规则，打开「外观与通道」选择本机 Ollama 模型后可后台整理。AI 填写生成可修改的草稿，模型建议、用户决定和实际执行分开。
 
@@ -52,7 +62,7 @@ Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHU
 
 在全景画布或星轨里打开旧聊天，连线完成后仍有流光沿箭头前进，落点随成员节奏明灭。流光表示已有交接关系，任务状态以文字为准。接电、窗口聚焦且允许动态效果时显示。
 
-[观看旧聊天切换与流光演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/pulse.mp4)
+[观看旧聊天切换与流光演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/pulse.mp4)
 
 ![暮景星轨中的模型头像与方向](studio/olio/images/orbit313.jpg)
 
@@ -68,7 +78,7 @@ Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHU
 
 分派沿消息关系指向接收方，回传跟随回稿方。Codex 的双束收拢，Gemini Neon 的星芒旋转，Carbon 的棱线折返，Claude 的丝带起伏，DeepSeek 的双波回声和豆特的光环舒展，让不同参与者的连线在运动中也能区分。箭头抵达只表示回放走到了该节点，任务状态以消息记录为准。
 
-[六路慢放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/score.mp4) · [全景与星轨实录](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/motion.mp4) · [离线回放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Alma-Orbit.html)
+[六路慢放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/score.mp4) · [全景与星轨实录](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/motion.mp4) · [离线回放](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-Orbit.html)
 
 演示使用模拟数据。日用增强动效需要接入电源并允许运动。原版视角和静态显示继续保留。
 
@@ -76,7 +86,7 @@ Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHU
 
 桌面上有一篇初稿和两条待核的意见。点「思维流」旁的圆钮，选择「待核」。切到全景画布，看看这两条意见影响了谁。再打开时间回溯，找到分歧出现的那一步。
 
-上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
+上面的动图录自[离线小样](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Olio.html)。下载后用浏览器打开即可体验模拟项目，不连接任何模型。
 
 | 读一段长文 | 选一幅背景 |
 | --- | --- |
@@ -109,7 +119,7 @@ Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHU
 
 右上角的圆钮向左展开工具栏，图标保持原比例。窄屏把放不下的操作收进「更多工具」。电池供电、关闭增强或系统减少动态时，状态仍有文字可读。
 
-[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [4.0.0 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
+[下载离线动效小样](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/reading/motion.html) · [4.0.1 安装包校验值](studio/reading/SHA256.txt) · [界面源码和实测范围](studio/reading/)
 
 ## 2.1.3 · 群聊可以像一页文章那样读
 
@@ -204,6 +214,7 @@ Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHU
 | 2.1.4 | 用量状态连续形变、圆钮展开、混排与断行优化。 |
 | 2.1.5 | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
 | 3.0.0 | 暮景油画、贯通窗口的玻璃背景、专注阅读、收纳式筛选与时间回溯、紧凑工具栏。 |
+| **4.0.1** | 实时工作板、直接入口与弹窗收放。 |
 | **4.0.0** | 原作者更新、上游 0.4.3183、成员计时仪表和本机模型接力。 |
 | **3.1.5** | 成员工作板、本群派单与回稿、目标提取、AI 草稿和学习室。 |
 | 3.1.4 | Windows x64 客户端预览、双平台内置五项技能和离线派单演练。 |

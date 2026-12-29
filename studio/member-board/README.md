@@ -2,7 +2,7 @@
 
 打开 **HUD 会话 → AI 协作 → 新建群聊 → 开会与回稿**。第一轮可选本机规则检查。要看真实模型回稿，启动本机 Ollama 并准备至少两个聊天模型。选择成员，核对允许分享的内容，再确认派单。
 
-[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Learning.html)
+[六人工作板演示](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.html) · [观看动效](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Board.mp4) · [下载暮景学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Learning.html)
 
 ## 选择派单方式
 

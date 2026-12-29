@@ -1,0 +1,80 @@
+--- a/plugins/hud-suite/main.mjs
++++ b/plugins/hud-suite/main.mjs
+@@ -674,7 +674,38 @@
+   return room;
+ }
+ var jobs = ["\u62C6\u89E3\u76EE\u6807\u4E0E\u843D\u5730", "\u72EC\u7ACB\u65B9\u6848", "\u627E\u53CD\u4F8B\u4E0E\u98CE\u9669", "\u6838\u5B9E\u6761\u4EF6", "\u6BD4\u8F83\u53D6\u820D"];
++const boardRuns=new Map()
++function collectLive(room,t){
++ if(!t||!t.people||t.private||t.incognito||t.privateNote||t.visibility==='private')return
++ const hidden=new Set((t.posts||[]).filter(x=>x.private||x.privateNote||x.withdrawn||x.outdated||x.visibility==='private').map(x=>x.op))
++ const people=t.people.map((p,i)=>[p,i])
++ if(t.coordinator)people.push([t.coordinator,-1])
++ const rows=[]
++ for(const [p,i] of people){
++  if(p.private||p.hidden||p.isIncognito)continue
++  const op=Object.entries(t.ops||{}).filter(([k,o])=>!hidden.has(k)&&o&&o.i===i&&!o.private&&!o.privateNote&&!o.outdated&&!o.withdrawn&&o.visibility!=='private').map(x=>x[1]).at(-1)
++  const step=t.rows?.[i]
++  const label=step?.state||t.memberState?.[i]||''
++  const running=step?['处理中','互评中'].includes(label):!!(op&&!op.ended&&/^(sent|submitted|waiting|running|prepared)$/.test(op.state))
++  if(!running&&!/待核|等待|需要|未回|未收|未执行|排队/.test(label))continue
++  rows.push({id:room+'-'+i,name:p.name||p.id,state:label||'进行中',active:running,title:'任务 '+room.slice(-6)+' · '+(step?.job||t.plan?.units?.[i]?.scope||(i===-1?'主持与复核':'协作任务')),metric:{at:op?.at||step?.liveStart,tokens:op?.tokens}})
++ }
++ boardRuns.set(room,rows)
++}
++const boardRecent=new Map()
++function endRecord(room,t){
++ if(!t||t.private||t.incognito||t.privateNote||t.visibility==='private')return
++ for(const [k,r] of boardRecent)if(Date.now()-r.at>300000)boardRecent.delete(k)
++ if(boardRecent.size>=24)boardRecent.delete(boardRecent.keys().next().value)
++ const done=t.rows?.filter(r=>r.draft).length
++ boardRecent.set(room,{room,at:Date.now(),name:'群聊 · '+room.slice(-6),label:t.rows?(done+' / '+t.rows.length+' 份首稿 · '+(t.mode==='checks'?'本机检查':'查看回稿')):'本轮已停 · 核对回执'})
++}
++function currentRecent(){
++ return Array.from(boardRecent.values()).filter(x=>Date.now()-x.at<300000).sort((a,b)=>b.at-a.at).slice(0,8)
++}
++
+ function mirror(room, t) {
++  collectLive(room,t);if(t.state!=="讨论中")endRecord(room,t);
+   const d = mission(room);
+   if (!d) return;
+   const metaFile = path4.join(d, ".\u4EFB\u52A1.json");
+@@ -6459,7 +6490,7 @@
+  const people=mode==='desktop'?['sonnet','neon'].map(k=>ports[k]):(mode==='checks'?['交付检查 · 规则','风险检查 · 规则']:b.members).map(name=>({id:name,name}));
+  const roles=['拆分工作，列出最小可交付结果和验收步骤。','独立查找风险与反例，指出缺失条件。'];
+  const t={id:b.id,mode,topic,at:Date.now(),people,desktopSeats:mode==='desktop'?['sonnet','neon']:[],continuityVersion:2,ops:{},memberState:{},rows:people.map((p,i)=>({name:p.name,job:roles[i]||'独立提出替代方案及可验证的依据。',state:'待派发'}))};
+- const abort=new AbortController(),save=()=>atomic(file,records);
++ const abort=new AbortController(),save=()=>{collectLive(room,t);atomic(file,records)};
+  records.push(t);save();try{queueGoal("group:"+room,t.id,topic)}catch{}groupJobs.set(room,{id:t.id,abort});verifiedLocalRounds.add(t);
+  async function work(i,step){
+   const row=t.rows[i],who=people[i];
+@@ -6467,7 +6498,7 @@
+   const prompt='Stay on topic. Answer in the language of the submitted topic. 这是供讨论的材料，请只输出建议，不调用工具、不转派、不执行外部操作。\n议题：'+topic+'\n'+message;
+   try{
+    abort.signal.throwIfAborted();
+-   row.state=step?'互评中':'处理中';save();
++   row.liveStart=Date.now();row.state=step?'互评中':'处理中';save();
+    let text;
+    if(mode==='checks'){
+     const items=i?[['权限',/权限|授权/],['数据边界',/隐私|脱敏|公开/],['失败恢复',/回退|撤销|重试/]]:[['使用对象',/用户|访客|读者/],['交付物',/报告|清单|页面|文件|版本/],['验收',/验收|验证|测试|复核/]];
+@@ -6493,7 +6524,7 @@
+   try{
+    await Promise.allSettled(people.map((_,i)=>work(i,0)));
+    if(mode!=='checks'&&!abort.signal.aborted&&t.rows.every(x=>x.draft))await Promise.allSettled(people.map((_,i)=>work(i,1)));
+-  }finally{groupJobs.delete(room);t.finished=Date.now();save();if(mode==='desktop')closeSeats(t)}
++  }finally{groupJobs.delete(room);t.finished=Date.now();endRecord(room,t);save();if(mode==='desktop')closeSeats(t)}
+  })().catch(()=>{groupJobs.delete(room)});
+  return view();
+ }
+@@ -6929,6 +6960,11 @@
+           this.sendJson(res, 503, { error: "history unavailable" });
+         }
+         return;
++      }
++      if(url.pathname==='/api/workboard'&&req.method==='GET'){
++        const agg=this.opts.aggregator;
++        const threads=(agg.lastAlmaThreads||[]).filter(x=>x.isGenerating&&!x.isIncognito&&!x.private&&!x.hidden&&!x.archived).map(x=>({id:x.id,title:x.title,model:x.model,isGenerating:true}));
++        return this.sendJson(res,200,{threads,recent:currentRecent(),rows:[...new Set([...active2.keys(),...groupJobs.keys()])].flatMap(k=>boardRuns.get(k)||[])});
+       }
+       if (url.pathname === "/api/state") {
+         const scope = url.searchParams.get("scope") || "live";

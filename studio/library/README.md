@@ -78,4 +78,4 @@ Mac 上先启用多人协作与桌面接力，在 Claude 和 Gemini 中准备独
 
 ## 06　[507 篇上游事故复盘](index.md)
 
-[打开离线学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.0/Learning.html) · [五项协作技能和三项学习技能](../skills/)
+[打开离线学习室](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Learning.html) · [五项协作技能和三项学习技能](../skills/)

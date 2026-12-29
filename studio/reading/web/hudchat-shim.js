@@ -3692,7 +3692,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  const icon=k=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="'+(k==='more'?3.5:1.65)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph[k]+'"/></svg>'
  const key=make(host,'button','foldKey'),rail=make(body,'div','folioRail'),extra=make(body,'div','foldTools folioExtra'),tip=make(body,'div','folioTip')
- const label=group?'阅读工具':'工作台工具'
+ const label=group?'更多工具':'工作台工具'
  const pref='folio-pin-'+(group?'reader':'app')
  let pinned=read(pref)==='yes',opened=false,soft=false,animation=null,returnTo=null,timer=0,lastY=0,frame=0,focusKey
  const safe=()=>!body.matches('.locked,.protected')
@@ -3724,7 +3724,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const right=Math.max(4,width-k.left+4)
   rail.style.right=right+'px';rail.style.top=Math.max(2,k.top+(k.height-36)/2)+'px'
   rail.style.maxWidth=Math.max(56,width-right-Math.max(4,head.getBoundingClientRect().left/z+4))+'px'
-  if(group)head.style.setProperty('--fr-space',(rail.offsetWidth+4)+'px')
+  if(group)head.style.setProperty('--fr-space','0px')
   extra.style.right=Math.max(6,width-k.right)+'px'
   extra.style.top=(k.bottom+7)+'px';extra.style.maxHeight=Math.max(100,height-k.bottom-15)+'px'
  }
@@ -3764,8 +3764,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    add(body.classList.contains('folioWide')?'舒适宽度':'适合窗口','fit',()=>{let on=body.classList.toggle('folioWide');save('folio-width',on?'wide':'book');window.folioLocate?.();if(opened)build()},4)
    link('文件','file','#documents',2)
    link('反驳对照','compare','#heading .lensOpen',1)
-   link('一起讨论','message','#round-open')
-   link('对话','message','#dialog');link('群聊','message','#team');link('思维流','window','#hudFlowJump')
+   if(!q('.ovShortcut'))link('一起讨论','message','#round-open')
+   link('对话','message','#dialog');link('群聊','message','#team');if(!parentDoc)link('思维流','window','#hudFlowJump')
    link('四视图','side','header .st2-trigger.qh-dial')
    link('成员与来源','side','#taskMenu');link('交接','file','#handover')
    if(q('#models button'))add(body.classList.contains('filterUp')?'收起筛选':'成员筛选','settings',()=>body.classList.toggle('filterUp'))
@@ -3782,7 +3782,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    link('建立主目标','plus','.wb-empty .wb-summary',0,app)
    link(app.body.classList.contains('st2')?'原版动效':'增强动效','sun','#studio2-toggle',0,app)
    link('用量速览','clock','#topRatePill',0,app)
-   for(const b of app.querySelectorAll('#mainSeg .seg-btn'))if(!b.offsetWidth)add(b.querySelector('.seg-full')?.textContent||b.textContent,'side',()=>b.click())
+   for(const b of app.querySelectorAll('#mainSeg .seg-btn'))if(!group&&!b.offsetWidth)add(b.querySelector('.seg-full')?.textContent||b.textContent,'side',()=>b.click())
   }
   return actions
  }
@@ -3790,7 +3790,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    dismiss();rail.replaceChildren();extra.replaceChildren()
    const avail=(key.getBoundingClientRect().left-head.getBoundingClientRect().left)/(key.currentCSSZoom||1)
    const count=Math.max(0,Math.floor((avail-(group?158:101))/33))
-   const list=getActions(),shown=list.filter(a=>a.primary).sort((a,b)=>a.primary-b.primary).slice(0,count)
+   const list=getActions().filter(a=>!group||!['查找','反驳对照',...(innerWidth>570?['文件','用量']:[])].includes(a.name)),shown=group?[]:list.filter(a=>a.primary).sort((a,b)=>a.primary-b.primary).slice(0,count)
    function tool(parent,name,sign,fn){
     const b=make(parent,'button','folioTool');b.innerHTML=icon(sign);hint(b,name)
     if(parent===extra)make(b,'span','',name)
@@ -3821,8 +3821,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      hideTip();extra.hidden=!extra.hidden;focusKey.setAttribute('aria-expanded',String(!extra.hidden))
      if(!extra.hidden){
        extra.scrollTop=0
-       if(!event.detail)extra.querySelector('button')?.focus({preventScroll:true})
-       if(canMove())extra.animate([{opacity:0,clipPath:'inset(0 0 calc(100% - 30px) calc(100% - 40px) round 16px)'},{opacity:1,clipPath:'inset(0 round 18px)'}],{duration:240,easing:'cubic-bezier(.18,.8,.24,1)'})
+       if(!group&&!event.detail)extra.querySelector('button')?.focus({preventScroll:true})
+       if(!group&&canMove())extra.animate([{opacity:0,clipPath:'inset(0 0 calc(100% - 30px) calc(100% - 40px) round 16px)'},{opacity:1,clipPath:'inset(0 round 18px)'}],{duration:240,easing:'cubic-bezier(.18,.8,.24,1)'})
      }
    })
    extra.id='folio-more';focusKey.setAttribute('aria-controls',extra.id)
@@ -3836,16 +3836,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(!safe()||!key.offsetWidth)return
    soft=false;opened=true;body.classList.add('folioOpen');key.setAttribute('aria-expanded','true')
    build();move(true);anchor()
-   if(focus)rail.querySelector('button')?.focus({preventScroll:true})
+   if(focus&&!group)rail.querySelector('button')?.focus({preventScroll:true})
  }
+ if(group){rail.style.setProperty('display','none','important');pinned=false}
  const inside=e=>[key,rail,extra].some(n=>n.contains(e.target))
- key.onclick=e=>{if(opened){close(true);soft=false}else open(e.detail===0)}
+ key.onclick=e=>{if(opened){close(true);soft=false}else {open(false);if(group&&focusKey&&extra.hidden){focusKey.click();if(e.detail===0)extra.querySelector('button')?.focus({preventScroll:true})}}}
  key.onpointerenter=key.onfocus=()=>{if(!opened)showTip(key)};key.onpointerleave=key.onblur=hideTip
  doc.addEventListener('pointerdown',e=>{if(!inside(e)){soft=false;close()}},true)
  doc.addEventListener('keydown',e=>{
   if(opened&&e.key==='Escape'&&!q('dialog[open]')&&!e.target.closest('input,textarea,[contenteditable=true]')){
    e.preventDefault();e.stopImmediatePropagation()
-   if(!extra.hidden){dismiss();focusKey.focus({preventScroll:true})}else{close(true);key.focus({preventScroll:true})}
+   if(group){close(true);key.focus({preventScroll:true})}else if(!extra.hidden){dismiss();key.focus({preventScroll:true})}else{close(true);key.focus({preventScroll:true})}
   }else if(opened&&!extra.hidden&&extra.contains(e.target)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
    const buttons=[...extra.querySelectorAll('button')],at=buttons.indexOf(e.target)
    const next={Home:0,End:buttons.length-1,ArrowLeft:at-1,ArrowRight:at+1,ArrowUp:at-2,ArrowDown:at+2}[e.key]
@@ -3868,12 +3869,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      else if(soft&&delta<0&&safe()&&!q('dialog[open]'))open()
     })
    },{passive:true})
+   const direct=make(host,'div','deskDirect');host.insertBefore(direct,key)
+   for(const [label,glyph,target] of [['查找','find','#find'],['文件','file','#documents'],['用量','clock','#usage']]){
+    const b=make(direct,'button','folioTool');hint(b,label);b.innerHTML=icon(glyph);b.onclick=()=>{if(safe())q(target)?.click()}
+   }
+   hint(key,'更多工具');key.innerHTML=icon('more')
+   const st=make(document.head,'style','','.deskDirect{display:flex;gap:2px;align-items:center;flex:none}body.folio main>header .deskDirect .folioTool{display:grid!important;place-items:center;color:inherit;width:29px;height:30px;border:0;background:none;border-radius:10px;padding:0}.deskDirect .folioTool:hover{background:var(--pill)}@media(max-width:570px){body.folio main>header .deskDirect .folioTool:not(:first-child){display:none!important}}')
    const quick=make(host,'button','quickRead','对照');host.insertBefore(quick,key);hint(quick,'反驳对照')
-   const taskKey=make(host,'button','ovShortcut','工作板');host.insertBefore(taskKey,quick);hint(taskKey,'工作板');taskKey.onclick=()=>q('#round-open')?.click()
+   const taskKey=make(host,'button','ovShortcut','工作板');host.insertBefore(taskKey,quick);hint(taskKey,'工作板');taskKey.onclick=()=>{if(!safe())return;const b=q('#round-open');if(b)b.click();else parentDoc?.querySelector('#mainSeg [data-view=workboard]')?.click()}
    quick.onclick=()=>q('#heading .lensOpen')?.click()
    let previous=null
-   const sync=()=>{let a=q('#heading .lensOpen');quick.hidden=!a;taskKey.hidden=!a||!q("#round-open")
-    if(previous!==a){previous=a;if(opened){build();anchor()}}
+   const sync=()=>{let a=q('#heading .lensOpen');quick.hidden=!a;taskKey.hidden=!parentDoc&&!q("#round-open")
+    if(previous!==a){previous=a;if(opened){build();anchor();if(group&&extra.hidden)focusKey.click()}}
     if(!q('#models button'))body.classList.remove('filterUp')
    }
    new MutationObserver(sync).observe(q('#heading'),{childList:true,subtree:true});sync()
@@ -3887,7 +3894,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    },true)
  }
  new MutationObserver(()=>{if(!safe()||!key.offsetWidth){close(true);soft=false}else if(opened){anchor()}}).observe(body,{attributes:true,attributeFilter:['class','data-view']})
- addEventListener('resize',()=>{if(opened){build();anchor()}})
+ addEventListener('resize',()=>{if(opened){build();anchor();if(group&&extra.hidden)focusKey.click()}})
  addEventListener('blur',()=>close())
  if(pinned)requestAnimationFrame(()=>open())
  }
@@ -4406,4 +4413,69 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
  }
  new MutationObserver(wire).observe(document.documentElement,{subtree:true,childList:true})
+})()
+
+;(()=>{
+ const saved=new WeakMap(),playing=new WeakMap()
+ let origin=null
+ const enabled=()=>document.body.dataset.power==='ac'&&!document.hidden&&!document.body.matches('.locked,.protected,.studio-still,.still')&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('studio-v2-live')!=='off'
+ const selector='dialog,#settingsPopover,#inspector,#dispatchBackdrop,.folioExtra,.olioMenu,.otRows'
+ window.addEventListener('hud-fly-from',e=>{origin=e.detail});
+ const anchor=e=>{const b=e.target.closest?.('button,[role=button],.vnode,.odTask');if(!b)return;const r=b.getBoundingClientRect();if(r.width){origin={x:r.left+r.width/2,y:r.top+r.height/2,at:Date.now()};try{if(parent!==window&&window.frameElement){const q=window.frameElement.getBoundingClientRect();parent.dispatchEvent(new parent.CustomEvent('hud-fly-from',{detail:{x:origin.x+q.left,y:origin.y+q.top,at:origin.at}}))}}catch{}}}
+ document.addEventListener('click',anchor,true)
+ document.addEventListener('pointerdown',anchor,true)
+ function fly(n,open,done){
+   const prior=playing.get(n)
+   if(prior&&prior.anim.playState==='running'){
+     if(prior.open!==open){prior.open=open;prior.done=done;prior.anim.reverse()}
+     return
+   }
+   let p=open?origin:saved.get(n)
+   if(!p||!enabled()||open&&Date.now()-p.at>1400){done?.();return}
+   const r=n.getBoundingClientRect()
+   if(!r.width||!r.height){done?.();return}
+   if(open)saved.set(n,p)
+   const z=n.currentCSSZoom||1,dx=(p.x-r.left-r.width/2)/z,dy=(p.y-r.top-r.height/2)/z
+   const poses=Array.from({length:25},(_,j)=>{
+    const q=j/24,h=1-.96*q*q,edge=[]
+    for(let k=0;k<=16;k++){
+      const t=k/16,v=dy>0?t:1-t,b=v*v*(3-2*v),d=Math.min(1,q*(.85+1.3*b)+.25*q*q)
+      edge.push([49*d*d*(3-2*d),100*t])
+    }
+    const cut=edge.map(([x,y])=>x+'% '+y+'%').concat(edge.reverse().map(([x,y])=>(100-x)+'% '+y+'%'))
+    return {translate:dx*q*q+'px '+dy*q*q+'px',scale:'1 '+h,transformOrigin:'50% 50%',clipPath:'polygon('+cut.join(',')+')',opacity:Math.min(1,(1-q)*7)}
+   })
+   const anim=n.animate(poses,{duration:open?395:315,direction:open?'reverse':'normal',easing:'cubic-bezier(.37,.06,.22,1)'})
+   const entry={anim,open,done};playing.set(n,entry)
+   anim.onfinish=()=>{playing.delete(n);entry.done?.()}
+ }
+ const watched=new WeakSet()
+ function watch(n){
+   if(watched.has(n))return;watched.add(n)
+   if(n.tagName==='DIALOG'){
+     n.addEventListener('cancel',e=>{if(e.defaultPrevented||!enabled())return;e.preventDefault();shut()})
+     const close=n.close.bind(n)
+     function shut(...args){if(n.open&&n.isConnected&&enabled()&&saved.has(n))fly(n,false,()=>close(...args));else close(...args)}
+     n.close=shut
+   }
+ }
+ function change(n){
+   if(!n.isConnected||!n.matches(selector))return
+   watch(n)
+   const isDialog=n.tagName==='DIALOG'
+   if(isDialog&&!n.open)return
+   if(!n.hidden){n.style.removeProperty('--hg-return');n.classList.remove('hgReturning');fly(n,true)}
+   else if(!isDialog&&enabled()&&saved.has(n)){
+     n.classList.add('hgReturning')
+     fly(n,false,()=>{n.classList.remove('hgReturning');saved.delete(n)})
+   }
+ }
+ const style=document.createElement('style')
+ style.textContent='body .hgReturning[hidden]:is(#settingsPopover,#inspector,#dispatchBackdrop,.folioExtra,.olioMenu,.otRows){display:block!important;pointer-events:none!important}body .hgReturning#dispatchBackdrop[hidden]{display:flex!important}'
+ document.head.append(style)
+ new MutationObserver(list=>{
+   const changed=new Set()
+   for(const m of list)if(m.type==='attributes')changed.add(m.target);else for(const n of m.addedNodes)if(n.nodeType===1&&n.matches(selector))changed.add(n)
+   changed.forEach(change)
+ }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']})
 })()

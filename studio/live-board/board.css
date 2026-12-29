@@ -1,0 +1,26 @@
+body[data-view=workboard] #pane-workboard{display:flex;overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--text);--dim:var(--second);--ink:var(--text);--tile:var(--pill);--a:var(--accent)}
+#pane-workboard .allWork{width:100%;max-width:1500px;box-sizing:border-box;margin:0 auto;padding:clamp(12px,2.4vw,34px)}
+#pane-workboard .boardLead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 14px}
+#pane-workboard .boardLead strong{font-size:21px;font-weight:600}
+#pane-workboard .boardLead span{color:var(--second);font-size:13px}
+#pane-workboard .boardBlank{margin:15vh auto;text-align:center;max-width:320px;line-height:1.8;color:var(--second)}
+#pane-workboard .orbitDesk[hidden],#pane-workboard .odArchive,#pane-workboard .odSteps{display:none!important}
+#pane-workboard .odMember{min-width:0}
+#pane-workboard .odTask span{overflow-wrap:anywhere}
+#pane-workboard .odHeader strong{font-size:14px}
+body.folio[data-olio].oOpen .topbar .oBacking{height:min(346px,calc(100dvh - 112px))!important}
+body.folio[data-olio].oOpen .topbar #mainSeg{height:min(282px,calc(100dvh - 180px))!important}
+body[data-view=workboard] .view-pane:not(#pane-workboard){display:none!important}
+#pane-workboard .odMember .odInfo .odState{display:block!important;position:static!important;clip-path:none!important;visibility:visible!important;opacity:1!important;width:auto!important;height:auto!important;font:12px/1.5 var(--ui-font,sans-serif);color:var(--second);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pane-workboard .odHeader .odTotal{display:none}
+#pane-workboard .orbitDesk{--odDim:var(--second)}
+#pane-workboard .otRows{max-width:100%;box-sizing:border-box}
+#pane-workboard .orbitDesk .odGrid{align-items:start}
+#pane-workboard .odMember .odTop{align-items:center}
+#pane-workboard .boardBlank[hidden]{display:none!important}
+@media(max-width:540px){body:not([data-olio]) #mainSeg{overflow-x:auto!important;max-width:100%;flex-wrap:nowrap!important}}
+.lastWork:not([hidden]){display:grid;gap:8px;margin:18px auto;border-top:1px solid var(--line);padding-top:16px}
+.lastWork strong{font-size:13px;color:var(--second)}
+.lastWork button{padding:9px 12px;text-align:left;border-radius:12px;color:var(--text);background:var(--wash);border:1px solid var(--line);font:inherit;cursor:pointer}
+.lastWork button:hover{background:var(--hover)}
+#pane-workboard .allWork:has(.lastWork:not([hidden])) .boardBlank{margin:5vh auto}
