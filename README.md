@@ -2,25 +2,34 @@
 
 <h1 align="center">Alma × HUD Community</h1>
 
-<p align="center"><strong>4.0.1 · 暮景</strong>　把画布留给正在做的事。</p>
+<p align="center"><strong>4.0.1 · 暮景</strong>　在同一张工作板上查看单聊和群聊。</p>
 
 <p align="center">
   <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-macOS-arm64.dmg"><strong>下载 Mac 客户端</strong></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Alma-HUD-Community-4.0.1-Windows-x64.zip"><strong>Windows x64 预览版</strong></a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Olio.html">试用离线小样</a>　 ·
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/LiveBoard.html">试用实时工作板</a>　 ·
   <a href="studio/olio/">暮景系列</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/Showcase.html">下载图文介绍</a>　 ·
   <a href="README-native.md">安装与升级</a>　 ·
-  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.0.1">版本说明</a>
+  <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v4.0.1">本版发布页</a>　 ·　 <a href="CHANGELOG.md">全部版本报告</a>
 </p>
 
-## 4.0.1 · 实时工作板
+## 4.0.1 · 打开工作板，看看谁在忙
 
-点工作台左上角四格标志，在「思维流」旁选「工作板」。这里汇总当前能读到的单聊、群聊和子任务，不必先进入某个群。同一模型在不同会话工作时分开显示。点头像左下角的小仪表可看计时和已上报用量。没有步骤起始记录时，从首次观察计时，缺失用量显示为横线。
+打开左上角的四格菜单，选择「思维流」旁的 **工作板**。单聊里正在写的稿、群聊中等待复核的任务，以及刚刚结束的检查，都能从这里找到。
 
-- 在会话页直接使用工作板、查找和可用的对照入口。宽屏还显示文件和用量，窄屏将它们收进「更多」。
-- 从入口展开工作板弹窗、设置和详情，关闭时回到触点。保留原有动效开关，电池模式或系统减少动态效果时简化。
-- 近五分钟结束的任务可在工作板回查，点「返回原群」查看回执。状态仅覆盖已连接、可识别的来源，不能把回稿视为验收完成。
+[![工作板离线示例，头像下方展开计时和用量](docs/releases/workboard.jpg)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/LiveBoard.html)
 
-[体验离线工作板](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v4.0.1/LiveBoard.html) · [Windows 首用检查](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52422465814)
+| 你想知道 | 从哪里看 |
+| --- | --- |
+| 同一个模型是不是在做两件事？ | 按会话分开显示，工作中与等待确认分别计数。 |
+| 这个步骤用了多久？ | 点头像左下角的小仪表。没有起始时间时从首次观察计时，未上报的用量显示横线。 |
+| 任务刚发出去就消失了？ | 看「刚刚结束」近五分钟的记录，点「返回原群」核对回稿。 |
+| 查找、文件和对照在哪里？ | 常用工具直接显示。窄屏把文件和用量收进「更多」，弹窗从触点展开并沿原路收回。 |
+
+**实际走过的一次流程**　Mac 空白测试群发出规则检查，收到两份结果，从工作板返回原群。Windows 测试派给两位本机模型，工作板读到两条活动记录。一次读取中断后，任务只派发了一次。
+
+[阅读完整报告](docs/releases/4.0.1.md) · [Windows 验收日志](https://github.com/ouhanjun-wq/alma-hud-community/actions/runs/52422465814) · [历次更新](CHANGELOG.md)
+
+工作板只覆盖已连接、能识别的活动。离线示例使用虚构任务，回稿是否合格需要单独核对。
 
 ## 4.0 基础功能
 
@@ -201,26 +210,31 @@ Windows 用户请将 ZIP 完整解压到较短的本地路径，再打开 AlmaHU
 | :---: | :---: | :--- |
 | <img src="studio/olio/brand/main256.png" width="100" alt="暮景四格图标"> | <img src="studio/images/212/dock.gif" width="100" alt="没有文字底条的状态动画"> | 界面默认 14 号字，长文用 Charter，代码用 Menlo。中文由 macOS 字体回退显示。可在工作台应用作者同款外观，也能恢复之前的设置。 |
 
-## 从第一版到今天，工作台多做了什么？
+## 历次更新
 
-| 版本 | 你能完成的事 |
-| --- | --- |
-| 1.0.0 | 把分散的会话收进同一个任务群，开着迷你阅读窗继续做手上的工作。 |
-| 1.0.2–1.0.3 | 查会话用量和速率，按项目归档，把待确认事项标出来，在任务与原话间往返。 |
-| 2.0 | 在目标工作簿里记录子目标、权重、保留项和追加要求，回看版本变化。 |
-| 2.1–2.1.1 | 星轨与画布回放派发过程。用星图、网格、双模式日历和索引找会话，选择米纸或其他主题。 |
-| 2.1.2 | 分题实作、交叉互评、定向补答，在原聊天拍板。原文、成品与决定分别留档。 |
-| 2.1.3 | 阅读长回复时少翻几屏。作者、原文、前后文和引用关系都能从正在读的位置进入。 |
-| 2.1.4 | 用量状态连续形变、圆钮展开、混排与断行优化。 |
-| 2.1.5 | 四视图拖动预览、键盘导航、工具分组和缩放定位修正。 |
-| 3.0.0 | 暮景油画、贯通窗口的玻璃背景、专注阅读、收纳式筛选与时间回溯、紧凑工具栏。 |
-| **4.0.1** | 实时工作板、直接入口与弹窗收放。 |
-| **4.0.0** | 原作者更新、上游 0.4.3183、成员计时仪表和本机模型接力。 |
-| **3.1.5** | 成员工作板、本群派单与回稿、目标提取、AI 草稿和学习室。 |
-| 3.1.4 | Windows x64 客户端预览、双平台内置五项技能和离线派单演练。 |
-| 3.1.3 | 桌面版头像、宽屏定位修复、旧聊天目录补全与常驻流光。 |
-| 3.1.1 | 全景与星轨跟随分支，六种模型交接动效，支持手动接管镜头。 |
-| 3.1.0 | 油画玻璃四格图标、Dock 状态、模型星图、卡组与群聊附件样式。 |
+[按功能查找](CHANGELOG.md)　·　点击版本号阅读对应报告，含使用路径、验证范围和下载入口。
+
+| 版本报告 | 日期（UTC） | 这次解决的问题 | 发行范围 |
+| --- | --- | --- | --- |
+| [4.0.1](docs/releases/4.0.1.md) | 2026-12-29 | 不进群也能看到谁在工作 | Mac · Windows 预览 |
+| [4.0.0](docs/releases/4.0.0.md) | 2026-12-29 | 核对上游更新，把剩下的任务交给本机模型 | Mac · Windows 预览 |
+| [3.1.5](docs/releases/3.1.5.md) | 2026-12-29 | 看到每位成员的分工、回稿与复核 | Mac · Windows 预览 |
+| [3.1.4](docs/releases/3.1.4.md) | 2026-12-28 | Windows 首次加入，先用离线任务走一遍协作 | Mac · Windows 预览 |
+| [3.1.3](docs/releases/3.1.3.md) | 2026-12-28 | 在旧聊天里找准人、任务和消息方向 | Mac |
+| [3.1.1](docs/releases/3.1.1.md) | 2026-12-28 | 镜头跟着交接走，也能随时接管 | Mac |
+| [3.1.0](docs/releases/3.1.0.md) | 2026-12-28 | 从同一枚四格标志进入四种会话视图 | Mac |
+| [3.0.0](docs/releases/3.0.0.md) | 2026-12-28 | 暮景让聊天和画布共用一套阅读环境 | Mac |
+| [2.1.5](docs/releases/2.1.5.md) | 2026-12-28 | 先预览四个视图，再决定要不要切换 | Mac |
+| [2.1.4](docs/releases/2.1.4.md) | 2026-12-28 | 等待输出、正在输出、待回执，一眼分清 | Mac |
+| [2.1.3](docs/releases/2.1.3.md) | 2026-12-28 | 从长回复直接跳到作者和原稿 | Mac |
+| [2.1.2](docs/releases/2.1.2.md) | 2026-12-28 | 一句话分工，带着证据回到原聊天拍板 | Mac |
+| [2.1.1](docs/releases/2.1.1.md) | 2026-12-27 | 一键应用作者外观，也能找回自己的设置 | Mac |
+| [2.1.0](docs/releases/2.1.0.md) | 2026-12-27 | 在 Mac 客户端里把讨论、阅读和回放连起来 | Mac |
+| [2.0](docs/releases/2.0.md) | 2026-12-27 | 把目标、分歧和原文放进可携带的工作簿 | 浏览器工作台 |
+| [1.0.3](docs/releases/1.0.3.md) | 2026-12-26 | 项目收起来了，待确认的事仍然看得见 | Mac |
+| [1.0.2](docs/releases/1.0.2.md) | 2026-12-26 | 在多路工作流里看清用量归属 | Mac |
+| [1.0.1](docs/releases/1.0.1.md) | 2026-12-26 | 第一次安装，从拖入应用程序开始 | Mac |
+| [1.0.0](docs/releases/1.0.0.md) | 2026-12-26 | 一个任务一个群，先把分散的会话找回来 | 源码版 |
 
 ## 会谈功能速查
 
