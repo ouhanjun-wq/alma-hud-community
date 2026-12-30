@@ -1,9 +1,11 @@
+<p align="center"><strong><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Studio-6.0.2.html">体验 Alma × HUD 工作台</a></strong>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Workbench-Preview.html">专辑工作板预览</a><br><sub>下载 HTML 文件，用桌面浏览器打开，无需登录。</sub></p>
+
 <h1 align="center">Alma × HUD</h1>
 <p align="center"><strong>几个 AI，一张工作台。每个决定都能回到原话。</strong><br><sub>Compare drafts, trace a decision and return to the conversation.</sub></p>
 
 [![山醒之前 · Before First Light，点击观看六十秒宣传片](studio/atelier602/media/trailer.webp)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Before-First-Light.mp4)
 
-<p align="center"><strong><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Studio-6.0.2.html">下载离线工作台</a></strong>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Afternoon-Light.mp4">37 秒操作实录</a>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v6.0.2">6.0.2 更新</a>　·　<a href="#install">安装</a></p>
+<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Afternoon-Light.mp4">37 秒操作实录</a>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/tag/v6.0.2">6.0.2 更新</a>　·　<a href="#install">安装</a></p>
 
 Alma × HUD 是一张为多模型协作做的桌面工作台。把一个问题交给几个 AI，各自起稿，再读彼此的意见。你可以在同一个任务里查看分工、核对证据、比较修改，决定最后留下什么。
 
