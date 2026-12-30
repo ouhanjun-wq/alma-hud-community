@@ -6,15 +6,16 @@
 
 ## 按问题找版本
 
-- **想看所有模型现在在做什么？** [3.1.5 群内工作板](docs/releases/3.1.5.md) → [4.0.0 计时与接力](docs/releases/4.0.0.md) → [4.0.1 实时工作板](docs/releases/4.0.1.md) → [4.1.0 常驻入口](docs/releases/4.1.0.md)
+- **想看所有模型现在在做什么？** [3.1.5 群内工作板](docs/releases/3.1.5.md) → [4.0.0 计时与接力](docs/releases/4.0.0.md) → [4.0.1 实时工作板](docs/releases/4.0.1.md) → [4.1.0 常驻入口](docs/releases/4.1.0.md) → [6.0.0 任务侧栏与原地预览](docs/releases/6.0.0.md)
 - **想看一次任务怎样分出去、收回来？** [1.0.2 多路分工](docs/releases/1.0.2.md) → [2.1.2 独立首稿与互评](docs/releases/2.1.2.md) → [3.1.1 跟镜回放](docs/releases/3.1.1.md)
-- **想找回某条原话？** [1.0.3 双向定位](docs/releases/1.0.3.md) → [2.1.3 原稿与回应](docs/releases/2.1.3.md) → [3.1.3 旧聊天定位](docs/releases/3.1.3.md)
+- **想找回某条原话？** [1.0.3 双向定位](docs/releases/1.0.3.md) → [2.1.3 原稿与回应](docs/releases/2.1.3.md) → [3.1.3 旧聊天定位](docs/releases/3.1.3.md) → [6.0.0 排队保护与消息锚点续读](docs/releases/6.0.0.md)
 - **第一次安装？** [Mac 拖放版](docs/releases/1.0.1.md) · [Windows 首个预览版](docs/releases/3.1.4.md) · [当前安装指南](README-native.md)
 
 ## 逐版查阅
 
 | 版本报告 | 日期（UTC） | 这次解决的问题 | 发行范围 |
 | --- | --- | --- | --- |
+| [6.0.0](docs/releases/6.0.0.md) | 2026-12-30 | 任务侧栏、原地预览、排队编辑保护、续读定位与轻量模式 | Mac · Windows 预览 |
 | [5.0.0](docs/releases/5.0.0.md) | 2026-12-29 | 工作板联动、Mac 桌面 HUD、按需记忆与技能目录 | Mac · Windows 预览 |
 | [4.1.0](docs/releases/4.1.0.md) | 2026-12-29 | 一步看全局工作，按轮次回到现场 | Mac · Windows 预览 |
 | [4.0.1](docs/releases/4.0.1.md) | 2026-12-29 | 不进群也能看到谁在工作 | Mac · Windows 预览 |

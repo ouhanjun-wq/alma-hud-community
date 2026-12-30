@@ -1,0 +1,159 @@
+{
+  "base": "5.0.0 community desktop-native",
+  "files": {
+    "app_windows_amd64.syso": {
+      "after": "e3ef5ff9e199425ce5762b0304ba4d7b634abcad3a5d7fe18a7a4308bcbe755e",
+      "before": "8373825e9e965ca3196a2f53f87a7df5858bba4e6ee68cb626ccdad390eb4317"
+    },
+    "community_release.go": {
+      "after": "789f61462cf72e7f97950f07c68cfc0e757114a169b00691865b10fd73811c45",
+      "before": null
+    },
+    "community_release_test.go": {
+      "after": "a0addd551f6db3343d28cb1fbaee88d2221de0613094116694b155d2a9b276e1",
+      "before": null
+    },
+    "internal/app/chatview_list.go": {
+      "after": "5e7eafc3e1fbf9c6420d9c483eda0d53687465d5efd3d9e3239540744b929329",
+      "before": "997bdd75be213d784e4150d731a3a8534a37d7354f4d0b5b841de615c68c1520"
+    },
+    "internal/app/chatview_reading.go": {
+      "after": "567ebc98709a925441b910959358215000895bc9e3e51d2af7bf16a22aa87c9b",
+      "before": null
+    },
+    "internal/app/chatview_reading_test.go": {
+      "after": "9a43ac1d977613f0b437a41943752f80c51a13a0ede204a0dddff41cc8929498",
+      "before": null
+    },
+    "internal/app/composer.go": {
+      "after": "972ebef0d9943918245577c1f43cfddc8c8238ae0d4be2f5c136a1ccfc0a916e",
+      "before": "6d54baad0006d6a5726dd98ed623bbb8bd56825cffe5526b8f113ab18183935d"
+    },
+    "internal/app/composer_queue.go": {
+      "after": "4eacde760f373fe3d2ab170dbf28ca831d70646a7a5c27648f304fb32b85a5f2",
+      "before": "0bb7aeadd10f95f7b28accc6ae41790324e98ea75e461a9b0e98291648acdda9"
+    },
+    "internal/app/composer_queue_flow.go": {
+      "after": "a6310a5207160bc47ca170f7751fe65b831808ff41d0c4e6891d7403da1bc0af",
+      "before": null
+    },
+    "internal/app/composer_queue_guard_test.go": {
+      "after": "8fd7fd2003ef25565211d53934894e14ffa46547c0e9f7f286229bad494f2b5f",
+      "before": null
+    },
+    "internal/app/composer_queue_turns_test.go": {
+      "after": "3115aa6b6fd9efe61131afc3e6db35bf758255b14a4afc93c1e975633f4aa025",
+      "before": "065580768c433302262b38792e3d0c656c0d45c78ab5da6ef6066378f9fe8804"
+    },
+    "internal/app/composer_state.go": {
+      "after": "840e146666831b01c8c713f77c86de1b2a660e9e4a321765009673851330e55f",
+      "before": "11c7ab0dc46d1a45bbb51836c31ca63d1d05038c3a57a3d5965f360fededd466"
+    },
+    "internal/app/cz_jump.go": {
+      "after": "51bbf9a0b7342b8301c313714f15dd32c9c982a27251d6a799eab2e55d29e353",
+      "before": "e31289e4c377d5f69394868492db2a9e50fba2d2f326f786c3a59cc308348c6a"
+    },
+    "internal/app/events.go": {
+      "after": "1c49c00b46e93a75f073d92733caaf2b1f8d66c5e8a7f68848da8bbd542ce67a",
+      "before": "d578fca8b626553f6060d6eff8bb8a00d3c5be318988d94a76c71caf7bdff5f9"
+    },
+    "internal/app/lt_window.go": {
+      "after": "cfb86abf7d2f6b55789b8aadc4ef4e821045f2d2c382b6e56adedb844975e0cf",
+      "before": "00674e53beb3a93ee2f7e8ad368bb73a65d000505b6c2ddfa4a5b31488835d7b"
+    },
+    "internal/app/messages_edit.go": {
+      "after": "a6295a957d9dddade9a20eb2f85dbb6869bd22f29a6c182c8a08cf34603ecfae",
+      "before": "0bd05379a086abce5598e53505114829cc2f6236471400fdc5f9582caf70d033"
+    },
+    "internal/app/messages_pending.go": {
+      "after": "6b73a1b1065ac6885055eb0df200f7ac2e0a8e809afe54ece45cce0b29d714ab",
+      "before": "df8fb1f405e8a87104b4e2a1545a4f8e8075e3094498a9db913d45e01312234f"
+    },
+    "internal/app/n3a_state.go": {
+      "after": "8b0bc5f5416ac9c3c17588b2e9ec9bf2a3d38efb37bf006ac192e3a006c207c9",
+      "before": "b660b4f7ffbdb37337218586b6f89a8b26937ccbdfe6567ef4babfa9e95cb6c1"
+    },
+    "internal/app/orca_question_binding_test.go": {
+      "after": "b63d1218ea3c6d53c5bc2bea5a548bf143576bb2ad5a27f80f35645ca2c99b5f",
+      "before": null
+    },
+    "internal/app/question_binding.go": {
+      "after": "4694b6bdbdd1ac7b27b425d83df420c58ada458d95c14ff40e4391f977dce83a",
+      "before": null
+    },
+    "internal/app/quick_choice.go": {
+      "after": "6b35400422dddb24290fab9723520839b3c8837fb73bfa397d66de4a8a8c6b6f",
+      "before": null
+    },
+    "internal/app/quick_choice_test.go": {
+      "after": "53f9ff3b89b0829a33e8db941269038be70f5963f387cf2583bd598f8d0dc3e6",
+      "before": null
+    },
+    "internal/app/qw_pl_statusbar.go": {
+      "after": "b1c4354b9a47226765815485c01f7cb4018784633e09f15566cc0f01e1476dca",
+      "before": "fdecdef65107469fb1b72434e3260012a3f746c2e87c87c54e2d82be1a7a4382"
+    },
+    "internal/app/sidebar.go": {
+      "after": "7372c18cf27d11420cba640cfa5a7765a33ca54c89f1263886a01f467a3e3d6b",
+      "before": "a7a23f4a65db0dd1aab7a9c9d82afe9c668a399a80f24740ee7d879501be6d78"
+    },
+    "internal/app/sidebar_gtd.go": {
+      "after": "b73a13e71c1325694994c009561726a11d1d44082a46fb80162accd000690ab7",
+      "before": "c113d56efe3733b766f731287ee0cd1b826f717f13846f45e54786952485b937"
+    },
+    "internal/app/sidebar_project.go": {
+      "after": "895ff0c52e1203b7ed5ceba9f567bfab31668ec68b1c08c66b94bb8345079dea",
+      "before": "e5e1c911d106b34aa0aadf9b74125126efaf5f79c389bbc7cd399f707b6ca224"
+    },
+    "internal/app/ux15_keys.go": {
+      "after": "5559318f9efa7628fc36bdf8cd32b79f59559ea87a7f12df1cb80ed5355a872d",
+      "before": "bab845310300d7eaa27f5080dd50a1fc496c77c9efe28190ce94c6faa8c1071a"
+    },
+    "internal/app/ux15_keys_test.go": {
+      "after": "42247ed4e76e252023cde992a524c6d33061f82967d69b0a0239793c30af3d3a",
+      "before": "001a0e4056e47feecced92c22c29e6bbedfe804ce8a95cc224976bb1764103de"
+    },
+    "internal/app/ux1_keys.go": {
+      "after": "b7ed6608cfa6c2259199323ead893967f35daa04e25cddb3346cabfd94bf18b0",
+      "before": "639e92ebcdc7068fa2c277542608d928c2d598cfde65fa926361cc900cfed25c"
+    },
+    "internal/app/ux2_drafts.go": {
+      "after": "0a9e0f7d8d9fd738ce31f68a90677d516a5bcd4bb08b170b6f888960f0d72845",
+      "before": "be5ec94805b3da334df1775396478030ce9715fe8da217d528e949e4efb2e646"
+    },
+    "internal/app/ux34_side_agent.go": {
+      "after": "4d6b2e1f7917175f62f02489f7fd635ca8e18d7740ba683da17bef58043a2444",
+      "before": "0ca38b940116b3803ca941b1961e1537de799a2a9577b303a78087bdf9b8f12f"
+    },
+    "internal/app/ux34_side_home.go": {
+      "after": "98361e059f322487fc7f4e43405a6b485b4c3658217db0fdcadcf5301caebaea",
+      "before": "1e2ffc5520ec8dd457e80c3fce7743960fd454bea0dcb57e99f2d7a41bdc94b7"
+    },
+    "internal/app/ux47_discard_draft.go": {
+      "after": "00c5ab42835e49e40dbe826526bad0332c2e871dfe3c722865df783ef39b2076",
+      "before": "5bd675ca39d7c5bce9d07be4562b197a35a8069800f7a7bb9d48eb9bd4b50500"
+    },
+    "internal/app/ux_qreturn.go": {
+      "after": "8e47fede2d4d7d09fc8ebfd52d4e4bfac12954c31d3540a4757480c9ccb5eef5",
+      "before": "b47ed772f895d23fb2f4b944a50b9e950542fc9a524886e42c369af5bd481255"
+    },
+    "internal/app/ux_queue_steer_key_test.go": {
+      "after": "cca57e8a942e395399909637c80e5a1a4a16f8a5b3be93f55023c16b59c3a570",
+      "before": "459937d15eb53001aa044d3b972c606f50be40ab516c25fe685ee6e64528a9e9"
+    },
+    "internal/app/ux_t3_composer_edits_test.go": {
+      "after": "0ac1c072b90ce06edb597f4dc2f5aea9184baa59dc36a3746fb9533973243c6c",
+      "before": "dfee558d797c268a7e41c80982fb12ee9aa28a1948456381af2455784e71b66b"
+    },
+    "internal/app/view.go": {
+      "after": "912e16f0ce5f07244dd8d0ec9f2b205d2dd0750f672b1132508760074c6efb1b",
+      "before": "08f88408fcb2237e97367502285bfc45b85a39aec0cc9361daaeec29a3534d6d"
+    },
+    "main.go": {
+      "after": "cee427a7006308b9b8f5388fab6fe3e6898bec8a9eaab5219da05738c7d1184b",
+      "before": "0d40dce504ee28d73b0d577669ba847e4ff9e19511e07963fcfdaecfe6ba2e27"
+    }
+  },
+  "patchSHA256": "94c3453b88f3ea2751b92079c2f3da3120678292166db01a37d6ec28fddc86a5",
+  "target": "6.0.0 community desktop-native"
+}

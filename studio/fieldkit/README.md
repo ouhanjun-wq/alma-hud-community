@@ -1,6 +1,6 @@
 # 给不同助手一份可查的工作手册
 
-Mac 和 Windows 的 5.0 工作台随包注册 hud_library。普通对话可以跳过查询。需要具体工作方法时，先让模型查目录，再按返回的完整编号读取一项。
+Mac 和 Windows 的 6.0 工作台随包注册 hud_library。普通对话可以跳过查询。需要具体工作方法时，先让模型查目录，再按返回的完整编号读取一项。
 
 | 用途 | mode | query 示例 |
 |---|---|---|
@@ -8,7 +8,7 @@ Mac 和 Windows 的 5.0 工作台随包注册 hud_library。普通对话可以�
 | 读一项 | read | codex/cinematic-product-reel |
 | 查主动共享的短条目 | memory | 发布 |
 
-[目录原件](catalog.json)保留来源前缀。52 项指向 Alma 随包技能，75 项是按工作场景编写的公开操作卡。相同名字可能来自不同环境。外部插件的账户、模型、浏览器控制权和专属执行环境需要自行配置。另附[纸墨设计练习](../skills/atelier-paper/guide.md)、[样式变量](../skills/atelier-paper/paper.css)和[故障复盘](../library/README.md)。
+[目录原件](catalog.json)保留来源前缀。52 项指向 Alma 随包技能，82 项是按工作场景编写的公开操作卡（共 134 个目录条目，124 个不同名称；6.0 新增 `orca/context`、`orca/approval`、`orca/recovery`、`orca/inbox`、`orca/queue`、`orca/reading`、`orca/lite` 七张卡片）。相同名字可能来自不同环境。外部插件的账户、模型、浏览器控制权和专属执行环境需要自行配置。另附[纸墨设计练习](../skills/atelier-paper/guide.md)、[样式变量](../skills/atelier-paper/paper.css)和[故障复盘](../library/README.md)。
 
 ## 接到自己的 MCP 客户端
 

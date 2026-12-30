@@ -300,7 +300,7 @@ function odClocks(board,cards,add){
      }catch{if(!guard.signal.aborted)c.fast=null}
      finally{if(request===guard)request=null}
    }
-   if(opened===c&&board.isConnected&&!c.list.hidden)loop=setTimeout(readOpen,document.hidden?3000:1000)
+   if(opened===c&&board.isConnected&&!c.list.hidden)loop=setTimeout(readOpen,document.hidden?5000:document.body.dataset.renderTier==='lite'?3000:1000)
  }
  function reading(c,op,now){
    const f=c.active&&fresh(c.fast?.at,now,2400)?c.fast:null
@@ -331,7 +331,7 @@ function odClocks(board,cards,add){
   clearInterval(timer)
   function paint(){
    if(s.graphMode&&(document.body.dataset.view!=='flow'||document.body.dataset.flowLayout==='vertical'))return false
-   if(document.hidden&&board.isConnected)return true
+   if((document.hidden||document.body.dataset.motionVisible==='no')&&board.isConnected)return true
    if(opened&&!opened.btn.isConnected)opened.close();if(!board.isConnected&&timer){clearInterval(timer);timer=null;return false}
    let running=false
    const now=s.now??Date.now()
@@ -466,7 +466,7 @@ function odClocks(board,cards,add){
   }
   latestPaint=paint
   board.repaintUsage=()=>{if(opened&&board.isConnected&&!document.hidden)paint()}
-  if(paint()&&s.now==null)timer=setInterval(()=>{if(!paint())clearInterval(timer)},1000)
+  if(paint()&&s.now==null)timer=setInterval(()=>{if(!paint())clearInterval(timer)},document.body.dataset.renderTier==='lite'?3000:1000)
  }
 }
 // Expand the live board. No independent fetch, timer, storage or dispatch.
@@ -498,7 +498,7 @@ function odLenses(board,header,grid,toggle,add){
  function fit(){
   if(!frame||!stage.clientWidth)return
   const width=stage.clientWidth
-  const scale=Math.min(1,width/680)
+  const scale=mode===0?1:Math.max(.72,Math.min(1,width/680))
   const height=Math.max(300,Math.min(innerHeight*.57,width*.65,560))
   stage.style.height=height+'px'
   frame.style.width=width/scale+'px'
@@ -507,7 +507,7 @@ function odLenses(board,header,grid,toggle,add){
  }
  const resize=new ResizeObserver(fit)
  function select(i){
-  mode=i
+  mode=i;fit()
   tabs.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)))
   frame?.contentWindow?.postMessage({type:'board-layout',layout:modes[i]},origin)
  }
@@ -782,56 +782,120 @@ function workbench(rootNode){
 return workbench(root)
 }
 
-function projectLiveBoard(d,remoteRows,sinceBoard,offlineBoard,now){
-    const graph=d.graph||{},map=new Map(),privateIds=new Set()
-    const allowed=x=>x&&!x.withdrawn&&!x.outdated&&!x.privateNote&&!x.archived&&!x.hidden&&!x.private&&!x.isIncognito&&!x.incognito&&x.visibility!=='private'
-    const names=new Map()
-    for(const s of [...(d.sessions||[]),...(d.almaThreads||[])]){
-      if(!allowed(s)){privateIds.add(s.id);privateIds.add('alma:'+s.id);continue}
-      names.set(s.id,s.title)
+// One reconciliation pass feeds the shortcut, board, quick search and inspector.
+// Never use a name, a title or an array index as a delivery identity.
+function projectLiveBoard(d, remoteRows, sinceBoard, offlineBoard, now, summaryOnly=false) {
+  const list=v=>Array.isArray(v)?v:[]
+  const valid=v=>typeof v==='string'&&v.trim().length>0
+  const allowed=x=>!!x&&typeof x==='object'&&!x.withdrawn&&!x.outdated&&!x.privateNote&&!x.archived&&!x.hidden&&!x.private&&!x.isPrivate&&!x.isIncognito&&!x.incognito&&!x.deleted&&!x.sensitive&&x.visibility!=='private'
+  const nodes=list(d.graph?.nodes), rooms=list(d.tasks), agents=list(d.agents), threads=list(d.almaThreads), hosted=list(remoteRows)
+  const privateIds=new Set(), hiddenRooms=new Set(), names=new Map(), map=new Map(), closed=new Map(), grouped=new Set()
+  const base=id=>id.replace(/^(alma|subagent):/,'')
+  const pref=(kind,id)=>valid(id)?(id.startsWith(kind+':')?id:kind+':'+id):''
+  const activeStates=new Set(['running','working','starting','started','generating','streaming','in_progress','active'])
+  const ended=new Set(['failed','failure','cancelled','canceled','completed','success','done','verified','approved_result','error','idle','terminated','stopped','setup_failed','aborted','rejected'])
+  const checkStates=new Set(['unknown','blocked','invalid','truncated','waiting-check','unverified','dispatched-unobserved','dispatched_unobserved','delivery_unknown','timeout','interrupted','stalled','failed','setup_failed','offline'])
+  const permit=new Set(['waitingForApproval','approval_required','waiting_for_approval','pending_approval','permission_required','awaiting_approval'])
+  const waits=new Set(['waiting','queued','pending','paused','submitted','sent','prepared','dispatched','assigned','received','review','waiting_for_input','waitingForInput','waiting_for_dependency'])
+  const rank={approval:4,check:3,waiting:2,running:1,offline:0}
+  const time=x=>Number(x?.updatedAtMs??x?.completedAtMs??x?.updatedAt??x?.startedAtMs??x?.startedAt??x?.at)||0
+  for(const t of rooms){
+    if(!allowed(t)) {if(valid(t?.id))hiddenRooms.add(t.id);continue}
+    if(t.hasBoard)for(const id of list(t.sources))if(valid(id))grouped.add(id)
+  }
+  function mask(id){
+    if(!valid(id))return
+    const key=base(id)
+    for(const alias of [id,key,'alma:'+key,'subagent:'+key])privateIds.add(alias)
+  }
+  for(const src of [list(d.sessions),threads,agents,nodes,hosted]){
+    for(const x of src)if(x&&(!allowed(x)||hiddenRooms.has(x.room)||hiddenRooms.has(x.taskId))){
+      mask(x.id);mask(x.sessionId)
     }
-    function add(id,name,label,active,group,title,metric){
-      if(!id||privateIds.has(id)||map.has(id))return
-      const first=sinceBoard.get(id)||now
-      sinceBoard.set(id,first)
-      const stateText=offlineBoard?'连接待核':label
-      map.set(id,{id,room:metric?.room,round:metric?.round,name:name||'型号待核',state:stateText,active:active&&!offlineBoard,group,metric,avatarKey:metric?.avatarKey,
-       steps:metric?.steps?.length?metric.steps:[{key:0,name:group?'群聊':'单聊',detail:(group?'群聊 · ':'单聊 · ')+String(title||'当前任务').slice(0,80),done:false}]})
+  }
+  const visible=x=>allowed(x)&&!privateIds.has(x.id)&&!privateIds.has(x.sessionId)&&!privateIds.has(x.session)&&!privateIds.has(x.threadId)&&!hiddenRooms.has(x.room)&&!hiddenRooms.has(x.taskId)
+  for(const x of [...list(d.sessions),...threads])if(visible(x)&&valid(x.id)&&valid(x.title))names.set(x.id,x.title)
+  for(const n of nodes)if(visible(n)&&ended.has(n.status)&&valid(n.sessionId||n.id)){
+    const k=n.sessionId||n.id
+    closed.set(k,Math.max(time(n),closed.get(k)||0))
+  }
+  const cut=(text,len=180)=>String(text??'').replace(/[\u0000-\u001F]/g,' ').trim().slice(0,len)
+  function add(id,x,status,label,active,group,title,metric,source){
+    if(!valid(id)||!visible(x)||privateIds.has(id)||privateIds.has(metric.sessionId)||hiddenRooms.has(metric.room))return
+    const stamp=time(x)
+    const closedAt=closed.get(id)??(source==='子任务'?closed.get(base(id)):undefined)
+    if(closedAt!==undefined&&!(stamp&&closedAt&&stamp>closedAt))return
+    const approval=permit.has(status)||/^(待审批|等待审批|需要审批|等待授权|待授权|需要批准)$/.test(label)
+    const issue=checkStates.has(status)||/核原单|待核|超时|未送达|失败|受阻|中断|异常|未收到|待确认回执/.test(label||'')
+    const reason=offlineBoard?'offline':approval?'approval':issue?'check':waits.has(status)?'waiting':active?'running':'waiting'
+    const fallback={approval:'待审批',check:'待核对',running:'进行中',waiting:'等待中',offline:'连接待核'}
+    const pending={sent:'已发出',submitted:'已提交',prepared:'待发送',dispatched:'已派发',queued:'排队中',received:'已收到',waiting_for_dependency:'等待依赖',waitingForInput:'等待回答',waiting_for_input:'等待回答',paused:'已暂停'}
+    const state=reason==='offline'||reason==='approval'?fallback[reason]:reason==='check'?(status==='blocked'?'受阻':/未送达|核原单|异常|超时|中断|待核|受阻/.test(label||'')?cut(label,28):fallback.check):
+      pending[status]||(label&&/[^a-zA-Z_-]/.test(label)&&!(reason==='waiting'&&/处理中|进行中|协作中/.test(label))?cut(label,28):fallback[reason])
+    const old=map.get(id),sources=old?.sources||[]
+    if(!sources.includes(source))sources.push(source)
+    if(old&&(rank[old.reason]>rank[reason]||rank[old.reason]===rank[reason]&&old.stamp>=stamp))return
+    if(old?.room){
+      title=old.subject;group=true;metric={...metric,...old.metric}
     }
-    for(const r of remoteRows)if(allowed(r))add(r.id,r.name,r.state,r.active,true,r.title,{...r.metric,steps:r.steps,operations:r.operations,room:r.room,round:r.round})
-    for(const n of graph.nodes||[]){
-       if(!allowed(n)||!['running','waiting','waitingForApproval','blocked','starting','working'].includes(n.status))continue
-       const id=n.sessionId||n.id
-       const group=!!(n.parentIds?.length||n.leadNo||id.startsWith('subagent:')||d.tasks?.some(t=>t.hasBoard&&t.sources?.includes(id)))
-       add(id,n.modelName||n.shortModel||n.host,n.statusLabel||n.status,['running','working','starting'].includes(n.status),group,names.get(id)||n.actionTitle,{sessionTokens:n.tokens?.total,speed:n.speed,sessionId:id,avatarKey:n.avatarKey})
+    if(!summaryOnly&&!sinceBoard.has(id))sinceBoard.set(id,now)
+    const who=old?.room?old.name:(x.modelName||x.shortModel||x.model||x.name||x.host||old?.name)
+    const kind=metric.room?'群聊':source==='子任务'?'子任务':group?'协作':'单聊'
+    const subject=cut(title||old?.subject||'当前任务',320)
+    const steps=metric.steps?.length?metric.steps:[{key:'now',name:kind,detail:kind+' · '+subject,done:false}]
+    map.set(id,{id,room:metric.room,round:metric.round,name:cut(who||'型号待核',110),state,reason,sources,kind,stamp,
+      active:reason==='running',group,subject,metric,avatarKey:metric.avatarKey,steps})
+  }
+  for(const r of hosted){
+    if(!visible(r)||!allowed(r.metric||{})||privateIds.has(r.metric?.sessionId))continue
+    const steps=list(r.steps).filter(visible).map((s,i)=>({key:s.key??i,stage:s.stage,name:cut(s.name||'步骤',70),detail:cut(s.detail,450),done:s.done===true}))
+    const operations=list(r.operations).filter(visible).map(o=>({stage:o.stage,state:o.state,at:o.at,ended:o.ended,tokens:o.tokens}))
+    const signal=operations.at(-1)?.state||r.state
+    if(['cancelled','canceled','aborted','stopped','terminated','done','completed','verified'].includes(signal))continue
+    add(r.id,r,signal,r.state,r.active===true,true,r.title,{...r.metric,steps,operations,room:r.room,round:r.round},'群聊')
+  }
+  for(const n of nodes){
+    if(!visible(n)||!(activeStates.has(n.status)||permit.has(n.status)||waits.has(n.status)||checkStates.has(n.status))||ended.has(n.status))continue
+    const id=n.sessionId||n.id
+    if(!valid(id))continue
+    const group=!!(n.parentIds?.length||n.leadNo||id.startsWith('subagent:')||grouped.has(id))
+    add(id,n,n.status,n.statusLabel,activeStates.has(n.status),group,names.get(id)||n.actionTitle,{sessionTokens:n.tokens?.total,speed:n.speed,sessionId:id,avatarKey:n.avatarKey},'思维流')
+  }
+  for(const a of threads)if(visible(a)&&a.isGenerating&&valid(a.id)){
+    const id=map.has(a.id)?a.id:pref('alma',a.id)
+    add(id,a,'generating','生成中',true,false,a.title,{sessionId:id},'会话')
+  }
+  for(const a of agents)if(visible(a)&&valid(a.id)){
+    const id=map.has(a.id)?a.id:pref('subagent',a.id),signal=a.state||a.status
+    if(ended.has(signal)||(!signal&&map.has(id)))continue
+    add(id,a,signal||'unverified',a.statusLabel,activeStates.has(signal),true,a.title,{at:a.startedAt,sessionId:a.sessionId},'子任务')
+  }
+  if(summaryOnly)return [...map.values()]
+  for(const id of sinceBoard.keys())if(!map.has(id))sinceBoard.delete(id)
+  const events=new Map()
+  for(const e of list(d.activity)){
+    if(!visible(e)||!e.id||!e.title)continue
+    const id=e.session||pref('alma',e.threadId)
+    if(!map.has(id)||map.get(id).room)continue
+    if(!events.has(id))events.set(id,new Map())
+    events.get(id).set(e.id,e)
+  }
+  for(const [id,set] of events){
+    const history=[...set.values()].sort((a,b)=>a.at-b.at).slice(-12)
+    map.get(id).steps.unshift(...history.map(e=>({key:'event-'+e.id,name:'活动记录',detail:cut(e.title,420),done:true,at:e.at})))
+  }
+  const rows=[...map.values()],ops={}
+  rows.forEach((x,i)=>{
+    const op=x.metric||{},at=Number(op.at)||sinceBoard.get(x.id)
+    x.observedAt=at
+    ops[i]={i,at,state:x.active?'running':'waiting-check',ended:op.ended,tokens:op.tokens,stage:0,name:!x.active?'等待观察':op.at?'本步':'本次观察',sessionTokens:op.sessionTokens,speed:op.speed,sessionId:op.sessionId||(!x.room&&x.id.startsWith('alma:')?x.id:null)}
+    if(op.operations?.length){
+      delete ops[i]
+      for(const [j,o] of op.operations.entries())ops['member-'+i+'-'+j]={...o,i}
     }
-    for(const a of d.almaThreads||[])if(allowed(a)&&a.isGenerating&&!map.has(a.id))add('alma:'+a.id,a.model,'生成中',true,false,a.title)
-    for(const a of d.agents||[])if(allowed(a)&&a.id&&!map.has(a.id)&&!['done','failed','completed','stopped','idle'].includes(a.state||a.status))add('subagent:'+a.id,a.model||a.name,'协作中',true,true,a.title,{at:a.startedAt})
-    for(const id of sinceBoard.keys())if(!map.has(id))sinceBoard.delete(id)
-    const activityBySession=new Map()
-    for(const event of d.activity||[]){
-      if(!allowed(event)||!event.id||!event.title)continue
-      const id=event.session||('alma:'+event.threadId)
-      if(!map.has(id)||map.get(id).room)continue
-      if(!activityBySession.has(id))activityBySession.set(id,new Map())
-      activityBySession.get(id).set(event.id,event)
-    }
-    for(const [id,events] of activityBySession){
-      const row=map.get(id)
-      const history=[...events.values()].sort((a,b)=>a.at-b.at).slice(-12)
-      row.steps.unshift(...history.map(e=>({key:'event-'+e.id,name:'活动记录',detail:e.title,done:true})))
-    }
-    const rows=[...map.values()],ops={}
-    rows.forEach((x,i)=>{
-      const op=x.metric||{},at=Number(op.at)||sinceBoard.get(x.id);
-      ops[i]={i,at,state:x.active?'running':'waiting-check',ended:op.ended,tokens:op.tokens,stage:0,name:!x.active?'等待观察':op.at?'本步':'本次观察',sessionTokens:op.sessionTokens,speed:op.speed,sessionId:op.sessionId||(!x.room&&x.id.startsWith('alma:')?x.id:null)}
-      if(op.operations?.length){
-        delete ops[i]
-        for(const [j,operation] of op.operations.entries())ops['member-'+i+'-'+j]={...operation,i}
-      }
-      delete x.metric
-    })
-    return {rows,ops,privateIds,allowed,names}
+    delete x.metric
+  })
+  return {rows,ops,privateIds,allowed:visible,names,hiddenRooms}
 }
 
 function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null}}
@@ -1005,7 +1069,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     return Boolean(sysDarkMQ?.matches);
   }
   function effectivePower() {
-    if (reducedMQ?.matches || state.motion === 'off') return 'battery';
+    if (performance6().light || reducedMQ?.matches || state.motion === 'off' || hudPrefRead('studio-v2-live')==='off') return 'battery';
     return state.powerAC === true ? 'ac' : 'battery';
   }
   // Stable identity comes from the assigned number, never the row position.
@@ -1068,6 +1132,13 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
 
   document.body.addEventListener('olio-appearance',()=>{document.body.dataset.theme=isDark()?'dark':'light'})
   function applyPrefs() {
+    document.body.dataset.renderTier=performance6().light?'lite':'full';
+    document.body.dataset.performance=desk6.style;
+    const perfLabel=document.getElementById('hud6-status');
+    if(perfLabel)perfLabel.textContent=performance6().note;
+    if(effectivePower()!=='ac'){
+      for(const a of document.querySelectorAll('.v6desk [data-animate]'))for(const t of a.getAnimations())t.cancel()
+    }
     studio?.refresh();
     document.body.dataset.palette = state.palette;
     document.body.dataset.theme = isDark() ? 'dark' : 'light';
@@ -1079,7 +1150,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
 
     const frame = document.getElementById('hudchatFrame');
     frame?.contentWindow?.postMessage({
-      type: 'hud-prefs',onAC:state.powerAC,
+      type: 'hud-prefs',onAC:state.powerAC,renderTier:performance6().light?'lite':'full',
       palette: state.palette,
       theme: state.theme,
       motion: state.motion,
@@ -1279,12 +1350,491 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     wireInputs()
   }
 
+  // 6.0 — keep the current task address and reading position in memory only.
+  const desk6 = {
+    filter:'all', query:'', selection:'', focus:'', pending:'', last:'', pinned:new Set(),
+    layout:safeGet('hud6.layout','cards')==='list'?'list':'cards',
+    style:safeGet('hud6.performance','auto'),lastGood:0, offline:false,
+    empty:false, order:[], scroll:0, handle:null,version:0,
+  }
+  const labels6={all:'全部',approval:'待审批',check:'待核对',running:'进行中',waiting:'等待中',pin:'已固定',offline:'连接待核'}
+  function performance6(){
+    const manual=desk6.style==='lite',auto=desk6.style!=='full'&&!manual
+    const low=(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4)
+    const reduced=!!reducedMQ?.matches,ac=state.powerAC===true
+    const light=manual||reduced||(auto&&(low||!ac))
+    const note=reduced?'系统已开启减少动态效果':manual?'轻量 · 降低绘制与刷新频率':low&&auto?'自动 · 低配置使用轻量模式':!ac?(light?'自动 · 使用轻量模式':'未检测到接电 · 暂停增强动效'):state.motion==='off'||hudPrefRead('studio-v2-live')==='off'?'增强动效已手动关闭':'接电 · 完整效果'
+    return {light,ac,reduced,note}
+  }
+  function setPerformance6(value){
+    if(!['auto','full','lite'].includes(value))return
+    desk6.style=value;safeSet('hud6.performance',value)
+    applyPrefs();syncBoard()
+    if(state.settingsOpen)renderSettingsPopover()
+  }
+  function deskClear6(){
+    desk6.beforeDisconnect='';desk6.backFilter=null
+    inbox6?.hide(false);inbox6?.update(0,true)
+    Object.assign(desk6,{filter:'all',query:'',selection:'',last:'',pending:'',focus:'',scroll:0,lastGood:0,order:[],offline:false,handle:null})
+    desk6.pinned.clear()
+    const b=document.getElementById('liveBoardKey')
+    if(b){b.querySelector('span').textContent='';b.title='工作板';b.setAttribute('aria-label','工作板');b.dataset.warn='false'}
+    const box=document.querySelector('dialog.hq-nav[open]');if(box)box.close()
+  }
+  function jump6(row){
+    if(!row||document.body.matches('.locked,.protected,.covered,.shielded'))return
+    if(typeof window.hudSampleJump==='function')return window.hudSampleJump(row)
+    if(!row.room&&!row.id)return
+    desk6.focus=row.id
+    pushPosition();autoOpened=true;setView('hudchat')
+    const frame=document.getElementById('hudchatFrame'),turn=navigationEpoch
+    const select=()=>{
+      if(state.view==='hudchat'&&navigationEpoch===turn&&!document.body.matches('.locked,.protected,.covered,.shielded'))
+        frame.contentWindow?.postMessage({type:'hud-locate',boardRound:row.round,taskId:row.room,sessionId:row.room?undefined:row.id},state.baseOrigin)
+    }
+    if(state.hudchatLoaded)select();else frame.addEventListener('load',select,{once:true})
+  }
+  function makeDesk6(host,board,root){
+    const u=desk6, doc=document
+    const $=s=>host.querySelector(s)
+    const text=(el,v)=>{v=String(v);if(el.textContent!==v)el.textContent=v}
+    const make=(p,tag,cls,v)=>{const el=doc.createElement(tag);el.className=cls;if(tag==='button')el.type='button';if(v!=null)text(el,v);p.append(el);return el}
+    const path={
+      cards:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v5H3z M14 15h7v5h-7z',
+      list:'M4 5h2m4 0h10M4 12h2m4 0h10M4 19h2m4 0h10',
+      find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+      close:'M6 6l12 12M18 6 6 18',
+      pin:'M8 4h8l-1 6 4 4v1H5v-1l4-4z M12 15v6',
+      focus:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+      peek:'M3 5h18v14H3z M14 5v14',
+      re:'M20 6v5h-5M20 11a8 8 0 1 0-1.6 6'
+    }
+    function icon(p,n){
+      const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+      const line=doc.createElementNS(svg.namespaceURI,'path');line.setAttribute('d',path[n]);svg.append(line);p.append(svg);return svg
+    }
+    function key(p,n,label,cls,show=false){
+      const el=make(p,'button',cls+' v6key');icon(el,n)
+      if(show)make(el,'span','',label)
+      el.title=label;el.setAttribute('aria-label',label);return el
+    }
+    host.classList.add('v6desk')
+    const lead=$('.boardLead'),title=lead.querySelector('strong'),status=lead.querySelector('span'),next=lead.querySelector('button')
+    text(title,'工作板')
+    status.setAttribute('aria-live','polite')
+    next.replaceChildren();next.classList.add('v6key');icon(next,'focus');make(next,'span','','下一项')
+    next.title='定位下一项待审批或待核对的任务 · ⌥ J';next.setAttribute('aria-label',next.title)
+    const segment=make(lead,'div','v6modes');segment.setAttribute('role','group');segment.setAttribute('aria-label','工作板排布')
+    const card=key(segment,'cards','卡片视图',''),list=key(segment,'list','清单视图','')
+    const err=make(host,'div','v6error');err.hidden=true;err.setAttribute('role','status')
+    const errText=make(err,'span','')
+    const retry=key(err,'re','重新连接','',true)
+    retry.onclick=()=>{
+      if(typeof window.hudSampleReconnect==='function'){window.hudSampleReconnect();return}
+      if(!fetching){lastFetch=0;syncBoard();if(offlineBoard&&!transport.isPanel)transport.readInitial()}
+    }
+    const tools=make(host,'div','v6tools'),bar=make(tools,'div','v6scopes'),controls=new Map()
+    bar.setAttribute('role','group');bar.setAttribute('aria-label','按任务状态筛选')
+    for(const id of ['all','approval','check','running','waiting','pin']){
+      const el=make(bar,'button','v6scope');el.dataset.scope=id
+      make(el,'span','',labels6[id]);make(el,'b','',0)
+      el.onclick=()=>{u.filter=u.filter===id?'all':id;paint(true)}
+      controls.set(id,el)
+    }
+    const box=make(tools,'label','v6search');icon(box,'find')
+    const search=make(box,'input','');search.type='search';search.autocomplete='off';search.spellcheck=false
+    search.placeholder='找任务或成员';search.value=u.query;search.setAttribute('aria-label','在工作板搜索任务、成员或步骤')
+    const hint=make(box,'kbd','','/');hint.hidden=!!u.query
+    const reset=make(host,'div','v6none');make(reset,'span','','没有符合条件的任务')
+    const clear=make(reset,'button','', '清除筛选');reset.hidden=true
+    clear.onclick=()=>{u.query=search.value='';u.filter='all';paint(true);search.focus()}
+    const body=make(host,'div','v6body'),main=make(body,'div','v6main'),peek=make(body,'aside','v6peek')
+    const empty=$('.boardBlank'),latest=$('.lastWork')
+    const idle=make(main,'div','v6idle');idle.hidden=true
+    const guide=make(idle,'button','v6key','查看会话')
+    const goals=make(idle,'button','v6key','打开目标工作簿')
+    guide.onclick=()=>{pushPosition();setView('hudchat')}
+    goals.onclick=()=>{pushPosition();setView('goals')}
+    body.before(reset);main.append(empty,idle,board.board,latest)
+    peek.hidden=true;peek.id='hud6-task-peek';peek.setAttribute('aria-label','任务预览')
+    const top=make(peek,'div','v6peekTop')
+    const category=make(top,'strong','', '任务预览')
+    const pin=key(top,'pin','固定在本次工作板','v6pin')
+    const close=key(top,'close','关闭预览','v6close')
+    const detail=make(peek,'div','v6detail')
+    const pname=make(detail,'p','v6by')
+    const ptitle=make(detail,'h2','v6subject')
+    const reason=make(detail,'p','v6explain')
+    const facts=make(detail,'dl','v6facts')
+    const steps=make(detail,'ol','v6trail')
+    const foot=make(peek,'div','v6foot')
+    const visit=make(foot,'button','v6go','回到会话')
+    const other=make(foot,'button','v6next','下一项')
+    const slice=make(main,'button','v6more');board.board.after(slice);slice.hidden=true
+    const clockTime=v=>v?new Date(v).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'}):'暂无'
+    let rows=[],ops={},lookup=new Map(),selected=null,detailsKey='',limit=48,once=true,visible=[],current=false,hot=[],lastInput='',lastMetric=''
+    let restore=u.scroll,focus=u.focus,returnPoint=null,shift=0
+    let composing=false
+    function findButton(id){return board.cards.get(id)?.box.querySelector('.v6see')}
+    function show(row,keyboard){
+      if(!row||!lookup.has(row.id))return
+      const source=findButton(row.id)
+      const box=source?.getBoundingClientRect(), viewport=root.getBoundingClientRect()
+      if(box&&box.top>=viewport.top&&box.bottom<=viewport.bottom){
+        returnPoint={id:row.id,top:box.top-viewport.top,scroll:root.scrollTop}
+      }else if(!u.selection||u.selection!==row.id)returnPoint=null
+      ++shift
+      u.selection=u.last=row.id;paint()
+      const narrow=body.clientWidth<=860
+      if(keyboard||narrow)close.focus({preventScroll:true})
+      if(narrow){
+        const pane=root.getBoundingClientRect(),rect=peek.getBoundingClientRect()
+        if(rect.top<pane.top||rect.bottom>pane.bottom)root.scrollTop+=rect.top-pane.top-8
+      }
+    }
+    function hide(recover=true){
+      const was=u.selection;u.selection=''
+      const previous=u.backFilter
+      if(previous){
+        u.filter=previous.filter;u.query=search.value=previous.query;limit=previous.limit;u.backFilter=null
+      }
+      paint()
+      if(recover){
+        const point=returnPoint,turn=++shift
+        returnPoint=null
+        const back=previous?.query?search:findButton(was)||controls.get(u.filter)||title
+        back.focus({preventScroll:true})
+        const locate=()=>{
+          if(!back.isConnected||turn!==shift||u.selection)return
+          if(point?.id===was)root.scrollTop+=back.getBoundingClientRect().top-root.getBoundingClientRect().top-point.top
+          else back.scrollIntoView({block:'nearest',behavior:'instant'})
+        }
+        locate();requestAnimationFrame(()=>{locate();requestAnimationFrame(locate)})
+      }
+    }
+    function toggleLayout(name){
+      u.layout=name;safeSet('hud6.layout',name);paint()
+    }
+    card.onclick=()=>toggleLayout('cards');list.onclick=()=>toggleLayout('list')
+    search.oncompositionstart=()=>{composing=true}
+    search.oncompositionend=()=>{composing=false;search.oninput()}
+    search.oninput=()=>{if(!composing){u.query=search.value;limit=48;paint(true)}}
+    search.onkeydown=e=>{
+      if(e.isComposing)return
+      if(e.key==='Enter'&&visible.length){e.preventDefault();show(visible[0],true)}
+    }
+    pin.onclick=()=>{
+      if(!selected)return
+      const id=selected.id
+      if(u.pinned.has(id))u.pinned.delete(id)
+      else u.pinned.add(id)
+      if(u.filter==='pin'&&!u.pinned.size)u.filter='all'
+      paint(true)
+    }
+    close.onclick=()=>hide()
+    visit.onclick=()=>{if(selected)jump6(selected)}
+    function cycle(keyboard){
+      if(!hot.length)return
+      const i=hot.findIndex(x=>x.id===u.last)
+      const row=hot[(i+1)%hot.length]
+      if(!visible.some(r=>r.id===row.id)){
+        if(!u.backFilter)u.backFilter={filter:u.filter,query:u.query,limit}
+        u.filter='all';u.query=search.value='';limit=Math.max(48,rows.indexOf(row)+1)
+      }
+      show(row,keyboard)
+    }
+    next.onclick=other.onclick=e=>cycle(e.detail===0)
+    slice.onclick=()=>{const index=visible.length;limit+=48;paint();findButton(visible[index]?.id)?.focus({preventScroll:true})}
+    function preview(row){
+      const was=selected?.id,focusIn=peek.contains(doc.activeElement)
+      selected=row
+      peek.hidden=!row;body.classList.toggle('withPeek',!!row)
+      if(!row){detailsKey='';delete peek.dataset.reason;text(category,'任务预览');pin.setAttribute('aria-pressed','false');pin.title='固定在本次工作板';pin.setAttribute('aria-label',pin.title);text(visit,'回到会话');other.hidden=true;text(ptitle,'');text(pname,'');text(reason,'');facts.replaceChildren();steps.replaceChildren()
+        if(focusIn)title.focus({preventScroll:true})
+        return
+      }
+      const locked=row.reason==='offline'
+      const pinned=u.pinned.has(row.id)
+      pin.setAttribute('aria-pressed',String(pinned))
+      pin.setAttribute('aria-label',pinned?'取消固定':'固定在本次工作板');pin.title=pin.getAttribute('aria-label')
+      other.hidden=hot.length<2
+      text(visit,row.room?'查看原群':'回到会话')
+      const sig=JSON.stringify([row.id,row.subject,row.reason,row.state,row.name,row.steps,row.sources,row.observedAt])
+      if(detailsKey===sig)return
+      detailsKey=sig
+      const y=was===row.id?detail.scrollTop:0
+      peek.dataset.reason=row.reason
+      text(category,locked?'离线预览':labels6[row.reason])
+      text(ptitle,row.subject);text(pname,row.kind+'　/　'+row.name)
+      text(reason,({approval:'请回到原请求查看范围并决定是否批准。',check:'先核对最后一条回执，避免重复派发。',running:'正在处理。你可以继续阅读其他任务。',waiting:'等待回复或上一步完成。',offline:'只显示上次可见的记录，连接恢复后再核对。'})[row.reason])
+      facts.replaceChildren()
+      for(const [k,v] of [['当前状态',row.state],['来源',row.sources.join(' / ')],['开始观察',clockTime(row.observedAt)]]){
+        make(facts,'dt','',k);make(facts,'dd','',v)
+      }
+      const records=row.steps.filter(s=>s.key!=='now')
+      steps.hidden=!records.length;steps.replaceChildren()
+      for(const s of records){
+        const li=make(steps,'li','');li.dataset.done=s.done?'1':'0'
+        make(li,'b','',s.at?clockTime(s.at):s.name)
+        make(li,'div','',s.detail)
+      }
+      detail.scrollTop=y
+      if(was!==row.id&&effectivePower()==='ac'&&peek.animate&&!doc.hidden) {
+        for(const a of detail.getAnimations())a.cancel()
+        detail.animate([{opacity:.6,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:235,easing:'cubic-bezier(.22,1,.36,1)'})
+      }
+    }
+    function paint(filterEvent=false){
+      if(!host.isConnected||!current)return
+      if(filterEvent)u.backFilter=null
+      if(!rows.length&&u.filter==='pin'&&!u.pinned.size)u.filter='all'
+      const words=u.query.toLocaleLowerCase().trim().split(/\s+/u).filter(Boolean)
+      hint.hidden=!!search.value
+      const match=!words.length?rows:rows.filter(r=>{
+        const corpus=[r.name,r.subject,r.state,r.kind,...r.steps.map(x=>x.detail)].join(' ').toLocaleLowerCase()
+        return words.every(w=>corpus.includes(w))
+      })
+      const ok=(r,k)=>k==='all'||(k==='pin'?u.pinned.has(r.id):r.reason===k)
+      const counts={all:match.length,approval:0,running:0,waiting:0,check:0,pin:0,offline:0}
+      for(const r of match){counts[r.reason]++;if(u.pinned.has(r.id))counts.pin++}
+      for(const [id,el] of controls){
+        text(el.lastElementChild,counts[id]);el.hidden=id==='pin'&&!u.pinned.size
+        el.setAttribute('aria-pressed',String(u.filter===id))
+      }
+      const all=match.filter(r=>ok(r,u.filter))
+      if(u.selection&&all.every(r=>r.id!==u.selection)){u.selection='';returnPoint=null}
+      const sel=lookup.get(u.selection)
+      if(sel&&all.includes(sel))limit=Math.max(limit,all.indexOf(sel)+1)
+      visible=all.slice(0,limit)
+      card.setAttribute('aria-pressed',String(u.layout==='cards'));list.setAttribute('aria-pressed',String(u.layout==='list'))
+      host.dataset.layout=u.layout
+      const stale=u.offline
+      err.hidden=!stale
+      const stamp=u.lastGood?' · 上次更新 '+clockTime(u.lastGood):''
+      if(stale)text(errText,'连接中断，活动状态待核'+stamp)
+      text(status,!state.data?'读取中…':stale?'离线 · '+rows.length+' 项':hot.length?'有 '+hot.length+' 项需要留意':rows.length?rows.length+' 项任务':'暂无进行中的任务')
+      next.hidden=hot.length===0;next.disabled=stale
+      tools.hidden=!rows.length&&!u.query&&u.filter==='all'
+      reset.hidden=!rows.length||all.length>0
+      board.board.hidden=!visible.length
+      empty.hidden=!!rows.length
+      idle.hidden=!!rows.length||!state.data||stale||typeof window.hudSampleJump==='function'
+      if(!rows.length)text(empty,stale?'恢复连接后会自动核对。':!state.data?.graph?'正在读取工作状态…':'这里会显示进行中的单聊和群聊。需要审批时，可以从任务预览回到原请求。')
+      slice.hidden=all.length<=limit;text(slice,'再显示 '+Math.min(48,Math.max(0,all.length-limit))+' 项')
+      latest.hidden=latest.childElementCount===0||!!words.length||u.filter!=='all'
+      const f=document.activeElement
+      const focusCard=f?.closest('.odMember')
+      const origin=focusCard&&[...board.cards].find(([,entry])=>entry.box===focusCard)?.[0]
+      const anchor=focusCard?.getBoundingClientRect().top
+      const ix=new Map(visible.map((r,i)=>[r.id,i]))
+      const subset={}
+      for(const [k,op] of Object.entries(ops)){
+        const idx=ix.get(rows[op.i]?.id)
+        if(idx!=null)subset[k]={...op,i:idx}
+      }
+      board.update('all-live',visible,{scope:state.scope,allBoard:true,ops:subset,size:visible.length,active:!stale,posts:[],locate:i=>jump6(visible[i])})
+      const head=board.board.querySelector('.odHeader strong')
+      if(head)text(head,all.length===rows.length?'成员与任务':'筛选结果')
+      text(board.board.querySelector('.odTotal'),visible.length+' 项')
+      for(const r of visible){
+        const c=board.cards.get(r.id)?.box;if(!c)continue
+        c.dataset.reason=r.reason
+        c.toggleAttribute('data-picked',u.selection===r.id)
+        c.toggleAttribute('data-pinned',u.pinned.has(r.id))
+        let row=c.querySelector('.v6actions')
+        if(!row){
+          row=make(c,'div','v6actions')
+          const b=key(row,'peek','预览','v6see',true)
+          b.setAttribute('aria-controls',peek.id)
+          const go=make(row,'button','wbJump')
+          const id=r.id
+          b.onclick=e=>{if(u.selection===id)hide();else show(lookup.get(id),e.detail===0)}
+          go.onclick=()=>jump6(lookup.get(id))
+        }
+        const b=row.firstElementChild,go=row.lastElementChild
+        b.setAttribute('aria-expanded',String(u.selection===r.id))
+        b.setAttribute('aria-label','预览 · '+r.name+' · '+r.subject)
+        text(go,r.reason==='approval'?'查看审批':r.reason==='check'?'核对原单':r.room?'返回原群':'打开会话')
+        go.setAttribute('aria-label',go.textContent+' · '+r.name+' · '+r.subject)
+        let label=c.querySelector('.v6cardtitle')
+        if(!label){label=make(c,'p','v6cardtitle');c.querySelector('.odTop').after(label)}
+        label.hidden=u.layout!=='list'&&r.steps.some(step=>step.key==='now')
+        text(label,r.subject);label.title=r.subject
+      }
+      preview(sel)
+      if(focusCard&&origin&&board.cards.has(origin)&&f.isConnected&&!filterEvent){
+        if(document.activeElement!==f)f.focus({preventScroll:true})
+        const delta=focusCard.getBoundingClientRect().top-anchor
+        if(Math.abs(delta)>1)root.scrollTop+=delta
+      }else if(focusCard&&!board.cards.has(origin)) (controls.get(u.filter)||title).focus({preventScroll:true})
+      if(once){
+        once=false
+        if(restore||focus)requestAnimationFrame(()=>{
+          if(!host.isConnected)return
+          if(restore)root.scrollTop=restore
+          if(focus&&doc.activeElement===doc.body)findButton(focus)?.focus({preventScroll:true})
+        })
+      }
+    }
+    function update(data,offline){
+      const input=JSON.stringify([data.rows,offline,!!state.data?.graph,!!u.pending,latest.childElementCount,state.scope,u.lastGood&&offline?u.lastGood:0])
+      const meter=JSON.stringify(data.ops)
+      if(current&&input===lastInput&&meter===lastMetric&&!u.pending)return
+      lastInput=input;lastMetric=meter
+      current=true;ops=data.ops;rows=data.rows
+      u.offline=offline
+      lookup=new Map(rows.map(r=>[r.id,r]))
+      if(!offline&&state.data&&rows.length)for(const id of u.pinned)if(!lookup.has(id))u.pinned.delete(id)
+      hot=['approval','check'].flatMap(k=>rows.filter(r=>r.reason===k))
+      if(u.pending&&lookup.has(u.pending)){u.selection=u.pending;u.pending='';u.filter='all';u.query=search.value=''}
+      if(u.selection&&!lookup.has(u.selection)&&!offline&&!lastFetch)u.pending=u.selection
+      if(offline&&!u.beforeDisconnect){u.beforeDisconnect=u.filter;u.filter='all'}
+      if(!offline&&u.beforeDisconnect){if(u.filter==='all')u.filter=u.beforeDisconnect;u.beforeDisconnect=''}
+      paint()
+    }
+    function dispose(){u.scroll=root.scrollTop;current=false;u.handle=null}
+    return {update,dispose,cycle,showId(id){const row=lookup.get(id);if(row){u.pending='';u.filter='all';u.query=search.value='';show(row,true)}else u.pending=id},
+      key(e){
+        if(e.target.closest?.('.ovShell,.otRows:not([hidden]),.boardStepDetail[open]')||host.querySelector('.otRows:not([hidden])'))return false
+        if(e.target.matches?.('.v6see,.wbJump')&&['ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+          const row=e.target.closest('.odMember')
+          const i=visible.findIndex(r=>board.cards.get(r.id)?.box===row)
+          const j=e.key==='Home'?0:e.key==='End'?visible.length-1:Math.max(0,Math.min(visible.length-1,i+(e.key==='ArrowDown'?1:-1)))
+          const target=board.cards.get(visible[j]?.id)?.box.querySelector(e.target.matches('.v6see')?'.v6see':'.wbJump')
+          target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});return true
+        }
+        if(e.key==='Escape'){
+          if(u.selection){hide();return true}
+          if(u.query||u.filter!=='all'){clear.click();return true}
+        }
+        if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('input,textarea,[contenteditable]')){search.focus();search.select();return true}
+        return false
+      }}
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.repeat||e.isComposing||state.settingsOpen||document.querySelector('dialog[open]')||document.body.matches('.locked,.protected,.covered,.shielded,.oOpen,.folioOpen'))return
+    if(e.altKey&&e.code==='KeyJ'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.target.closest?.('input,textarea,[contenteditable]')){
+      e.preventDefault();e.stopImmediatePropagation()
+      if(state.view!=='workboard'){pushPosition();setView('workboard')}
+      desk6.handle?.cycle(true)
+    }else if(state.view==='workboard'&&desk6.handle?.key(e)){e.preventDefault();e.stopImmediatePropagation()}
+  },true)
+  // The drawer only reads the latest projection. It never holds an approval handle.
+  let inbox6=null
+  function attachInbox6(anchor){
+    const doc=document, trigger=doc.createElement('button')
+    trigger.type='button';trigger.className='v6InboxKey';trigger.setAttribute('aria-label','打开任务侧栏')
+    trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false')
+    trigger.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM10 4v16M6.5 8h.1m-.1 4h.1"/></svg><span></span>'
+    anchor.after(trigger)
+    const panel=doc.createElement('dialog')
+    panel.className='v6Inbox';panel.setAttribute('aria-label','任务侧栏')
+    panel.innerHTML='<div class="viHead"><strong>任务侧栏</strong><button type="button" class="viClose" aria-label="关闭任务侧栏"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M5 15 15 5"/></svg></button></div><input class="viQuery" type="search" placeholder="搜任务、成员或当前步骤" aria-label="搜索侧栏任务" autocomplete="off"><div class="viScroll"></div><div class="viNote"></div>'
+    doc.body.append(panel)
+    const list=panel.querySelector('.viScroll'),query=panel.querySelector('input'),note=panel.querySelector('.viNote'),close=panel.querySelector('.viClose')
+    let current=new Map(),buttons=new Map(),stamp='',resume=null
+    const locked=()=>doc.body.matches('.locked,.protected,.covered,.shielded')
+    const title={approval:'待你审批',check:'先核对回执',running:'进行中',waiting:'等待回复或依赖',offline:'断线前的记录'}
+    function contents(){
+      if(!panel.open)return
+      if(locked()){hide();return}
+      const stale=offlineBoard||!!boardProblem||state.data?.connection?.state==='offline'
+      const rows=projectLiveBoard(state.data||{},remoteRows,new Map(),stale,Date.now(),true)
+      const wanted=query.value.toLocaleLowerCase().trim().split(/\s+/u).filter(Boolean)
+      const found=rows.filter(r=>wanted.every(k=>[r.name,r.subject,r.state,...r.steps.map(s=>s.detail)].join(' ').toLocaleLowerCase().includes(k)))
+      const ordered=['approval','check','offline','running','waiting'].flatMap(k=>found.filter(r=>r.reason===k))
+      const key=JSON.stringify([stale,ordered.map(r=>[r.id,r.subject,r.state,r.reason,r.name,r.room,r.round])])
+      current=new Map(ordered.map(r=>[r.id,r]))
+      if(key===stamp)return
+      stamp=key
+      const was=[...buttons].find(([,b])=>b===doc.activeElement)?.[0],before=was&&doc.activeElement.getBoundingClientRect().top
+      const frag=doc.createDocumentFragment(),next=new Map()
+      let prior=''
+      for(const r of ordered.slice(0,160)){
+        if(r.reason!==prior){
+          const h=doc.createElement('h3');h.textContent=title[r.reason];h.dataset.reason=r.reason;frag.append(h);prior=r.reason
+        }
+        const link=buttons.get(r.id)||doc.createElement('button')
+        link.type='button';link.dataset.reason=r.reason
+        if(!link.firstChild)link.innerHTML='<strong></strong><small></small>'
+        link.firstChild.textContent=r.subject
+        link.lastChild.textContent=r.name+'　·　'+r.state
+        link.title='预览 · '+r.subject;const id=r.id
+        link.onclick=()=>{
+          if(locked())return hide()
+          const row=current.get(id)
+          if(!row)return
+          hide(false)
+          desk6.pending=id
+          if(state.view!=='workboard'){pushPosition();setView('workboard')}
+          desk6.handle?.showId(id)
+        }
+        next.set(r.id,link);frag.append(link)
+      }
+      if(!ordered.length){const x=doc.createElement('p');x.textContent=wanted.length?'没找到这项任务。':'目前没有进行中的任务。';frag.append(x)}
+      list.replaceChildren(frag);buttons=next
+      if(was){
+        const focus=buttons.get(was)
+        if(focus){focus.focus({preventScroll:true});list.scrollTop+=focus.getBoundingClientRect().top-before}
+        else query.focus({preventScroll:true})
+      }
+      note.textContent=stale?'离线预览 · 最新状态待核对':ordered.length>160?'先显示 160 项，输入关键词可缩小范围。':'选择任务预览　·　Esc 回到原处'
+    }
+    function hide(returnFocus=true){
+      if(panel.open)panel.close()
+      stamp='';query.value='';list.replaceChildren();current.clear();buttons.clear()
+      trigger.setAttribute('aria-expanded','false')
+      if(returnFocus&&!locked())(resume?.isConnected&&resume!==doc.body?resume:trigger).focus({preventScroll:true})
+      resume=null
+    }
+    function open(){
+      if(locked()||doc.hidden||panel.open||doc.querySelector('dialog[open]'))return
+      if(state.settingsOpen)document.getElementById('popClose')?.click()
+      resume=doc.activeElement
+      panel.showModal();trigger.setAttribute('aria-expanded','true');contents()
+      list.scrollTop=0;query.focus({preventScroll:true})
+      if(effectivePower()==='ac'&&panel.animate)panel.animate([{opacity:.35,transform:'translateX(-16px)'},{opacity:1,transform:'none'}],{duration:245,easing:'cubic-bezier(.22,1,.36,1)'})
+    }
+    panel.addEventListener('cancel',e=>{e.preventDefault();hide()})
+    panel.addEventListener('click',e=>{
+      if(e.target!==panel)return
+      const rect=panel.getBoundingClientRect()
+      if(e.clientX>rect.right||e.clientX<rect.left||e.clientY>rect.bottom||e.clientY<rect.top)hide()
+    })
+    panel.addEventListener('keydown',e=>{
+      if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide();return}
+      if(e.target===query&&e.key==='Enter'){e.preventDefault();buttons.values().next().value?.click();return}
+      if(!['ArrowUp','ArrowDown'].includes(e.key))return
+      const all=[...buttons.values()]
+      if(!all.length)return
+      e.preventDefault()
+      const index=all.indexOf(doc.activeElement)
+      const el=e.key==='ArrowDown'?all[(index+1)%all.length]:index<=0?query:all[index-1]
+      el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})
+    })
+    close.onclick=()=>hide();trigger.onclick=open;query.oninput=contents
+    doc.addEventListener('visibilitychange',()=>{if(doc.hidden&&panel.open)hide(false)})
+    return {open,hide,update(value,stale){
+      trigger.title=stale?'任务侧栏 · 等待连接':'任务侧栏 · '+value+' 项待审批或待核对'
+      const label=stale?'':value>99?'99+':value?String(value):''
+      if(trigger.lastChild.textContent!==label)trigger.lastChild.textContent=label
+      if(panel.open)contents()
+    }}
+  }
+
   let desk,liveHost,remoteRows=[],lastFetch=0,fetching=false,serialBoard=0,offlineBoard=false;
   let singleReceipts=[],boardProblem="",pastGroups=[],boardBefore=new Map();const boardEnded=new Map();
   const sinceBoard=new Map();
   let lastBoardRequest=0,boardProbe=false,boardCounts=null
+  function countBoard6(rows){
+    const result={busy:0,review:0,check:0,waiting:0}
+    for(const row of rows)result[({approval:'review',check:'check',running:'busy'})[row.reason]||'waiting']++
+    return result
+  }
   function liveShortcut(){
-    if(embedded)return
+    if(embedded||document.body.matches('.locked,.protected,.covered,.shielded'))return
     const bar=document.querySelector('.topbar')
     if(!bar||!bar.isConnected||document.hidden)return
     let b=document.getElementById('liveBoardKey')
@@ -1296,23 +1846,22 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     }
     const caption=bar.querySelector('.oCaption')
     if(caption&&caption.nextElementSibling!==b)caption.after(b)
-    const active=state.view==='workboard',stale=!state.data||offlineBoard
-    const seen=new Map()
-    for(const n of state.data?.graph?.nodes||[])if(!n.private&&!n.hidden&&!n.isIncognito&&!n.archived&&n.visibility!=='private'&&['running','waiting','waitingForApproval','blocked','starting','working'].includes(n.status))seen.set(n.sessionId||n.id,['running','working','starting'].includes(n.status))
-    for(const n of state.data?.almaThreads||[])if(n.isGenerating&&!n.isIncognito&&!n.hidden&&!n.private)seen.set('alma:'+n.id,true)
-    for(const r of remoteRows)seen.set(r.id,r.active)
-    const running=[...seen.values()].filter(Boolean).length
-    const [busy,wait]=active&&boardCounts?boardCounts:[running,seen.size-running]
-    const short=stale?'…':busy+(wait?' · '+wait+' 待核':'')+(boardProblem?' · 部分':'')
-    const title=stale?'工作板 · 正在核对连接':'工作板 · '+busy+' 项工作中，'+wait+' 项当前等待或待核'+(boardProblem?'，'+boardProblem:'')
+    const active=state.view==='workboard',stale=!state.data||offlineBoard||!!boardProblem||state.data?.connection?.state==='offline'
+    const metric=active&&boardCounts?boardCounts:countBoard6(projectLiveBoard(state.data||{},remoteRows,sinceBoard,stale,Date.now(),true))
+    const {busy,review,check,waiting}=metric
+    const wait=review+check
+    if(!inbox6)inbox6=attachInbox6(b)
+    inbox6.update(wait,stale)
+    const short=stale?(state.data?'待核':'…'):review?review+' 待批':check?check+' 待核':busy?busy+' 进行中':waiting?waiting+' 等待':''
+    const title=stale?'工作板 · 正在核对连接':'工作板 · '+busy+' 项进行中，'+review+' 项待审批，'+check+' 项待核对，'+waiting+' 项等待'
     if(b.title!==title){b.title=title;b.setAttribute('aria-label',title);b.querySelector('span').textContent=short}
     b.setAttribute('aria-pressed',String(active));b.dataset.warn=String(!!wait&&!stale)
-    if(!active&&state.data&&!boardProbe&&state.token&&Date.now()-lastBoardRequest>6500){
+    if(!active&&state.data&&!boardProbe&&state.token&&Date.now()-lastBoardRequest>(performance6().light?14000:6500)){
       lastBoardRequest=Date.now();boardProbe=true
       readBoard().then(x=>{
-        if(state.view==='workboard'||document.hidden)return
-        remoteRows=x.rows||[];boardProblem='';liveShortcut()
-      }).catch(()=>{if(state.view!=='workboard'){remoteRows=[];boardProblem='群聊状态待核'}}).finally(()=>boardProbe=false)
+        if(state.view==='workboard'||document.hidden||document.body.matches('.locked,.protected,.covered,.shielded'))return
+        remoteRows=Array.isArray(x.rows)?x.rows:[];boardProblem='';liveShortcut()
+      }).catch(()=>{if(state.view!=='workboard'&&!document.body.matches('.locked,.protected')){boardProblem='群聊状态待核';liveShortcut()}}).finally(()=>boardProbe=false)
     }
   }
   setInterval(()=>{if(!document.hidden&&state.view!=='workboard')liveShortcut()},7500)
@@ -1337,61 +1886,38 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
   }
   function syncBoard(){
     const root=document.getElementById('pane-workboard')
-    liveShortcut()
-    if(document.body.matches('.locked,.protected')){boardEnded.clear();pastGroups=[];singleReceipts=[];remoteRows=[];boardCounts=null;sinceBoard.clear();boardBefore.clear()}
-    if(!root||state.view!=='workboard'||document.hidden||document.body.matches('.locked,.protected')){
-      if(liveHost){liveHost.remove();liveHost=null;desk=null;remoteRows=[];serialBoard++;fetching=false;lastFetch=0}
+    const locked=document.body.matches('.locked,.protected,.covered,.shielded')
+    if(!locked&&state.view!=='workboard')liveShortcut()
+    if(locked){deskClear6();boardEnded.clear();pastGroups=[];singleReceipts=[];remoteRows=[];boardCounts=null;sinceBoard.clear();boardBefore.clear()}
+    if(!root||state.view!=='workboard'||document.hidden||locked){
+      if(liveHost){desk6.handle?.dispose();liveHost.remove();liveHost=null;desk=null;serialBoard++;fetching=false;lastFetch=0;boardCounts=null}
       return
     }
     if(!liveHost){
       liveHost=document.createElement('div');liveHost.className='allWork';root.replaceChildren(liveHost)
       liveHost.innerHTML='<div class="boardLead"><strong tabindex="-1">实时工作板</strong><span role="status"></span><button class="boardWait" hidden>定位等待项</button></div><div class="boardBlank"></div>'
       desk=createHUDWorkboard(liveHost,state);const last=document.createElement("section");last.className="lastWork";liveHost.append(last)
+      desk6.handle=makeDesk6(liveHost,desk,root)
     }
     const d=state.data||{},now=Date.now(),graph=d.graph||{}
-    const {rows,ops,privateIds,allowed,names}=projectLiveBoard(d,remoteRows,sinceBoard,offlineBoard,now)
+    const offline=offlineBoard||!!boardProblem||state.data?.connection?.state==='offline'
+    const data=projectLiveBoard(d,remoteRows,sinceBoard,offline,now)
+    const {rows,ops,privateIds,allowed,names,hiddenRooms}=data
     const visibleIds=new Set(rows.map(r=>r.id))
-    const count=rows.filter(x=>x.active).length
-    boardCounts=[count,rows.length-count];liveShortcut()
-    const summary=liveHost.querySelector('.boardLead span')
-    summary.textContent=offlineBoard?'连接中断 · 保留上次记录':count+' 项工作中　'+(rows.length-count)+' 项当前等待或待核'
-    const empty=liveHost.querySelector('.boardBlank')
-    empty.hidden=!!rows.length
-    empty.textContent=offlineBoard?'暂时无法刷新，正在重新连接。':!d.graph?'正在读取工作状态…':'未看到正在运行的任务。回稿与验收请回原会话核对。'
-    desk.board.hidden=!rows.length&&!graph.nodes?.length
-    desk.update('all-live',rows,{scope:state.scope,allBoard:true,ops,size:rows.length,active:!offlineBoard,posts:[],locate:i=>jump(rows[i])})
-    desk.board.querySelector('.odTotal').textContent=rows.length+' 项'
-    function jump(r){
-      if(typeof window.hudSampleJump==='function')return window.hudSampleJump(r)
-      if(!r.room&&!r.id)return
-      pushPosition();autoOpened=true;setView('hudchat')
-      const frame=document.getElementById('hudchatFrame')
-      const select=()=>{if(state.view==='hudchat')frame.contentWindow?.postMessage({type:'hud-locate',boardRound:r.round,taskId:r.room,sessionId:r.room?undefined:r.id},state.baseOrigin)}
-      if(state.hudchatLoaded)select();else frame.addEventListener('load',select,{once:true})
-    }
-    if(boardProblem){summary.textContent+=' · '+boardProblem;if(!rows.length)empty.textContent='正在等待可核实的状态。'}
-    rows.forEach((x,i)=>{
-      const c=desk.cards.get(x.id)?.box;if(!c)return
-      let b=c.querySelector('.wbJump')
-      if(!b){b=document.createElement('button');b.type='button';b.className='wbJump';c.append(b)}
-      b.textContent=x.room?'返回原群':x.active?'打开会话':'查看待办'
-      b.setAttribute('aria-label',b.textContent+' · '+x.name+' · '+x.steps[0].detail)
-      b.onclick=()=>jump(x)
-    })
-    const waitKey=liveHost.querySelector('.boardWait')
-    waitKey.hidden=offlineBoard||rows.every(x=>x.active)
-    waitKey.onclick=()=>{const buttons=[...liveHost.querySelectorAll('.odMember:not(.odLeaving)[data-hold="1"] .wbJump')];const b=buttons[Number(waitKey.dataset.index||0)%buttons.length];if(!b)return;waitKey.dataset.index=String((Number(waitKey.dataset.index||0)+1)%buttons.length);if(desk.board.querySelector('.odGrid').hidden)desk.board.querySelector('.odToggle').click();b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}
+    boardCounts=countBoard6(rows);liveShortcut()
+    const jump=jump6
     const recent=liveHost.querySelector('.lastWork')
     for(const y of graph.nodes||[]){
+      if(!allowed(y))continue
       const id=y.sessionId||y.id,at=Number(y.completedAtMs)
       if(!id||!allowed(y)||privateIds.has(id)||visibleIds.has(id)||offlineBoard||!Number.isFinite(at)||at<=0||now-at>1800000||at>now+3000)continue
       const end={done:'活动结束',completed:'已完成',failed:'失败',stopped:'已停止',cancelled:'已取消',error:'异常'}[y.status]
       if(!end)continue
-      boardEnded.set(id,{id,at,name:y.modelName||y.host,label:end+' · '+(names.get(id)||y.actionTitle||'查看记录').slice(0,55),issue:!['done','completed'].includes(y.status)})
+      boardEnded.set(id,{id,room:y.taskId||undefined,at,name:y.modelName||y.host,label:end+' · '+(names.get(id)||y.actionTitle||'查看记录').slice(0,55),issue:!['done','completed'].includes(y.status)})
     }
-    for(const [id,item] of boardEnded)if(now-item.at>1800000||visibleIds.has(id)||privateIds.has(id))boardEnded.delete(id)
+    for(const [id,item] of boardEnded)if(now-item.at>1800000||visibleIds.has(id)||privateIds.has(id)||hiddenRooms.has(item.room))boardEnded.delete(id)
     const actual=singleReceipts.filter(x=>!privateIds.has(x.id)&&allowed(x))
-    const last=[...pastGroups,...actual,...[...boardEnded.values()].filter(x=>!actual.some(a=>a.id===x.id&&Math.abs(a.at-x.at)<15000))].filter(x=>now-x.at<1800000&&x.at<=now+3000).sort((a,b)=>b.at-a.at)
+    const last=[...pastGroups.filter(x=>allowed(x)&&!hiddenRooms.has(x.room)&&!privateIds.has(x.id)),...actual,...[...boardEnded.values()].filter(x=>!actual.some(a=>a.id===x.id&&Math.abs(a.at-x.at)<15000))].filter(x=>now-x.at<1800000&&x.at<=now+3000).sort((a,b)=>b.at-a.at)
     const fingerprint=JSON.stringify(last.map(x=>[x.id,x.room,x.round,x.label,x.at,now-x.at<300000]))
     if(recent.dataset.state!==fingerprint){
       const expanded=recent.querySelector('details')?.open
@@ -1412,23 +1938,35 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       if(last.length){const hint=document.createElement('small');hint.textContent='这里只列近期记录。更早的回稿和未完成项请回原群核对。';recent.append(hint)}
       if(extra){cap.textContent='更多结束记录 · 近 30 分钟（'+extra+'）';recent.append(more)}
     }
-    if(last.length&&!rows.length&&!boardProblem&&!offlineBoard)empty.textContent='当前没有进行中的工作。下方是近期回执，不代表全部通过验收。'
-    if(!fetching&&now-lastFetch>=3000&&state.token){
+    desk6.handle.update(data,offline)
+    if(last.length&&!rows.length&&!boardProblem&&!offlineBoard)liveHost.querySelector('.boardBlank').textContent='当前没有进行中的工作。下方是近期回执，不代表全部通过验收。'
+    if(!fetching&&now-lastFetch>=(performance6().light?6000:3000)&&state.token){
       const seq=serialBoard
       lastFetch=now;fetching=true
       readBoard().then(result=>{
-        if(seq!==serialBoard||document.hidden||document.body.matches('.locked,.protected'))return
-        boardProblem='';if(state.data?.connection?.state!=='offline')offlineBoard=false;remoteRows=result.rows||[];pastGroups=(result.recent||[]).filter(allowed);singleReceipts=(result.single||[]).filter(allowed);
+        if(seq!==serialBoard||document.hidden||document.body.matches('.locked,.protected,.covered,.shielded'))return
+        if(!result||!Array.isArray(result.rows))throw Error('incomplete board')
+        boardProblem='';desk6.lastGood=Date.now();remoteRows=result.rows;pastGroups=(result.recent||[]).filter(allowed);singleReceipts=(result.single||[]).filter(allowed);
         if(state.data&&Array.isArray(result.threads)){
           const catalog=new Map((state.data.almaThreads||[]).map(t=>[t.id,{...t,isGenerating:false}]))
           for(const t of result.threads)catalog.set(t.id,{...catalog.get(t.id),...t})
           state.data.almaThreads=[...catalog.values()]
         }
         syncBoard()
-      }).catch(e=>{if(seq===serialBoard){boardProblem=e.message==='HTTP 404'?'群聊服务尚未更新，重启后再试':'群聊连接中断 · 状态待核';offlineBoard=true;syncBoard()}}).finally(()=>{if(seq===serialBoard)fetching=false})
+      }).catch(e=>{if(seq===serialBoard){boardProblem=e.message==='HTTP 404'?'群聊服务尚未更新，重启后再试':'群聊连接中断 · 状态待核';syncBoard()}}).finally(()=>{if(seq===serialBoard)fetching=false})
     }
   }
-  setInterval(()=>{if(state.view==='workboard')syncBoard()},3100)
+  setInterval(()=>{if(!document.hidden&&state.view==='workboard'&&Date.now()-lastFetch>=(performance6().light?6000:3000))syncBoard()},3100)
+  let pending6=0
+  function requestBoard6(){
+    if(document.hidden)return
+    if(!pending6)pending6=requestAnimationFrame(()=>{pending6=0;syncBoard()})
+  }
+  new MutationObserver(()=>{if(document.body.matches('.locked,.protected,.covered,.shielded'))syncBoard();else if(state.view==='workboard'&&!liveHost)requestBoard6()}).observe(document.body,{attributes:true,attributeFilter:['class']})
+  window.addEventListener('storage',e=>{
+    if(e.key==='hud6.performance'&&['auto','full','lite'].includes(e.newValue)){desk6.style=e.newValue;applyPrefs();requestBoard6();if(state.settingsOpen)renderSettingsPopover()}
+    if(e.key==='studio-v2-live')applyPrefs()
+  })
   document.addEventListener('visibilitychange',syncBoard)
 
   function goalContext() {
@@ -1459,7 +1997,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       return scope === 'live';
     });
     const global = scope === 'live' && !state.selectedSession;
-    window.HUDWorkbook?.showActivity?.(host, relevant, global, offline);
+    window.HUDWorkbook?.showActivity?.(host, relevant, global, offline, null, goalContext());
   }
   function mountGoals() {
     if(embedded||(!transport.isPanel&&state.view!=='goals'&&!goalSignature))return
@@ -1940,7 +2478,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
         }
         applyPrefs();
       }
-      lastMerged=null;state.data = msg.data;offlineBoard=false;syncBoard();reportMeter(msg.data.quotas,msg.data.updatedAt);
+      lastMerged=null;state.data = msg.data;offlineBoard=msg.data.connection?.state==='offline';syncBoard();reportMeter(msg.data.quotas,msg.data.updatedAt);
       if(Object.hasOwn(msg.data,"liveUsage"))acceptMeter(msg.data.liveUsage,true);
       syncHostScope();
       openCurrentGroup();
@@ -1968,7 +2506,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
         if (key in msg.delta) state.data[key] = msg.delta[key];
       }
       if(msg.delta.revision)state.data.revision=msg.delta.revision;
-      offlineBoard=false;if(msg.delta.liveGraph)state.data.graph=msg.delta.liveGraph;syncBoard();
+      offlineBoard=state.data.connection?.state==='offline';if(msg.delta.liveGraph)state.data.graph=msg.delta.liveGraph;requestBoard6();
       syncHostScope();
       mountGoals();
       if(state.scope!=='live' && msg.delta.liveGraph && state.activeGraph?.scope===state.scope){
@@ -2409,7 +2947,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       state.hudchatLoaded = true;
       frame.hidden = false;syncChatVisibility();openCurrentGroup();
       if (fb) fb.hidden = true;
-      frame.contentWindow?.postMessage({ type: 'hud-prefs',onAC:state.powerAC, palette: state.palette, theme: state.theme, motion: state.motion }, '*');
+      frame.contentWindow?.postMessage({ type: 'hud-prefs',onAC:state.powerAC,renderTier:performance6().light?'lite':'full', palette: state.palette, theme: state.theme, motion: state.motion }, '*');
     };
     setTimeout(() => {
       if (!state.hudchatLoaded && fb) {
@@ -2498,6 +3036,10 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
   // Session graphs contain both dispatches and returns. Keep all the paths,
   // but only let first arrivals constrain the order in which cards appear.
   function linkedGraph(graph){
+    if(graph&&(!Array.isArray(graph.nodes)||!Array.isArray(graph.stages)||!Array.isArray(graph.vflowPlan)||!Array.isArray(graph.edges))){
+      const arr=x=>Array.isArray(x)?x:[]
+      graph={totalTokens:0,peakSpeed:0,runningCount:0,blockedCount:0,worldWidth:960,worldHeight:540,...graph,nodes:arr(graph.nodes),stages:arr(graph.stages),vflowPlan:arr(graph.vflowPlan),edges:arr(graph.edges)}
+    }
     if(!graph?.nodes?.length)return graph
     const ids=new Set(graph.nodes.map(n=>n.id))
     const isLive=graph.scope==='live'
@@ -5781,12 +6323,12 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     const badge = (s) => s === 'background' ? 'st-done">后台就绪' : s === 'foreground' ? 'st-waiting">前台占用中' : 'st-blocked">' + esc(s || '待检测');
 
     const previousFocus=pop.contains(document.activeElement)?document.activeElement:null;
-    const focusKey=previousFocus?.getAttributeNames().find(k=>['data-pth','data-ppal','data-pmo'].includes(k));
+    const focusKey=previousFocus?.getAttributeNames().find(k=>['data-pth','data-ppal','data-pmo','data-v6tier'].includes(k));
     const savedTop=pop.scrollTop;
     pop.innerHTML = `
       <div class="pop-row">
-        <div><div class="pop-title">工作台设置与通道状态</div><div class="pop-sub">Alma × HUD 5.0.0 · Alma 0.4.3183</div></div>
-        <button type="button" class="icon-btn" id="popClose">✕</button>
+        <div><div class="pop-title">工作台设置</div><div class="pop-sub">Alma × HUD 6.0.0 · 桌面工作台</div></div>
+        <button type="button" class="icon-btn" id="popClose" aria-label="关闭设置">✕</button>
       </div>
       <div class="pop-section">
         <div class="pop-row" style="flex-wrap:wrap;gap:6px">
@@ -5795,7 +6337,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
         </div>
         <div class="pop-sub" role="status" style="white-space:normal;margin:6px 0 12px">${lookNotice}</div>
         <div class="pop-row"><span>阅读底色</span>
-          <div class="palette-dots">${['linen', 'mist', 'tide', 'silver','dusk'].map((p) => `<button type="button" class="pdot${state.palette === p ? ' is-active' : ''}" data-ppal="${p}" aria-label="${p==='dusk'?'暮色':p}" title="${p==='dusk'?'暮色':p}"></button>`).join('')}</div>
+          <div class="palette-dots">${['linen', 'mist', 'tide', 'silver','dusk'].map((p) => `<button type="button" class="pdot${state.palette === p ? ' is-active' : ''}" data-ppal="${p}" aria-label="${({linen:'米黄纸',mist:'月白',tide:'青瓷',silver:'银灰',dusk:'暮色'})[p]}" title="${({linen:'米黄纸',mist:'月白',tide:'青瓷',silver:'银灰',dusk:'暮色'})[p]}"></button>`).join('')}</div>
         </div>
         <div class="pop-row"><span>明暗外观</span>
           <div class="layout-switch">${[['auto', '自动'], ['light', '浅'], ['dark', '深']].map(([k, l]) => `<button type="button" class="ls-btn${state.theme === k ? ' is-active' : ''}" data-pth="${k}">${l}</button>`).join('')}</div>
@@ -5860,6 +6402,25 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       finally{dutyDemoBusy=false;if(state.settingsOpen)renderSettingsPopover()}
     };
     studio?.prefs(pop);
+    const main6=pop.querySelector('[data-pmo]')?.closest('.pop-section')
+    if(main6){
+      main6.classList.add('v6primary')
+      pop.firstElementChild?.after(main6)
+      if(document.body.hasAttribute('data-olio')&&window.__olioHost?.[0]){
+        const note=document.createElement('p');note.className='pop-sub';note.textContent='当前跟随桌面暮景。切回原主题后使用下方纸色和明暗。'
+        main6.prepend(note)
+      }
+    }
+    const prefs6=pop.querySelector('[data-pmo]')?.closest('.pop-section')
+    if(prefs6){
+      const extra=document.createElement('div')
+      extra.className='v6prefs'
+      extra.innerHTML='<div class="pop-row"><span>性能模式</span><div role="group" aria-label="性能模式" class="layout-switch">'+[['auto','自动'],['full','完整'],['lite','轻量']].map(([key,label])=>'<button type="button" class="ls-btn'+(desk6.style===key?' is-active':'')+'" aria-pressed="'+(desk6.style===key)+'" data-v6tier="'+key+'">'+label+'</button>').join('')+'</div></div><div id="hud6-status" role="status" class="pop-sub"></div>'
+      extra.querySelector('#hud6-status').textContent=performance6().note
+      for(const b of extra.querySelectorAll('button'))b.onclick=()=>setPerformance6(b.dataset.v6tier)
+      for(const b of prefs6.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.classList.contains('is-active')))
+      prefs6.prepend(extra)
+    }
     pop.scrollTop=savedTop;
     if(focusKey)pop.querySelector('['+focusKey+'="'+previousFocus.getAttribute(focusKey)+'"]')?.focus({preventScroll:true});
     else if(previousFocus?.id==='popClose')pop.querySelector('#popClose')?.focus({preventScroll:true});
@@ -5872,10 +6433,12 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     });
     pop.querySelector('#popClose')?.addEventListener('click', () => { state.settingsOpen = false; pop.hidden = true; });
     pop.querySelectorAll('[data-ppal]').forEach((b) => b.addEventListener('click', () => {
+      if(document.body.hasAttribute('data-olio')&&!window.__olioHost)document.querySelector('.olioMenu [data-mode="original"]')?.dispatchEvent(new MouseEvent('click',{bubbles:false}))
       state.palette = b.dataset.ppal; safeSet('hud_v3_palette', state.palette); applyPrefs();
       transport.send({ type: 'updatePref', patch: { palette: state.palette } }); renderSettingsPopover();
     }));
     pop.querySelectorAll('[data-pth]').forEach((b) => b.addEventListener('click', () => {
+      if(document.body.hasAttribute('data-olio')&&!window.__olioHost)document.querySelector('.olioMenu [data-mode="original"]')?.dispatchEvent(new MouseEvent('click',{bubbles:false}))
       state.theme = b.dataset.pth; safeSet('hud_v3_theme', state.theme); applyPrefs();
       transport.send({ type: 'updatePref', patch: { theme: state.theme } }); renderSettingsPopover();
     }));
@@ -5955,7 +6518,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     state.settingsOpen = !state.settingsOpen;
     pop.hidden = !state.settingsOpen;
     if (state.settingsOpen) {
-      renderSettingsPopover();
+      pop.scrollTop=0;renderSettingsPopover();
       transport.send({ type: 'getDesktopStatus' });
       requestDispatchRouting();
     }
@@ -6252,17 +6815,25 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       const details={workboard:'单聊与群聊实时状态',flow:g.nodes.length+' 个节点',tree:(state.data?.exchanges||[]).length+' 条互发记录',hudchat:(state.data?.tasks||[]).length+' 个任务组',stats:fmtCompact(g.totalTokens||0)+' tok',legion:'成员与分工',goals:'目标、约束与验收'};
       for(const v of new Set([...pins,...recent,...views]))pick(titles[v],(recent.includes(v)?'最近 · ':'')+details[v]+' · ⌥'+(views.indexOf(v)+1),()=>choose(v),v);
       pick('星轨视图','按任务关系展开',()=>{choose('flow');$('layout-orbit')?.click()});
+      pick('任务侧栏','查看待处理、等待和进行中的工作',()=>inbox6?.open())
+      pick('下一项待处理','工作板 · 待审批和待核对 · ⌥ J',()=>{choose('workboard');desk6.handle?.cycle(true)})
+      const snapshot6=projectLiveBoard(state.data||{},remoteRows,new Map(),offlineBoard||!!boardProblem,Date.now())
+      for(const r of snapshot6.rows.slice(0,300)){
+        pick(r.subject,r.name+' · '+r.state+' · 预览',()=>{desk6.pending=r.id;choose('workboard');desk6.handle?.showId(r.id)})
+      }
+      pick('性能模式','自动、完整、轻量 · 工作台设置',()=>{if(!state.settingsOpen)$('settingsBtn')?.click()})
       for(const n of g.nodes.slice(0,300)){
+        if(!snapshot6.allowed(n))continue;
         pick(briefIdentity(n),[n.actionTitle,n.statusLabel].filter(Boolean).join(' · '),()=>{pushPosition();studio.jumpMember(n.id)});
         if(n.artifact&&n.artifact!=='—')pick('关联 · '+n.artifact,briefIdentity(n),()=>{pushPosition();jumpToTree(n.id)});
       }
-      for(const t of state.data?.tasks||[])pick(t.title||t.id,'任务组',()=>jumpToHudChat({taskId:t.id}));
+      for(const t of state.data?.tasks||[])if(snapshot6.allowed(t)&&!snapshot6.hiddenRooms.has(t.id))pick(t.title||t.id,'任务组',()=>jumpToHudChat({taskId:t.id}));
       if(!keys.length)create('p',list,'没有匹配记录');
       keys[0]?.classList.add('current');
     }
     function show(){if(dialog.open){dialog.close();return}search.value='';draw();dialog.showModal();search.focus()}
     opener.onclick=show;search.oninput=draw;
-    dialog.onclose=()=>{list.replaceChildren();keys=[];opener.focus({preventScroll:true})};
+    dialog.onclose=()=>{list.replaceChildren();keys=[];if(document.activeElement===document.body&&!state.settingsOpen)opener.focus({preventScroll:true})};
     search.onkeydown=e=>{
       if(e.isComposing||!keys.length)return;
       if(e.key==='Enter'){e.preventDefault();keys[index].click();return}
@@ -6275,7 +6846,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       if(e.defaultPrevented||e.isComposing||e.repeat)return;
       if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();show();return}
       if(dialog.open||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
-      if(e.altKey&&/^Digit[1-5]$/.test(e.code)){e.preventDefault();choose(views[Number(e.code.slice(-1))-1])}
+      if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^Digit[1-6]$/.test(e.code)){e.preventDefault();choose(views[Number(e.code.slice(-1))-1])}
       if(e.key==='Escape'&&!dialog.open&&returns.length&&!state.replaying&&!state.settingsOpen&&!state.selectedId)$('navBack').click();
     });
     function leave(v){
@@ -6837,7 +7408,7 @@ function hudDial(button,select,enabled){
   if(group){
    link('查找','find','#find',1)
    const font=d=>{let px=parseFloat(getComputedStyle(body).getPropertyValue('--reading-size'))||15.5
-     if(typeof call==='function')call('font',String(d?px+d:15.5))
+     if(typeof window.call==='function')window.call('font',String(d?px+d:15.5))
      else window.setDesktopText?.(d?px+d:15.5)
    }
    add('缩小字号','minus',()=>font(-1),3);add('放大字号','plus',()=>font(1),3)
@@ -7116,7 +7687,7 @@ function mount(){
   frame.contentWindow?.postMessage({...data,frameKey:url.hash.slice(9)},url.origin)
  }
  if(!group)q('#hudchatFrame')?.addEventListener('load',()=>sendStyle({olioStyle:[mode,pic,depth]}))
-
+ 
  window.addEventListener('olio-host',()=>{if(hostTheme())apply()})
  function apply(){
   if(hostTheme()){

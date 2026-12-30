@@ -1,9 +1,9 @@
 <p align="center"><img src="studio/olio/brand/main256.png" width="76" alt="Alma × HUD"></p>
-<h1 align="center">Alma × HUD　5.0</h1>
-<p align="center"><strong>把一个问题交给几个 AI。回来时，看见哪一句反驳改变了答案。</strong></p>
-<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 65 秒看完整过程</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-macOS-arm64.dmg"><b>下载 Mac 版</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-Windows-x64.zip">Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip">只拿技能与素材</a></p>
+<h1 align="center">Alma × HUD　6.0</h1>
+<p align="center"><strong>把一个问题交给几个 AI。回来时，先看谁在等你，再回到原话。</strong></p>
+<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-Community-6.0.0-macOS-arm64.dmg"><b>下载 Mac 版 6.0</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-Community-6.0.0-Windows-x64.zip">Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-6.0.0-Workboard-Demo.html">离线体验工作板</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-6.0.0-Source-Delta.zip">源码增量包</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 5.0 过程短片</a></p>
 
-[![沿着任务的分支，回到每一份意见](studio/olio/images/tour.gif)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4)
+![6.0 工作板与原地预览，使用合成演示数据](docs/releases/600-peek.jpg)
 
 我最早做这个工作台，是因为同时开着好几个 AI 时，我成了最忙的那个人。把第一份稿子复制给第二个，等第三个提意见，再回头找最初的要求。等终于拿到一份漂亮的总结，已经很难说清，那条让我改主意的意见到底是谁提的。
 
@@ -23,9 +23,18 @@
 
 [![精读一条讨论](docs/film/mac-06.jpg)](studio/roundtable/README.md)
 
+## 6.0 新变化
+
+- **任务侧栏与就地预览**：顶栏入口把任务按「待你审批、先核对回执、进行中、等待回复或依赖」分组并支持搜索；点开右侧就地预览，`Esc` 回到原任务，不丢筛选与滚动位置。
+- **卡片 / 清单双布局与固定筛选**：支持卡片与紧凑清单切换、状态筛选、`/` 聚焦搜索、临时固定及 `⌥J` 跳至下一项待处理任务；断线时标明「连接待核」且停止进行中状态。
+- **原生聊天保护（6.0.0 / 构建 6000）**：编辑排队消息时自动暂停该条发送，保护中文组字与切换聊天；长对话记录消息标识和偏移，补载 20 条旧消息后仍回到原位。
+- **自动 / 完整 / 轻量性能模式**：保留五种底色与深浅主题；轻量模式降低模糊、动效与轮询频率，系统减弱动态效果时自动接管，同时保留审批、核对与离线信号。
+
+![原生排队编辑保护界面](docs/releases/600-queue.jpg)
+
 ## 我在原版 Alma 上加了什么
 
-[原版 Alma](https://github.com/yetone/alma/tree/b4ce070aae1bc185bdd2274d4d975828ed06f9cc) 提供了多模型对话、工具、浏览器和本地记忆。这个独立社区版把我反复用到的协作动作做进了它的桌面工作流。以下对照以本项目采用的 0.4.3183 为基线。
+[原版 Alma](https://github.com/yetone/alma/tree/b4ce070aae1bc185bdd2274d4d975828ed06f9cc) 提供了多模型对话、工具、浏览器和本地记忆。这个独立社区版把我反复用到的协作动作做进了它的桌面工作流。原生客户端现已升级至 **6.0.0 / 构建 6000**（增量补丁见 [studio/platforms/6.0.md](studio/platforms/6.0.md)）。
 
 | 从 Alma 已有的能力出发 | 我做的改动 | 用起来有什么不同 |
 |---|---|---|
@@ -38,7 +47,7 @@
 
 ## 你可以把这部分单独带走
 
-**127 个目录条目，117 个不同名称。** 52 项指向客户端内置技能，75 项是重新编写的公开操作卡。每项保留来源，适合查分工、排错、论文与文档排版、统计、发布检查、影片转场等方法。第三方模型、订阅与专属运行环境需自行配置。
+**134 个目录条目，124 个不同名称。** 52 项指向客户端内置技能，82 项是重新编写的公开操作卡（6.0 新增 `orca/*` 七张卡片）。每项保留来源，适合查分工、排错、排队保护、长对话续读、论文与文档排版、统计、发布检查、影片转场等方法。第三方模型、订阅与专属运行环境需自行配置。
 
 - [按需资料库与本地 MCP](studio/fieldkit/)　试着查“转场”，再打开一项。默认共享记忆为空，只读取你主动标明可共享的内容。
 - [纸墨 1.7](studio/skills/atelier-paper/guide.md)　从一行长文的阅读位置开始设计。附[五色样式变量](studio/skills/atelier-paper/paper.css)和动效降级规则。
@@ -51,7 +60,7 @@
 
 Mac 版适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 预览版需要 WebView2，未签名。独立桌面 HUD 是 Mac 专属组件。影片为历史会谈和实录素材剪辑，含后期运镜，画面中的账号用量不代表你的额度。
 
-[5.0 验收与限制](docs/releases/5.0.0.md) · [安装指南](README-native.md) · [所有版本](CHANGELOG.md) · [4.1 图文档案](https://github.com/ouhanjun-wq/alma-hud-community/blob/v4.1.0/README.md) · [许可](LICENSE)
+[6.0 验收与限制](docs/releases/6.0.0.md) · [安装指南](README-native.md) · [所有版本](CHANGELOG.md) · [5.0 图文档案](docs/releases/5.0.0.md) · [4.1 图文档案](https://github.com/ouhanjun-wq/alma-hud-community/blob/v4.1.0/README.md) · [许可](LICENSE)
 
 感谢 [yetone/alma](https://github.com/yetone/alma) 和 [Agent HUD](https://github.com/jazzenchen/agent-hud-open) 的开源工作。本项目独立维护，与上游无官方隶属关系。
 

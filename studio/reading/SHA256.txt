@@ -1,4 +1,4 @@
-0ffc30152f93b9f3f1628a6cbf97a0cba5167273b1d03f9f26df3db619dcc896  Alma-HUD-Community-5.0.0-macOS-arm64.dmg
-bbdeeeca148a477a6b7f56b9b60e895654d391293ed27443a813f4a246413a84  Alma-HUD-Community-5.0.0-Windows-x64.zip
-222c7543fcbf15e2f8dee179b9ab266666e533725ec99cb0a675eb6811b687f1  Alma-HUD-Fieldkit-5.0.zip
-2da4c3ca805290ab3243afa57396152225a493d231561ff1294103f63392eb52  Alma-HUD-5.0.mp4
+829d4c551bc4fd2b5c6cb67086bc3d667893f78d48f25644ca581bd93d8f2953  Alma-HUD-Community-6.0.0-macOS-arm64.dmg
+fccf0ebb4b292d8b55e0348579aefa486b298000f51b12dbd9988dc4e957bdea  Alma-HUD-Community-6.0.0-Windows-x64.zip
+612f218af1cfb6d3ed54c16e944d1130fd9051a943fc019690f8c5bf3b78d0a1  Alma-HUD-6.0.0-Source-Delta.zip
+8c94682ca60ebf22dfa972374a2eeb14893348127569f7622a0976fc99c7e8cc  Alma-HUD-6.0.0-Workboard-Demo.html

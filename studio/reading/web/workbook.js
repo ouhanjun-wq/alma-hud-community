@@ -157,48 +157,125 @@
   }
 
   // The live board is read-only and never contributes to goal receipt totals.
-  function showActivity(host, entries, global, offline) {
-    const panel = host.querySelector('.hg-panel');
-    if (!panel) return;
-    let box = panel.querySelector('.wb-live');
-    if (document.body.matches('.locked,.protected') || (!entries.length && !offline)) {
-      box?.remove();
+  function entryContext(entry) {
+    const k = String(entry.id || '');
+    if (/^task:[a-f0-9]{18}$/.test(entry.room || '')) return {scope:entry.room,threadId:''};
+    if (/^alma:[\w-]{1,96}$/.test(k)) return {scope:'live',threadId:k.slice(5)};
+    if (/^(codex:)?[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(k)) return {scope:k.startsWith('codex:')?k:'codex:'+k,threadId:''};
+    return null;
+  }
+
+  function renderOutline(row, plan, failed) {
+    const area=row.lastElementChild;
+    const stamp=JSON.stringify([plan,failed]);
+    if(row.stamp===stamp)return;
+    row.stamp=stamp;
+    area.replaceChildren();
+    if(!plan){
+      area.append(node('p','wb-goal-note',failed?'暂未连上目标记录':row.ctx?'这条聊天还没有整理目标。':'这条活动未关联独立目标。'));
+      if(failed)area.append(button('再读一次','retry',()=>loadOutline(row,true)));
       return;
     }
-    if (!box) {
-      box = node('details', 'wb-live');
-      box.open = true;
-      box.append(node('summary', 'wb-live-caption'), node('div', 'wb-team'));
+    const header=node('div','wb-goal-caption','主目标');
+    area.append(header,node('h3','wb-main-text',plan.goal));
+    if(plan.units.length){
+      area.append(node('div','wb-goal-caption','子目标 · '+plan.units.length));
+      const list=node('ol','wb-goal-list');
+      for(const unit of plan.units){
+        const li=node('li','wb-goal-line');
+        li.style.setProperty('--importance',unit.level);
+        const pct=node('strong','wb-share',unit.pct+'%');
+        pct.setAttribute('aria-label','相对权重 '+unit.pct+'%');
+        const part=node('div','wb-goal-part');
+        part.append(node('strong','wb-goal-title',unit.title));
+        if(unit.body)part.append(node('p','wb-goal-copy',unit.body));
+        if(unit.status && unit.status!=='open')part.append(node('small','wb-goal-note',statuses[unit.status]));
+        li.append(pct,part);list.append(li);
+      }
+      area.append(list);
+    }
+    if(plan.bounds)area.append(node('p','wb-goal-note','保留　'+plan.bounds));
+    if(failed)area.append(node('small','wb-goal-note','上次读取的内容'),button('刷新','retry',()=>loadOutline(row,true)));
+    if(row.current && plan.editable)area.append(button('编辑这条聊天的目标','edit-current',()=>{
+      const pane=row.closest('.hg-panel');
+      const next=pane?.querySelector('.hg-body .hg-tree button, .hg-body textarea');
+      if(next){next.focus({preventScroll:true});(next.closest('.hg-tree')||next).scrollIntoView({block:'start'})}
+    }));
+  }
+  async function loadOutline(row,force=false){
+    if(!row.open||!row.isConnected||row.busy||document.body.matches('.protected,.locked'))return;
+    if(!force&&Date.now()-row.at<6000)return;
+    row.at=Date.now();
+    const ctx=row.ctx;
+    if(!ctx)return renderOutline(row,null,false);
+    row.busy=true;
+    let failed=false,packet=null;
+    const local=()=>window.HUDGoals.outline(ctx,null);
+    try{
+      const saved=local();
+      if(saved&&!row.stamp)renderOutline(row,saved,false);
+      packet=await row.reader?.(ctx.scope,ctx.threadId);
+    }catch{failed=true}
+    row.busy=false;
+    if(!row.isConnected||!row.open||row.ctx!==ctx||document.body.matches('.locked,.protected'))return;
+    try{
+      if(!failed)row.packet=packet;
+      renderOutline(row,window.HUDGoals.outline(ctx,row.packet),failed);
+    }catch{renderOutline(row,local(),true)}
+  }
+  window.addEventListener('hud-goals-changed',()=>{
+    if(document.body.matches('.locked,.protected'))return;
+    for(const row of document.querySelectorAll('.wb-conversation[open]')){
+      if(row.ctx)renderOutline(row,window.HUDGoals.outline(row.ctx,row.packet),false);
+    }
+  });
+  function showActivity(host, entries, global, offline, reader, current) {
+    const panel=host.querySelector('.hg-panel');
+    if(!panel)return;
+    let box=panel.querySelector('.wb-live');
+    if(document.body.matches('.locked,.protected')||(!entries.length&&!offline)){box?.remove();return}
+    if(!box){
+      box=node('details','wb-live');box.open=true;
+      box.append(node('summary','wb-live-caption'),node('div','wb-team'));
       panel.querySelector('h2')?.after(box);
     }
-    const team = box.lastElementChild;
-    const active = entries.filter(entry => entry.active).length;
-    const caption = (global ? '工作板 · 全部会话' : '工作板 · 当前任务') +
-      (offline ? '　连接中断' : '　' + active + ' 项工作中' + (entries.length > active ? ' · ' + (entries.length-active) + ' 项待核' : ''));
-    if (box.firstElementChild.textContent !== caption) box.firstElementChild.textContent = caption;
-    const previous = new Map([...team.children].map(row => [row.workId, row]));
-    for (const [index, entry] of entries.entries()) {
-      const name = text(entry.name, '型号待核');
-      const job = text(entry.steps.at(-1)?.detail, '当前任务');
-      const label = offline ? '待重连' : text(entry.state, entry.active ? '工作中' : '待核');
-      let row = previous.get(entry.id);
-      previous.delete(entry.id);
-      if (!row) {
-        row = node('div', 'wb-agent');
-        row.workId = entry.id;
-        row.append(node('span','wb-who'),node('span','wb-duty'),node('span','wb-activity'),node('span','wb-signal'));
-        row.lastElementChild.setAttribute('aria-hidden','true');
+    const team=box.lastElementChild;
+    const caption=(global?'聊天目标':'当前任务')+' · '+entries.length+(offline?'　离线':'');
+    if(box.firstElementChild.textContent!==caption)box.firstElementChild.textContent=caption;
+    const previous=new Map([...team.children].map(row=>[row.workId,row]));
+    for(const [index,entry] of entries.entries()){
+      const ctx=entryContext(entry);
+      const isCurrent=!!ctx && ctx.scope===current?.scope && (ctx.scope!=='live'||ctx.threadId===current.threadId);
+      const key=JSON.stringify([entry.id,ctx?.scope,ctx?.threadId,isCurrent]);
+      let row=previous.get(key);
+      previous.delete(key);
+      if(!row){
+        row=node('details','wb-conversation');
+        row.ctx=ctx;row.workId=key;row.reader=reader;row.current=isCurrent;
+        const summary=node('summary','wb-agent');
+        summary.append(node('span','wb-who'),node('span','wb-duty'),node('span','wb-activity'),node('span','wb-signal'));
+        summary.lastElementChild.setAttribute('aria-hidden','true');
+        const area=node('div','wb-goal-outline','正在读取目标…');
+        row.append(summary,area);
+        row.addEventListener('toggle',()=>{if(row.open)loadOutline(row,true)});
+        row.open=isCurrent;
       }
-      const phase = offline ? 'offline' : entry.active ? 'active' : 'hold';
-      if (row.dataset.phase !== phase) row.dataset.phase = phase;
-      const voice = voiceFor(name);
-      if (row.dataset.voice !== voice) row.dataset.voice = voice;
-      [name, job, label, offline ? '!' : entry.active ? '' : 'Ⅱ'].forEach((value,i) => {
-        if (row.children[i].textContent !== value) row.children[i].textContent = value;
+      const header=row.firstElementChild;
+      const rawName=text(entry.name,'会话');
+      const name=/^codex-acp:gpt-[\w.-]+$/i.test(rawName)
+        ? 'Codex · '+rawName.slice(10).replace(/^gpt-/i,'GPT-').replace(/-astra$/i,' Astra')
+        : rawName;
+      const job=text(entry.steps?.at(-1)?.detail,'当前任务').replace(/^(单聊|群聊) · /,'');
+      const label=offline?'待重连':text(entry.state,entry.active?'工作中':'待核');
+      header.dataset.phase=offline?'offline':entry.active?'active':'hold';
+      header.dataset.voice=voiceFor(name);
+      [name,job,label,offline?'!':entry.active?'':'Ⅱ'].forEach((v,i)=>{
+        if(header.children[i].textContent!==v)header.children[i].textContent=v;
       });
-      if (team.children[index] !== row) team.insertBefore(row,team.children[index] || null);
+      if(team.children[index]!==row)team.insertBefore(row,team.children[index]||null);
+      if(row.open&&box.open)loadOutline(row);
     }
-    for (const row of previous.values()) row.remove();
+    for(const row of previous.values())row.remove();
   }
 
   const voiceFor = name => voices.find(([re]) => re.test(name))?.[1] || 'plain';
@@ -452,7 +529,7 @@
       setOpen(false);
       window.dispatchEvent(new CustomEvent('hud-workbook-open', { detail: { itemId } }));
     };
-    const title = node('strong', 'wb-title', data.main?.title || '建立主目标');
+    const title = node('strong', 'wb-title', data.main?.title || 'AI 预填目标');
     const status = node('span', 'wb-summary-status');
     status.append(node('span', 'wb-phase', data.phase));
     const children = data.items.filter(item => item.kind === 'child');

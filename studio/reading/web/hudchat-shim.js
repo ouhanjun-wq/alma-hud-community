@@ -1,3 +1,4 @@
+function hudPrefRead(k){try{return localStorage.getItem(k)}catch{return null}}
 /* ==========================================================================
  * Embedded Original HUDChat Native WebKit Shim v3.0
  * - Maps window.webkit.messageHandlers.hud.postMessage({ op, key }) to /api/hudchat
@@ -46,7 +47,11 @@
     if (!document.body) return;
     const { palette = 'linen', theme = 'auto', motion = 'auto', onAC } = SHIM;
     const isDark = document.body.hasAttribute('data-olio') || theme === 'dark' || (theme === 'auto' && Boolean(sysDark?.matches));
-    const enabled = motion !== 'off';
+    const tier6=SHIM.renderTier||hudPrefRead('hud6.performance')||'auto'
+    const low6=(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4)
+    const lite6=tier6==='lite'||!!sysReduced?.matches||(tier6==='auto'&&(low6||onAC!==true))
+    document.body.dataset.renderTier=lite6?'lite':'full'
+    const enabled = motion !== 'off' && !lite6 && hudPrefRead('studio-v2-live')!=='off';
     const plugged = onAC === true;
     const reduced = Boolean(sysReduced?.matches);
     const enhanced = enabled && plugged && !reduced;
@@ -841,7 +846,7 @@
     }
     if(msg.type==='hud-reply'){window.focusReply?.(msg.id,msg.at);return}
     if (msg.type === 'hud-prefs') {
-      for (const key of ['palette', 'theme', 'motion', 'onAC']) {
+      for (const key of ['palette', 'theme', 'motion', 'onAC', 'renderTier']) {
         if (msg[key] !== undefined) SHIM[key] = msg[key];
       }
       applyPrefs();

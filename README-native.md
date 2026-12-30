@@ -1,4 +1,14 @@
-# 5.0 安装与升级
+# 6.0 安装与升级
+
+[Mac 下载](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-Community-6.0.0-macOS-arm64.dmg) · [Windows x64 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-Community-6.0.0-Windows-x64.zip) · [源码增量包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-6.0.0-Source-Delta.zip) · [离线工作板体验](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.0/Alma-HUD-6.0.0-Workboard-Demo.html)
+
+原生客户端已升级为 **6.0.0（构建 6000）**，包含排队编辑保护、中文组字保护、断线不盲目重发及长对话按消息定位续读。Mac 需要 Apple 芯片与 macOS 15 或以上，将应用拖入应用程序目录；临时签名，未公证。Windows x64 预览版需要完整解压后打开 `Alma.exe`，依赖 WebView2，未签名，已核对 ZIP 结构与 PE 版本（`6.0.0.6000`），尚未在 Windows 真机运行。请保留系统安全保护。
+
+[6.0 完整报告](docs/releases/6.0.0.md) · [6.0 对照与复验](studio/platforms/6.0.md)
+
+## 旧版说明
+
+### 5.0 安装与升级
 
 [观看 65 秒宣传片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4) · [Mac 下载](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-macOS-arm64.dmg) · [Windows x64 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-Windows-x64.zip) · [技能与素材包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip)
 
