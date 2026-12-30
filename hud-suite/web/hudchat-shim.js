@@ -810,6 +810,7 @@
   const veil=make('dialog',null,'st2-panel')
   const header=make('div',null,'st2-top'),filter=make('input'),list=make('div',null,'st2-cards')
   filter.type='search';filter.placeholder='筛选当前可见记录';filter.setAttribute('aria-label','筛选当前可见记录')
+  const atlasDates=new Intl.DateTimeFormat('zh-CN'),atlasDate=ts=>Number.isFinite(+new Date(ts))?atlasDates.format(new Date(ts)):'日期未提供'
   let sort=0,records=[],cards=new Map(),q='',raf=0
   let month=0,fan=true,part=0
   const aux=make('div',null,'st2-aux')
@@ -990,6 +991,7 @@ function hudDial(button,select,enabled){
   function draw(moving=false,reset=false){
    list.removeAttribute('aria-busy');captionHint()
    if(!safe()){veil.close();return}
+   if(veil.open&&sort===0)freezeThreads();else thawThreads()
    const animate=moving&&document.body.dataset.power==='ac'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
    const before=new Map()
    if(animate){
@@ -1023,9 +1025,9 @@ function hudDial(button,select,enabled){
     if(!b){
      b=make('button',null,'st2-item')
      const title=make('b',r.name)
-     b.append(make('small',r.tool),title,make('small',r.ts?new Date(r.ts).toLocaleDateString('zh-CN'):'日期未提供'))
+     b.append(make('small',r.tool),title,make('small',r.ts?atlasDate(r.ts):'日期未提供'))
      b.title=r.name
-     b.onclick=()=>{const target=[...document.querySelectorAll('#threads button.row[data-id]')].find(x=>x.dataset.id===r.id&&x.getClientRects().length&&x.getAttribute('aria-hidden')!=='true')
+     b.onclick=()=>{thawThreads();const target=[...document.querySelectorAll('#threads button.row[data-id]')].find(x=>x.dataset.id===r.id&&x.getClientRects().length&&x.getAttribute('aria-hidden')!=='true')
        veil.close();if(target&&safe())target.click()}
      cards.set(r.id,b)
     }
@@ -1096,7 +1098,7 @@ function hudDial(button,select,enabled){
           el.style.setProperty('--dx',i<0||!distance?'0px':Math.sign(distance)*Math.max(0,46-Math.abs(distance)*6)+'px')
           el.classList.toggle('st5-pick',k===i)
         })
-        const r=papers[i];caption.textContent=r?new Date(r.ts).toLocaleDateString('zh-CN')+'   ／   '+r.name:''
+        const r=papers[i];caption.textContent=r?atlasDate(r.ts)+'   ／   '+r.name:''
       }
       papers.forEach((r,i)=>{
        const el=tile(r),t=papers.length===1?.5:i/(papers.length-1)
@@ -1191,7 +1193,25 @@ function hudDial(button,select,enabled){
     b._stMotion=b.animate([{transform:'translate('+(a.x-z.x)+'px,'+(a.y-z.y)+'px) scale('+a.width/z.width+','+a.height/z.height+')'},{transform:'none'}],{duration:420,delay:Math.min(i,8)*6,easing:'cubic-bezier(.2,.7,.22,1)',fill:'backwards'})
    })
   }
+  // The modal owns interaction. Skip laying out the long sidebar on each
+  // style change, restoring it before testing a target's current visibility.
+  let frozenList=null
+  function thawThreads(){
+    if(!frozenList)return
+    const {el,value}=frozenList
+    if(el.style.contentVisibility==='hidden')el.style.contentVisibility=value
+    frozenList=null
+  }
+  function freezeThreads(){
+    const el=$('#threads')
+    if(!el||!records.length||frozenList||!('contentVisibility' in el.style))return
+    frozenList={el,value:el.style.contentVisibility}
+    el.style.contentVisibility='hidden'
+  }
+  veil.addEventListener('close',thawThreads)
+  new MutationObserver(()=>{if(!veil.open)thawThreads()}).observe(veil,{attributes:true,attributeFilter:['open']})
   function collect(){
+    thawThreads()
     const by=new Map()
     if(typeof rows!=='undefined'&&Array.isArray(rows))for(const item of rows)if(item&&item.id&&!item.private&&!item.incognito&&!item.hidden)by.set(item.id,item)
     records=Array.from(document.querySelectorAll('#threads button.row[data-id]')).filter(b=>b.getClientRects().length&&b.getAttribute('aria-hidden')!=='true').map(b=>{

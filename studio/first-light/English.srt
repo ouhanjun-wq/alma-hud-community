@@ -1,0 +1,71 @@
+﻿1
+00:00:00,270 --> 00:00:03,480
+Four AIs. One workspace. Meet Alma.
+
+2
+00:00:04,360 --> 00:00:07,610
+How do you film sunrise in ten seconds, without a word?
+
+3
+00:00:08,130 --> 00:00:11,960
+One team drafts the shot. The other checks it.
+
+4
+00:00:13,180 --> 00:00:16,200
+Open the board to see who's doing what.
+
+5
+00:00:17,240 --> 00:00:19,190
+Codex brings the team together.
+
+6
+00:00:19,910 --> 00:00:21,620
+Start with the mountains.
+
+7
+00:00:22,430 --> 00:00:24,710
+Or start with the sound of water.
+
+8
+00:00:25,250 --> 00:00:27,560
+But then, where's the surprise?
+
+9
+00:00:28,050 --> 00:00:30,540
+So open on the reflection.
+
+10
+00:00:31,180 --> 00:00:32,830
+Hold for half a second.
+
+11
+00:00:34,080 --> 00:00:36,180
+DeepSeek challenged the shot.
+
+12
+00:00:36,490 --> 00:00:38,490
+Claude and Gemini changed it.
+
+13
+00:00:39,830 --> 00:00:43,910
+That's our storyboard. Now, watch it come to life.
+
+14
+00:00:45,120 --> 00:00:48,510
+[Water laps at the shore. A distant bird calls.]
+
+15
+00:00:49,060 --> 00:00:50,630
+[Water rises again.]
+
+16
+00:00:50,840 --> 00:00:54,900
+[Strings enter.]
+
+17
+00:00:55,180 --> 00:00:56,530
+Join us on GitHub.
+
+18
+00:00:56,850 --> 00:00:59,330
+One question. Think together.

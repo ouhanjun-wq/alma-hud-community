@@ -504,7 +504,7 @@
     const values=saved?[...saved.items.values()]:[];
     const main=values.find(x=>x.kind==='main');
     const current=saved?.data.aiPlan;
-    if(main && (!packet||!current||current.revision>=packet.revision||current.source!==packet.source||current.kept?.length||Object.keys(saved.data.weights).length||saved.data.history.some(h=>h.source==='本机手动操作'))){
+    if(main && (!packet||!current||current.revision>=packet.revision||(current.source!==packet.source&&current.source!=='本机暂拟')||current.kept?.length||Object.keys(saved.data.weights).length||saved.data.history.some(h=>h.source==='本机手动操作'))){
       const weights=priorities(saved.items,saved.data);
       const units=[...weights.values()].sort((a,b)=>b.score-a.score).map(r=>{
         const [title,...rest]=r.item.text.split('\n');

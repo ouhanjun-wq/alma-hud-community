@@ -171,9 +171,14 @@
     if(row.stamp===stamp)return;
     row.stamp=stamp;
     area.replaceChildren();
-    if(!plan){
-      area.append(node('p','wb-goal-note',failed?'暂未连上目标记录':row.ctx?'这条聊天还没有整理目标。':'这条活动未关联独立目标。'));
-      if(failed)area.append(button('再读一次','retry',()=>loadOutline(row,true)));
+    const summary=row.firstElementChild.children[1];
+    if(!plan)return;
+    summary.textContent=plan.goal.length>72?plan.goal.slice(0,71)+'…':plan.goal;
+    summary.title=plan.goal;
+    if(plan.draft){
+      area.append(node('div','wb-goal-caption','临时目标 · 根据当前任务'),
+        node('h3','wb-main-text',plan.goal));
+      if(failed)area.append(node('small','wb-goal-note','同步暂时中断'),button('再读一次','retry',()=>enqueue(row,true)));
       return;
     }
     const header=node('div','wb-goal-caption','主目标');
@@ -195,45 +200,98 @@
       area.append(list);
     }
     if(plan.bounds)area.append(node('p','wb-goal-note','保留　'+plan.bounds));
-    if(failed)area.append(node('small','wb-goal-note','上次读取的内容'),button('刷新','retry',()=>loadOutline(row,true)));
+    if(failed)area.append(node('small','wb-goal-note','上次读取的内容'),button('刷新','retry',()=>enqueue(row,true)));
     if(row.current && plan.editable)area.append(button('编辑这条聊天的目标','edit-current',()=>{
       const pane=row.closest('.hg-panel');
       const next=pane?.querySelector('.hg-body .hg-tree button, .hg-body textarea');
       if(next){next.focus({preventScroll:true});(next.closest('.hg-tree')||next).scrollIntoView({block:'start'})}
     }));
   }
-  async function loadOutline(row,force=false){
-    if(!row.open||!row.isConnected||row.busy||document.body.matches('.protected,.locked'))return;
-    if(!force&&Date.now()-row.at<6000)return;
-    row.at=Date.now();
-    const ctx=row.ctx;
-    if(!ctx)return renderOutline(row,null,false);
-    row.busy=true;
-    let failed=false,packet=null;
-    const local=()=>window.HUDGoals.outline(ctx,null);
-    try{
-      const saved=local();
-      if(saved&&!row.stamp)renderOutline(row,saved,false);
-      packet=await row.reader?.(ctx.scope,ctx.threadId);
-    }catch{failed=true}
-    row.busy=false;
-    if(!row.isConnected||!row.open||row.ctx!==ctx||document.body.matches('.locked,.protected'))return;
-    try{
-      if(!failed)row.packet=packet;
-      renderOutline(row,window.HUDGoals.outline(ctx,row.packet),failed);
-    }catch{renderOutline(row,local(),true)}
+  // The roster already contains display-safe summaries. Drafts never enter the
+  // goal ledger, never carry receipts and must not start a run.
+  function inferredGoal(entry) {
+    const hide = /私密|私人|隐身|不留存|口令|验证码|令牌|密钥|password|token|secret|[<>]|[a-z0-9_-]{28,}|\d{9}/i;
+    const clean = raw => {
+      if(typeof raw!=='string'||restricted.test(raw)||hide.test(raw))return '';
+      const t=raw.replace(/^(单聊|群聊) · /,'').trim();
+      return /^(?:新对话|当前任务|当前聊天|未命名会话|新聊天|New Chat|Untitled)$/i.test(t)?'':t.slice(0,70);
+    };
+    const step=entry.steps?.find(s=>!s.done)||entry.steps?.at(-1);
+    const stepTitle=clean(step?.detail);
+    const title=stepTitle||clean(entry.goalTitle)||clean(entry.title);
+    return {goal:title||'确认本次会话要解决的问题',units:[],bounds:'',draft:true};
   }
-  window.addEventListener('hud-goals-changed',()=>{
-    if(document.body.matches('.locked,.protected'))return;
-    for(const row of document.querySelectorAll('.wb-conversation[open]')){
-      if(row.ctx)renderOutline(row,window.HUDGoals.outline(row.ctx,row.packet),false);
+  const pending = new Set();
+  let inflight=0;
+  const readable = row => row.isConnected && !row.offline && !document.hidden &&
+    !document.body.matches('.protected,.locked,.covered,.shielded') &&
+    (!document.body.dataset.view || document.body.dataset.view==='goals');
+  function enqueue(row, force=false) {
+    if(!row.ctx||!row.reader||!readable(row))return;
+    if(row.busy){if(force)row.again=true;return}
+    if(!force&&row.at&&Date.now()-row.at<(row.current||row.open?1500:4000))return;
+    pending.add(row);
+    drain();
+  }
+  function drain(){
+    while(inflight<4 && pending.size){
+      const row=pending.values().next().value;
+      pending.delete(row);
+      if(!readable(row))continue;
+      inflight++;
+      loadOutline(row).finally(()=>{
+        inflight--;
+        if(row.again){row.again=false;enqueue(row,true)}
+        drain();
+      });
     }
-  });
+  }
+  function paintGoal(row, failed=false) {
+    let p=null;
+    if(row.ctx){
+      try{p=window.HUDGoals.outline(row.ctx,row.packet)}
+      catch{failed=true;try{p=window.HUDGoals.outline(row.ctx,null)}catch{}}
+    }
+    renderOutline(row,p||row.draft,failed);
+  }
+  async function loadOutline(row){
+    row.busy=true;row.at=Date.now();
+    const ctx=row.ctx, generation=row.generation;
+    let failed=false,packet;
+    try{packet=await row.reader(ctx.scope,ctx.threadId)}catch{failed=true}
+    row.busy=false;
+    if(!readable(row)||ctx!==row.ctx||generation!==row.generation)return;
+    if(!failed && (!packet||!row.packet||row.packet.source!==packet.source||
+      packet.revision>=row.packet.revision))row.packet=packet;
+    paintGoal(row,failed);
+  }
+  // One heartbeat per open goals screen. No per-chat timers or background reads.
+  let heartbeat;
+  function watchGoals(){
+    if(heartbeat)return;
+    heartbeat=setInterval(()=>{
+      const rows=document.querySelectorAll('.wb-conversation');
+      if(!rows.length||!rows[0].isConnected||document.hidden||document.body.matches('.locked,.protected,.covered,.shielded')||
+          (document.body.dataset.view&&document.body.dataset.view!=='goals')){
+        clearInterval(heartbeat);heartbeat=null;return;
+      }
+      for(const row of rows)enqueue(row);
+    },1000);
+  }
+  function revisit(){
+    for(const row of document.querySelectorAll('.wb-conversation')){
+      if(!readable(row))continue;
+      paintGoal(row);enqueue(row);
+    }
+    if(!document.hidden&&document.querySelector('.wb-conversation'))watchGoals();
+  }
+  window.addEventListener('hud-goals-changed',revisit);
+  document.addEventListener('visibilitychange',revisit);
   function showActivity(host, entries, global, offline, reader, current) {
     const panel=host.querySelector('.hg-panel');
     if(!panel)return;
     let box=panel.querySelector('.wb-live');
-    if(document.body.matches('.locked,.protected')||(!entries.length&&!offline)){box?.remove();return}
+    if(document.body.matches('.locked,.protected,.covered,.shielded')||(!entries.length&&!offline)){box?.remove();return}
     if(!box){
       box=node('details','wb-live');box.open=true;
       box.append(node('summary','wb-live-caption'),node('div','wb-team'));
@@ -244,6 +302,7 @@
     if(box.firstElementChild.textContent!==caption)box.firstElementChild.textContent=caption;
     const previous=new Map([...team.children].map(row=>[row.workId,row]));
     for(const [index,entry] of entries.entries()){
+      if(!entry||entry.noStore||entry.isPrivate||entry.privateNote||entry.private||entry.hidden||entry.withdrawn||entry.archived||entry.outdated||entry.incognito||entry.isIncognito||entry.visibility==='private')continue;
       const ctx=entryContext(entry);
       const isCurrent=!!ctx && ctx.scope===current?.scope && (ctx.scope!=='live'||ctx.threadId===current.threadId);
       const key=JSON.stringify([entry.id,ctx?.scope,ctx?.threadId,isCurrent]);
@@ -257,7 +316,7 @@
         summary.lastElementChild.setAttribute('aria-hidden','true');
         const area=node('div','wb-goal-outline','正在读取目标…');
         row.append(summary,area);
-        row.addEventListener('toggle',()=>{if(row.open)loadOutline(row,true)});
+        row.addEventListener('toggle',()=>{if(row.open)enqueue(row,true)});
         row.open=isCurrent;
       }
       const header=row.firstElementChild;
@@ -265,17 +324,27 @@
       const name=/^codex-acp:gpt-[\w.-]+$/i.test(rawName)
         ? 'Codex · '+rawName.slice(10).replace(/^gpt-/i,'GPT-').replace(/-astra$/i,' Astra')
         : rawName;
-      const job=text(entry.steps?.at(-1)?.detail,'当前任务').replace(/^(单聊|群聊) · /,'');
+      const job='同步目标';
       const label=offline?'待重连':text(entry.state,entry.active?'工作中':'待核');
       header.dataset.phase=offline?'offline':entry.active?'active':'hold';
       header.dataset.voice=voiceFor(name);
-      [name,job,label,offline?'!':entry.active?'':'Ⅱ'].forEach((v,i)=>{
+      [name,header.children[1].textContent||job,label,offline?'!':entry.active?'':'Ⅱ'].forEach((v,i)=>{
         if(header.children[i].textContent!==v)header.children[i].textContent=v;
       });
       if(team.children[index]!==row)team.insertBefore(row,team.children[index]||null);
-      if(row.open&&box.open)loadOutline(row);
+      const draft=inferredGoal(entry);
+      const changed=!row.draft||row.draft.goal!==draft.goal||row.offline!==offline||row.reader!==reader;
+      row.reader=reader;row.offline=offline;row.draft=draft;
+      if(changed){
+        row.generation=(row.generation||0)+1;
+        paintGoal(row,offline);
+      }
+      enqueue(row,changed);
     }
-    for(const row of previous.values())row.remove();
+    for(const row of previous.values()){pending.delete(row);row.remove()}
+    if(!team.children.length){box.remove();return}
+    box.firstElementChild.textContent=(global?'聊天目标':'当前任务')+' · '+team.children.length+(offline?'　离线':'');
+    watchGoals();
   }
 
   const voiceFor = name => voices.find(([re]) => re.test(name))?.[1] || 'plain';
@@ -449,7 +518,7 @@
     state.versions = known;
     state.verifiedItems = new Set(data?.items.filter(item => item.executions.length).map(item => item.id));
     const advice = suggestions(data, state);
-    const signature = JSON.stringify([data, advice, state.feedback]);
+    const signature = JSON.stringify([data, advice, state.feedback, state.goalDraftLabel]);
     if (state.signature === signature) return;
     state.signature = signature;
     draw(state, data, advice);
@@ -529,7 +598,7 @@
       setOpen(false);
       window.dispatchEvent(new CustomEvent('hud-workbook-open', { detail: { itemId } }));
     };
-    const title = node('strong', 'wb-title', data.main?.title || 'AI 预填目标');
+    const title = node('strong', 'wb-title', data.main?.title || state.goalDraftLabel || 'AI 预填目标');
     const status = node('span', 'wb-summary-status');
     status.append(node('span', 'wb-phase', data.phase));
     const children = data.items.filter(item => item.kind === 'child');
@@ -621,6 +690,8 @@
       state = { root };
       mounted.set(host, state);
     }
+    const hint=text(context.taskTitle);
+    state.goalDraftLabel=hint&&!/私密|私人|隐身|不留存|口令|验证码|密钥|password|token|[<>]|[a-z0-9_-]{28,}|\d{9}/i.test(hint)?'临时目标 · '+hint:'';
     if (state.context?.scope !== scope || state.context?.threadId !== threadId) {
       state.context = ctx;
       state.versions = new Map();

@@ -195,7 +195,7 @@
     state.versions = known;
     state.verifiedItems = new Set(data?.items.filter(item => item.executions.length).map(item => item.id));
     const advice = suggestions(data, state);
-    const signature = JSON.stringify([data, advice, state.feedback]);
+    const signature = JSON.stringify([data, advice, state.feedback, state.goalDraftLabel]);
     if (state.signature === signature) return;
     state.signature = signature;
     draw(state, data, advice);
@@ -275,7 +275,7 @@
       setOpen(false);
       window.dispatchEvent(new CustomEvent('hud-workbook-open', { detail: { itemId } }));
     };
-    const title = node('strong', 'wb-title', data.main?.title || '建立主目标');
+    const title = node('strong', 'wb-title', data.main?.title || state.goalDraftLabel || '建立主目标');
     const status = node('span', 'wb-summary-status');
     status.append(node('span', 'wb-phase', data.phase));
     const children = data.items.filter(item => item.kind === 'child');
@@ -364,6 +364,8 @@
       state = { root };
       mounted.set(host, state);
     }
+    const hint=text(context.taskTitle);
+    state.goalDraftLabel=hint&&!/私密|私人|隐身|不留存|口令|验证码|密钥|password|token|[<>]|[a-z0-9_-]{28,}|\d{9}/i.test(hint)?'临时目标 · '+hint:'';
     if (state.context?.scope !== scope || state.context?.threadId !== threadId) {
       state.context = ctx;
       state.versions = new Map();

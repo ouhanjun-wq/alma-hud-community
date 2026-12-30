@@ -305,7 +305,11 @@
     const host = document.getElementById('pane-goals');
     const { scope, threadId } = goalContext();
     const task = state.data?.tasks?.find(t => t.id === scope);
-    const taskTitle = task?.title || state.data?.almaThreads?.find(t => t.id === threadId)?.title || '';
+    const source=task || (threadId?state.data?.almaThreads?.find(t=>t.id===threadId):
+      state.data?.sessions?.find(t=>scope==='codex:'+t.id));
+    const taskTitle=source && !source.archived && !source.isIncognito && !source.incognito &&
+      !source.private && !source.privateNote && !source.isPrivate && !source.noStore && !source.hidden &&
+      !source.withdrawn && !source.outdated && source.visibility!=='private' ? source.title||'' : '';
     const events = threadId ? (state.data?.activity || []).filter(e => e.threadId === threadId) : [];
     const context = { scope, threadId, taskTitle, events, theme:state.theme, palette:state.palette, avatarSrc };
     const signature = JSON.stringify([scope, threadId, taskTitle, events, state.theme, state.palette]);

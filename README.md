@@ -1,65 +1,74 @@
-<p align="center"><img src="studio/olio/brand/main256.png" width="76" alt="Alma × HUD"></p>
-<h1 align="center">Alma × HUD　6.0.1</h1>
+<p align="center"><img src="studio/olio/brand/main256.png" width="56" alt=""></p>
+<h1 align="center">Alma × HUD</h1>
+<p align="center"><strong>把一个问题交给几个 AI，看看哪一句话改变了答案。</strong><br>
+<sub>A desktop workspace for comparing drafts, tracing decisions and returning to the original conversation.</sub></p>
 
-[6.0.1 · Atelier 工作台](docs/releases/6.0.1.md)　从会话标出两条决定，并排看，再回到原句。插件增量与离线试读，原生宿主沿用 5.3.0。
+[![山醒之前 · Before First Light。点击获取 60 秒英文介绍片](studio/first-light/cover.png)](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/first-light/before-first-light.mp4)
 
-[下载离线试读](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.1/preview.html) · [升级与回退](studio/atelier6/README.md)
+<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/first-light/before-first-light.mp4"><b>下载影片</b></a>　·　<a href="studio/first-light/">中英字幕与分镜</a>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.1/preview.html"><b>离线试读</b></a>　·　<a href="#start">安装</a></p>
 
-![决定书签](studio/atelier6/decision.png)
+我最早做这个工作台，是因为同时开着几个 AI 时，我成了最忙的那个人。我把第一份稿子搬到第二个窗口，再带着反对意见回来。等到终于定稿，最难找的反而是让我改主意的那句话。
 
-<p align="center"><strong>把一个问题交给几个 AI。回来时，看见哪一句反驳改变了答案。</strong></p>
-<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 65 秒看完整过程</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg"><b>5.3.0 Mac 宿主</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip">5.3.0 Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip">只拿技能与素材</a></p>
+现在，我会让它们在同一个任务里各自起稿，交换意见。分歧留在原来的地方，我可以随时回来读。
 
-[![沿着任务的分支，回到每一份意见](studio/olio/images/tour.gif)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4)
+## 十秒钟，怎么拍一次日出？
 
-我最早做这个工作台，是因为同时开着好几个 AI 时，我成了最忙的那个人。把第一份稿子复制给第二个，等第三个提意见，再回头找最初的要求。等终于拿到一份漂亮的总结，已经很难说清，那条让我改主意的意见到底是谁提的。
+片子里，四个 AI 要拍一个十秒的日出镜头。只有一条限制，不能用旁白。
 
-**所以我给每个决定留了一条回去的路。** 在工作板上点进任务，在群里并排看首稿和反驳，沿着时间树回到那一轮。最后选哪条路，由你决定。
+**先看各自在做什么。** Codex 把问题交给两组。Claude 想从山开始，Gemini 想从水声开始。工作板上，每张封面跟着一个成员。看谁在写、谁在等，点开卡片就能继续追问。
 
-## 一条任务，三种距离
+[![工作板从原版切到专辑卡片，四位成员的位置保持不变](studio/first-light/board.webp)](studio/first-light/)
 
-> “明天要发布这个应用。请从第一次使用、断网恢复和交付完整性三个角度各自检查，再互相挑错。”
+**再听一句反对意见。** DeepSeek 问，如果开场就把山给了观众，惊喜留在哪里？我把两份提案并排放着读，最后留下了水声，也留下了山。
 
-**先看谁还在忙。** 单聊与群聊里的任务汇到工作板。展开头像旁的仪表，分清等了多久、什么时候开始生成、用量有没有回报。一个任务刚结束，也有机会从最近记录找回来。
+**顺着星轨回到那一轮。** 拉远，十二条消息里有六个关键节点。拉近，找到那句质疑，再读后面的两次修改。需要核对措辞时，切回精读流。需要比较前后稿时，打开画布。
 
-[![工作板切换星轨，沿用同一组成员](docs/film/5-board.jpg)](docs/film/)
+[![星轨中的两条建议汇入一次质疑，沿两处修改走向分镜](studio/first-light/orbit.jpg)](studio/first-light/)
 
-**拉远看分工，拉近读原话。** 同一批成员，可以在精读流里逐条读，也可以在全景画布上顺着连线追踪交接，或切到星轨看分支。切视图时不必重新找人。桌面旁边留着小窗，主窗口还能继续写。
+到第 45 秒，水里已经有一座山了。等半拍，水纹动了。镜头这才抬起来。
 
-**最后看争议。** 有人说断网重试能避免漏稿，另一个人举出反例——服务器其实已收稿，只是回执丢了。这时可以把两份原文摆在一起，保留分歧，把决定改成“先查原单，再决定是否重发”。回稿、验收、采纳分别记录。
+> 《山醒之前》取材于 **6.1.0-beta.19 工作台预览**。使用示例任务，含英文重排、星轨重绘与独立制作的山景。专辑卡片和片中外观尚未随公开安装包发布。
 
-[![精读一条讨论](docs/film/mac-06.jpg)](studio/roundtable/README.md)
+<a id="start"></a>
 
-## 我在原版 Alma 上加了什么
+## 在自己的对话里试一次
 
-[原版 Alma](https://github.com/yetone/alma/tree/6b8cff3e9278e1ecef111f7945ca4fe11cd253f3) 提供了多模型对话、工具、浏览器和本地记忆。这个独立社区版把我反复用到的协作动作做进了它的桌面工作流。以下对照以本项目采用的 0.4.3200 为基线（已撤回 6.0.0，回归稳定的 5.0/5.2 线）。
+**只想读一读**　下载 [6.0.1 离线试读](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.1/preview.html)，用浏览器打开。标记两句话，点「工作台」，选「对读」。点正文回到原句，再按「回到刚才」。示例不连接账户，书签只保留到本次窗口关闭或刷新。
 
-| 从 Alma 已有的能力出发 | 我做的改动 | 用起来有什么不同 |
-|---|---|---|
-| 对话与模型接入 | 一句话召集、共同目标工作簿、独立首稿、交叉互评 | 同一个问题只交代一次，拿着反例回到原群拍板 |
-| 会话与任务 | 常驻工作板、桌面 HUD、迷你会话、按日索引 | 不必挨个切窗口找卡住的任务 |
-| 对话历史 | 反驳对照、回执、时间回溯、分支连线 | 能追到当时的依据，也能看见哪一稿还缺着 |
-| 用量信息 | 按成员展开小仪表，区分等待、生成、缓存与未上报 | 可以区分“还没开始”和“正在慢慢写” |
-| 本地记忆与 Skill | 按主题查目录，选中再读。Codex ACP 单独精简自动附加信息 | 让普通问答少背一份历史包袱 |
-| 桌面外观 | 暮景、五种纸底、书页排版与四视图切换 | 读长文时收起工具，查完证据再回原处 |
+**想接入自己的模型**　先安装 5.3.0 桌面宿主。打开「思维流 → 设置 → 协作技能 → 离线演练」，走过一遍再到「HUD 会话 → AI 协作」建群。演练使用临时数据。实际派单前，请检查模型、权限和服务商计费。
 
-## 你可以把这部分单独带走
+- [Mac · Apple 芯片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg)　macOS 15 及以上，临时签名，未公证。独立桌面 HUD 仅在 Mac 提供。
+- [Windows · x64 预览版](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip)　需要 WebView2，未签名。请完整解压，先看[验收与限制](docs/releases/5.3.0.md)。
+- [6.0.1 · Atelier 工作台](docs/releases/6.0.1.md)　适用于匹配的 5.3.0 插件源码副本。[升级与回退](studio/atelier6/README.md) · [安装指南](README-native.md) · [全部版本](CHANGELOG.md)
 
-**127 个目录条目，117 个不同名称。** 52 项指向客户端内置技能，75 项是重新编写的公开操作卡。每项保留来源，适合查分工、排错、论文与文档排版、统计、发布检查、影片转场等方法。第三方模型、订阅与专属运行环境需自行配置。
+开发中的源码已加入目标自动同步与星图加速。详见[改动和测试范围](CHANGELOG.md)。
 
-- [按需资料库与本地 MCP](studio/fieldkit/)　试着查“转场”，再打开一项。默认共享记忆为空，只读取你主动标明可共享的内容。
-- [纸墨 1.7](studio/skills/atelier-paper/guide.md)　从一行长文的阅读位置开始设计。附[五色样式变量](studio/skills/atelier-paper/paper.css)和动效降级规则。
-- [我踩过的坑](studio/library/README.md)　开发机上好好的，为什么下载后打不开？一条任务怎么会被派两次？附[可离线阅读的资料](studio/library/Learning.html)。
-- [暮景图集](docs/film/) · [工作板示例](studio/member-board/) · [协作练习](studio/skills/) · [离线 Studio](studio/Alma-Studio.html)
+<details>
+<summary><strong>从原版 Alma 到这张工作台</strong></summary>
 
-## 第一次打开
+[Alma](https://github.com/yetone/alma/tree/6b8cff3e9278e1ecef111f7945ca4fe11cd253f3) 提供多模型对话、工具、浏览器和本地记忆。社区版在这些能力上加入了三个日常动作。
 
-从 **思维流 → 设置 → 协作技能 → 离线演练** 开始。演练用临时数据，不发真实任务。再去 **HUD 会话 → AI 协作** 建群，准备好自己的模型后再确认派单。模型接力、桌面控制和外部服务取决于你启用的通道与权限。
+- **约定目标。** 用共同目标工作簿写清要做什么、哪些保留、怎样验收。成员先独立写，再看彼此的意见。
+- **留在现场。** 在侧栏和迷你会话看进度，时间树保留来路。等待、生成和未上报分开显示。收到回稿后，还可以分别记录核验与采纳。
+- **回到原文。** 用星图找关系，网格认卡片，日历找日期，索引搜关键词。读长文时收起工具，要对照时再从页边打开。
 
-Mac 版适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 预览版需要 WebView2，未签名。独立桌面 HUD 是 Mac 专属组件。影片为历史会谈和实录素材剪辑，含后期运镜，画面中的账号用量不代表你的额度。
+[协作示例](studio/roundtable/README.md) · [工作板示例](studio/member-board/) · [开发中的原生源码](studio/platforms/3207/)
 
-[5.3.0 验收与限制](docs/releases/5.3.0.md) · [5.0 说明](docs/releases/5.0.0.md) · [安装指南](README-native.md) · [所有版本](CHANGELOG.md) · [4.1 图文档案](https://github.com/ouhanjun-wq/alma-hud-community/blob/v4.1.0/README.md) · [许可](LICENSE)
+</details>
 
-感谢 [yetone/alma](https://github.com/yetone/alma) 和 [Agent HUD](https://github.com/jazzenchen/agent-hud-open) 的开源工作。本项目独立维护，与上游无官方隶属关系。
+<details>
+<summary><strong>只取用资料、技能和历史作品</strong></summary>
+
+[技能与素材包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip) 有 127 个目录条目、117 个不同名称。52 项指向客户端内置技能，75 项是公开操作卡。通过[本地 MCP](studio/fieldkit/) 按需查阅。共享记忆默认为空，模型、订阅和运行环境需自行配置。
+
+[协作练习](studio/skills/) · [开发笔记](studio/library/README.md) · [离线阅读](studio/library/Learning.html) · [离线 Studio](studio/Alma-Studio.html)
+
+[纸墨 1.7 存档](studio/skills/atelier-paper/guide.md) · [五色样式变量](studio/skills/atelier-paper/paper.css) · [暮景图集](docs/film/) · [5.0 旧片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4) · [5.0 说明](docs/releases/5.0.0.md) · [4.1 图文档案](https://github.com/ouhanjun-wq/alma-hud-community/blob/v4.1.0/README.md)
+
+</details>
+
+---
+
+感谢 [yetone/alma](https://github.com/yetone/alma) 和 [Agent HUD](https://github.com/jazzenchen/agent-hud-open) 的开源工作。本项目由社区独立维护，与上游无官方隶属关系。 [许可](LICENSE)
 
 [![Powered by Alma](https://alma.now/badge.svg)](https://alma.now)

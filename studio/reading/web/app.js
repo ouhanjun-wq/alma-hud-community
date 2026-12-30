@@ -1452,21 +1452,36 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     const offline = offlineBoard || data.connection?.state === 'offline';
     const rows = projectLiveBoard(data,remoteRows,new Map(),offline,Date.now()).rows;
     const task = data.tasks?.find(t => t.id === scope);
+    const forbidden=new Set();
+    const goalLabels=new Map();
+    for(const v of [...data.sessions||[],...data.almaThreads||[],...data.agents||[],...data.graph?.nodes||[],...remoteRows||[]]){
+      const keys=[v.id,v.sessionId].filter(Boolean);
+      if(v.private||v.privateNote||v.isPrivate||v.noStore||v.withdrawn||v.outdated||v.archived||v.hidden||v.incognito||v.isIncognito||v.visibility==='private'){
+        for(const k of keys)for(const alias of [k,'alma:'+k,'codex:'+k,'subagent:'+k])forbidden.add(alias);
+      }else if(v.title&&v.id)goalLabels.set(v.id,v.title);
+    }
     const relevant = rows.filter(row => {
+      if(forbidden.has(row.id)||forbidden.has(row.id.replace(/^(?:alma|codex|subagent):/,'')))return false;
+      const label=goalLabels.get(row.id)||goalLabels.get(row.id.replace(/^(?:alma|codex|subagent):/,''));
+      if(label)row.goalTitle=label;
       if (scope.startsWith('task:')) return row.room === scope || task?.sources?.includes(row.id);
       if (scope.startsWith('codex:')) return row.id === scope.slice(6);
       if (state.selectedSession) return row.id === state.selectedSession;
       return scope === 'live';
     });
     const global = scope === 'live' && !state.selectedSession;
-    window.HUDWorkbook?.showActivity?.(host, relevant, global, offline);
+    window.HUDWorkbook?.showActivity?.(host, relevant, global, offline, readGoalPlan, goalContext());
   }
   function mountGoals() {
     if(embedded||(!transport.isPanel&&state.view!=='goals'&&!goalSignature))return
     const host = document.getElementById('pane-goals');
     const { scope, threadId } = goalContext();
     const task = state.data?.tasks?.find(t => t.id === scope);
-    const taskTitle = task?.title || state.data?.almaThreads?.find(t => t.id === threadId)?.title || '';
+    const source=task || (threadId?state.data?.almaThreads?.find(t=>t.id===threadId):
+      state.data?.sessions?.find(t=>scope==='codex:'+t.id));
+    const taskTitle=source && !source.archived && !source.isIncognito && !source.incognito &&
+      !source.private && !source.privateNote && !source.isPrivate && !source.noStore && !source.hidden &&
+      !source.withdrawn && !source.outdated && source.visibility!=='private' ? source.title||'' : '';
     const events = threadId ? (state.data?.activity || []).filter(e => e.threadId === threadId) : [];
     const context = { scope, threadId, taskTitle, events, theme:state.theme, palette:state.palette, avatarSrc };
     const signature = JSON.stringify([scope, threadId, taskTitle, events, state.theme, state.palette]);

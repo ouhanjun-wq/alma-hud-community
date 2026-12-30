@@ -967,6 +967,8 @@
   const veil=make('dialog',null,'st2-panel')
   const header=make('div',null,'st2-top'),filter=make('input'),list=make('div',null,'st2-cards')
   filter.type='search';filter.placeholder='筛选当前可见记录';filter.setAttribute('aria-label','筛选当前可见记录')
+  let starField=null,starExpiry=0
+  const atlasDates=new Intl.DateTimeFormat('zh-CN'),atlasDate=ts=>Number.isFinite(+new Date(ts))?atlasDates.format(new Date(ts)):'日期未提供'
   let sort=0,records=[],cards=new Map(),q='',raf=0
   let month=0,fan=true,part=0
   const aux=make('div',null,'st2-aux')
@@ -1354,7 +1356,9 @@ function hudDial(button,select,enabled){
     if(i===pageSky||i<0||i>=pages)return
     activeKey='';pageSky=i;draw(true,true);if(focus)focusBack('.sShelf [aria-current=true]')
    }
-   for(let i=0;i<pages;i++){
+   // Keep Home/End and page changes reachable without mounting hundreds of slots.
+   const slots=pages<=21?Array.from({length:pages},(_,i)=>i):[...new Set([0,...Array.from({length:17},(_,j)=>clamp(pageSky-8,1,pages-18)+j),pages-1])]
+   for(const i of slots){
     const x=control(String(i+1).padStart(2,'0'),'sSlot',()=>turn(i,true))
     x.setAttribute('aria-label','第 '+(i+1)+' 组');x.title=all[i*limit]?.name||'没有关联会话'
     x.setAttribute('aria-current',String(i===pageSky));shelf.append(x)
@@ -1408,21 +1412,40 @@ function hudDial(button,select,enabled){
    })
    const trails=document.createElementNS('http://www.w3.org/2000/svg','svg')
    trails.setAttribute('aria-hidden','true');trails.classList.add('axTraces');body.prepend(trails)
-   let emit=skyPicking&&canMove(),seed=8671
+   let lastSize='',lastSelected=-2,emit=skyPicking&&canMove(),seed=8671
    function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
    function render(){
     if(!body.isConnected)return
     const w=body.clientWidth,h=body.clientHeight,k=Math.min(2,devicePixelRatio||1),rect=body.getBoundingClientRect()
     if(!w||!h)return
-    sky.width=Math.round(w*k);sky.height=Math.round(h*k)
-    const c=sky.getContext('2d');c.scale(k,k);seed=247
-    for(let i=0;i<Math.min(610,w*h/940);i++){
-     let x=w*rand(),y=h*rand(),size=rand()**5+.28
-     c.fillStyle='rgba(250,239,217,'+(.08+.51*rand())+')';c.beginPath();c.arc(x,y,size,0,Math.PI*2);c.fill()
-     if(i%81===0){c.fillRect(x-.35,y-3,.7,6);c.fillRect(x-3,y-.35,6,.7)}
-    }
-    trails.setAttribute('viewBox','0 0 '+w+' '+h)
+    const width=Math.round(w*k),height=Math.round(h*k)
+    const selected=dots.findIndex(n=>n.classList.contains('aActive'))
+    const size=w+'x'+h+'@'+k
+    if(!emit&&lastSize===size&&lastSelected===selected)return
     const hubs=icons.map(n=>{let p=n.firstChild.getBoundingClientRect();return [(p.left+p.width/2-rect.left)*w/rect.width,(p.top+p.height/2-rect.top)*h/rect.height]})
+    // Keep one background layer, with no chat metadata. Repaint only the links on selection.
+    if(lastSize!==size){
+      sky.width=width;sky.height=height
+      trails.setAttribute('viewBox','0 0 '+w+' '+h)
+    }
+    if(starField?.size!==size){
+      const canvas=document.createElement('canvas')
+      canvas.width=width;canvas.height=height
+      const stars=canvas.getContext('2d')
+      stars.scale(k,k);seed=247
+      for(let i=0;i<Math.min(610,w*h/940);i++){
+       let x=w*rand(),y=h*rand(),size=rand()**5+.28
+       stars.fillStyle='rgba(250,239,217,'+(.08+.51*rand())+')';stars.beginPath();stars.arc(x,y,size,0,Math.PI*2);stars.fill()
+       if(i%81===0){stars.fillRect(x-.35,y-3,.7,6);stars.fillRect(x-3,y-.35,6,.7)}
+      }
+      starField={size,canvas}
+    }
+    lastSize=size;lastSelected=selected
+    const c=sky.getContext('2d')
+    c.setTransform(1,0,0,1,0,0)
+    c.clearRect(0,0,width,height)
+    c.drawImage(starField.canvas,0,0)
+    c.scale(k,k)
     points.forEach(([x,y],i)=>{
      let ex=(.5+x)*w,ey=(.49+y)*h
      const active=dots[i].classList.contains('aActive'),set=skyGroup<0?sub[i].ai:[skyGroup]
@@ -1446,13 +1469,17 @@ function hudDial(button,select,enabled){
    }
    let raf=0
    function request(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();emit=false})}
-   body.addEventListener('pointerover',request);body.addEventListener('focusin',request)
+   const onTarget=e=>{const card=e.target.closest('.sObject');if(card&&!card.contains(e.relatedTarget instanceof Node?e.relatedTarget:null))request()}
+   body.addEventListener('pointerover',onTarget);body.addEventListener('focusin',onTarget)
    const ro=new ResizeObserver(()=>{
     if(!veil.open||!safe()||sort!==0)return
     if((list.clientWidth<680)!==slim&&list.clientWidth){if(!activeKey)activeKey=sub[0]?.id||'';seenMode=-1;draw(false,true);return}
     request()
    });ro.observe(body)
-   skyClean=()=>{ro.disconnect();cancelAnimationFrame(raf);skyClean=null}
+   clearTimeout(starExpiry)
+   skyClean=()=>{ro.disconnect();cancelAnimationFrame(raf);skyClean=null
+    clearTimeout(starExpiry);starExpiry=setTimeout(()=>{starField=null},12000)
+   }
    let startX=null
    body.onpointerdown=e=>{if(e.button===0&&!e.target.closest('button')){startX=e.clientX;body.setPointerCapture(e.pointerId)}}
    body.onpointerup=e=>{if(startX!=null&&Math.abs(startX-e.clientX)>46)turn(pageSky+(e.clientX<startX?1:-1));startX=null}
@@ -1666,10 +1693,11 @@ function hudDial(button,select,enabled){
   function draw(moving=false,reset=false){
    list.removeAttribute('aria-busy');captionHint()
    if(!safe()){veil.close();return}
-   const before=canMove()?snap():new Map()
+   if(veil.open&&sort===0)freezeThreads();else thawThreads()
+   const before=canMove()&&cards.size?snap():new Map()
    prep()
    if(reset)list.scrollTop=0
-   let data=records.filter(r=>[r.name,r.group,r.tool,...r.ai.map(i=>families[i].name)].join(' ').toLowerCase().includes(q))
+   let data=q?records.filter(r=>(r.searchKey??=[r.name,r.group,r.tool,...r.ai.map(i=>families[i].name)].join(' ').toLowerCase()).includes(q)):records.slice()
    if(sort===0)data.sort((a,b)=>a.tool.localeCompare(b.tool)||b.ts-a.ts)
    if(sort===2)data.sort((a,b)=>b.ts-a.ts)
    float.hidden=sort!==3||innerWidth<540||solo;independent.hidden=sort!==3||solo
@@ -1686,13 +1714,13 @@ function hudDial(button,select,enabled){
     if(!b){
      b=make('button',null,'st2-item')
      const title=make('b',r.name)
-     b.append(make('small',r.tool),title,make('small',r.ts?new Date(r.ts).toLocaleDateString('zh-CN'):'日期未提供'))
+     b.append(make('small',r.tool),title,make('small',r.ts?atlasDate(r.ts):'日期未提供'))
      b.title=r.name
-     b.onclick=()=>{const target=[...document.querySelectorAll('#threads button.row[data-id]')].find(x=>x.dataset.id===r.id&&x.getClientRects().length&&x.getAttribute('aria-hidden')!=='true')
+     b.onclick=()=>{thawThreads();const target=[...document.querySelectorAll('#threads button.row[data-id]')].find(x=>x.dataset.id===r.id&&x.getClientRects().length&&x.getAttribute('aria-hidden')!=='true')
        veil.close();if(target&&safe())target.click()}
      cards.set(r.id,b)
     }
-    sessionKeys.set(b,r.id);b.firstChild.textContent=r.tool;b.lastChild.textContent=r.ts?new Date(r.ts).toLocaleDateString('zh-CN'):'日期未提供';b.title=r.name;b.removeAttribute('aria-label');b.inert=false;b.classList.remove('st5-pick','aActive','sObject')
+    sessionKeys.set(b,r.id);b.firstChild.textContent=r.tool;b.lastChild.textContent=r.ts?atlasDate(r.ts):'日期未提供';b.title=r.name;b.removeAttribute('aria-label');b.inert=false;b.classList.remove('st5-pick','aActive','sObject')
     b.style.cssText='';b.style.setProperty('--tone',tint(r))
     b.onfocus=b.onpointerenter=null
     delete b.dataset.number;delete b.dataset.stamp;delete b.dataset.rank
@@ -1763,7 +1791,7 @@ function hudDial(button,select,enabled){
           el.style.setProperty('--dx',i<0||!distance?'0px':Math.sign(distance)*Math.max(0,46-Math.abs(distance)*6)+'px')
           el.classList.toggle('st5-pick',k===i)
         })
-        const r=papers[i];caption.textContent=r?new Date(r.ts).toLocaleDateString('zh-CN')+'   ／   '+r.name:''
+        const r=papers[i];caption.textContent=r?atlasDate(r.ts)+'   ／   '+r.name:''
       }
       papers.forEach((r,i)=>{
        const el=tile(r),t=papers.length===1?.5:i/(papers.length-1)
@@ -1818,7 +1846,25 @@ function hudDial(button,select,enabled){
    }else if(!data.length)list.append(make('p',q?'没有匹配项，请调整搜索词。':'没有可见记录，请先展开对应项目。'))
    present(before)
   }
+  // The modal owns interaction. Skip laying out the long sidebar on each
+  // style change, restoring it before testing a target's current visibility.
+  let frozenList=null
+  function thawThreads(){
+    if(!frozenList)return
+    const {el,value}=frozenList
+    if(el.style.contentVisibility==='hidden')el.style.contentVisibility=value
+    frozenList=null
+  }
+  function freezeThreads(){
+    const el=$('#threads')
+    if(!el||!records.length||frozenList||!('contentVisibility' in el.style))return
+    frozenList={el,value:el.style.contentVisibility}
+    el.style.contentVisibility='hidden'
+  }
+  veil.addEventListener('close',thawThreads)
+  new MutationObserver(()=>{if(!veil.open)thawThreads()}).observe(veil,{attributes:true,attributeFilter:['open']})
   function collect(){
+    thawThreads()
     const by=new Map()
     if(typeof rows!=='undefined'&&Array.isArray(rows))for(const item of rows)if(item&&item.id&&!item.private&&!item.incognito&&!item.hidden)by.set(item.id,item)
     records=Array.from(document.querySelectorAll('#threads button.row[data-id]')).filter(b=>b.getClientRects().length&&b.getAttribute('aria-hidden')!=='true').map(b=>{
