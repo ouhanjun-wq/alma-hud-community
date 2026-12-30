@@ -1,7 +1,7 @@
 <p align="center"><img src="studio/olio/brand/main256.png" width="76" alt="Alma × HUD"></p>
-<h1 align="center">Alma × HUD　5.0</h1>
+<h1 align="center">Alma × HUD　5.3.0</h1>
 <p align="center"><strong>把一个问题交给几个 AI。回来时，看见哪一句反驳改变了答案。</strong></p>
-<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 65 秒看完整过程</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-macOS-arm64.dmg"><b>下载 Mac 版</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Community-5.0.0-Windows-x64.zip">Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip">只拿技能与素材</a></p>
+<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 65 秒看完整过程</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg"><b>下载 Mac 版</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip">Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip">只拿技能与素材</a></p>
 
 [![沿着任务的分支，回到每一份意见](studio/olio/images/tour.gif)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4)
 
@@ -25,7 +25,7 @@
 
 ## 我在原版 Alma 上加了什么
 
-[原版 Alma](https://github.com/yetone/alma/tree/b4ce070aae1bc185bdd2274d4d975828ed06f9cc) 提供了多模型对话、工具、浏览器和本地记忆。这个独立社区版把我反复用到的协作动作做进了它的桌面工作流。以下对照以本项目采用的 0.4.3183 为基线。
+[原版 Alma](https://github.com/yetone/alma/tree/6b8cff3e9278e1ecef111f7945ca4fe11cd253f3) 提供了多模型对话、工具、浏览器和本地记忆。这个独立社区版把我反复用到的协作动作做进了它的桌面工作流。以下对照以本项目采用的 0.4.3200 为基线（已撤回 6.0.0，回归稳定的 5.0/5.2 线）。
 
 | 从 Alma 已有的能力出发 | 我做的改动 | 用起来有什么不同 |
 |---|---|---|
@@ -51,7 +51,7 @@
 
 Mac 版适用于 Apple 芯片、macOS 15 及以上，临时签名，未公证。Windows x64 预览版需要 WebView2，未签名。独立桌面 HUD 是 Mac 专属组件。影片为历史会谈和实录素材剪辑，含后期运镜，画面中的账号用量不代表你的额度。
 
-[5.0 验收与限制](docs/releases/5.0.0.md) · [安装指南](README-native.md) · [所有版本](CHANGELOG.md) · [4.1 图文档案](https://github.com/ouhanjun-wq/alma-hud-community/blob/v4.1.0/README.md) · [许可](LICENSE)
+[5.3.0 验收与限制](docs/releases/5.3.0.md) · [5.0 说明](docs/releases/5.0.0.md) · [安装指南](README-native.md) · [所有版本](CHANGELOG.md) · [4.1 图文档案](https://github.com/ouhanjun-wq/alma-hud-community/blob/v4.1.0/README.md) · [许可](LICENSE)
 
 感谢 [yetone/alma](https://github.com/yetone/alma) 和 [Agent HUD](https://github.com/jazzenchen/agent-hud-open) 的开源工作。本项目独立维护，与上游无官方隶属关系。
 
