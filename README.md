@@ -1,6 +1,8 @@
 <p align="center"><img src="studio/olio/brand/main256.png" width="76" alt="Alma × HUD"></p>
 <h1 align="center">Alma × HUD　6.0.1</h1>
 
+[6.1 候选版 · 尚未发布](studio/atelier61/README.md)　桌面工作板线的原生与插件源码增量。窄窗底部导航、阅读旁注、按日查看、画布工具收纳、断线状态与静态文件并发读取优化。
+
 [6.0.1 · Atelier 工作台](docs/releases/6.0.1.md)　从会话标出两条决定，并排看，再回到原句。插件增量与离线试读，原生宿主沿用 5.3.0。
 
 [下载离线试读](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.1/preview.html) · [升级与回退](studio/atelier6/README.md)

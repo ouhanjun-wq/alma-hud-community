@@ -1,0 +1,253 @@
+--- a/internal/app/view.go
++++ b/internal/app/view.go
+@@ -79,7 +79,7 @@
+ func folioPalette(dark bool) *theme.Palette {
+ 	p := theme.For(dark)
+-	ink, paper, side, raised, wash, line, quiet, accent := "#302F2B", "#FAF9F5", "#F1F0EA", "#FFFEFB", "#EDEBE4", "#DDDAD0", "#67655E", "#A3482D"
++	ink, paper, side, raised, wash, line, quiet, accent := "#2B302D", "#FAF9F4", "#F0EFE8", "#FFFEFB", "#E6EBE4", "#DBDCD3", "#616861", "#235E55"
+ 	if dark {
+-		ink, paper, side, raised, wash, line, quiet, accent = "#EEECE6", "#272725", "#20201E", "#30302D", "#363632", "#484742", "#B8B6AD", "#E99B7C"
++		ink, paper, side, raised, wash, line, quiet, accent = "#F4F0E7", "#202522", "#191E1C", "#272E2A", "#303D38", "#414B46", "#B7BDB4", "#A4D8C4"
+ 	}
+ 	p.Background, p.Foreground = ui.Hex(paper), ui.Hex(ink)
+--- a/internal/app/olio.go
++++ b/internal/app/olio.go
+@@ -20,25 +20,25 @@
+ var olioPalette = func() *theme.Palette {
+ 	p := folioPalette(true)
+-	p.Foreground = ui.Hex("#FAF5ED")
+-	p.Background = ui.Hex("#241F1C")
++	p.Foreground = ui.Hex("#F4F0E7")
++	p.Background = ui.Hex("#202522")
+ 	p.Card = ui.Hex("#AEA391").Alpha(.17)
+ 	p.SidebarAccent = ui.Hex("#FFF6DF").Alpha(.13)
+ 	p.SidebarAccFg = p.Foreground
+-	p.CodeBlockBg = ui.Hex("#655E55").Alpha(.32)
++	p.CodeBlockBg = ui.Hex("#29332E").Alpha(.98)
+ 	p.Sel = ui.Hex("#FFE6BD").Alpha(.17)
+ 	p.Ring = ui.Hex("#EAD3A8")
+ 	p.Input = ui.Hex("#FFEBCD").Alpha(.2)
+-	p.Sidebar = ui.Hex("#2C2925").Alpha(.49)
+-	p.Popover = ui.Hex("#332D29")
+-	p.MutedForeground = ui.Hex("#D2C9BD")
+-	p.Muted = ui.Hex("#463E37")
+-	p.Primary = ui.Hex("#F1CF97")
++	p.Sidebar = ui.Hex("#191E1C").Alpha(.75)
++	p.Popover = ui.Hex("#272E2A")
++	p.MutedForeground = ui.Hex("#C1CCC5")
++	p.Muted = ui.Hex("#303D38")
++	p.Primary = ui.Hex("#A4D8C4")
+ 	p.PrimaryForeground = ui.Hex("#211C19")
+-	p.ChatUserBg = ui.Hex("#51453A").Alpha(.84)
++	p.ChatUserBg = ui.Hex("#34453E").Alpha(.98)
+ 	p.ChatUserFg = p.Foreground
+ 	p.Border = ui.Hex("#F3DCBE").Alpha(.17)
+ 	p.CardEdge = p.Border
+ 	p.SidebarBorder = p.Border
+-	p.ComposerBg = ui.Hex("#E4DCCA").Alpha(.115)
++	p.ComposerBg = ui.Hex("#303B35").Alpha(.97)
+ 	return p
+ }()
+--- a/internal/app/mainpane.go
++++ b/internal/app/mainpane.go
+@@ -59,5 +59,9 @@
+ 					rect.W -= 2
+ 					rect.H -= 2
+-					pt.Fill(rect, ui.Hex("#161619").Alpha(float32(a.olio.depth-11)/100), 15)
++					if a.current != "" {
++						pt.Fill(rect, p.Background, 15)
++					} else {
++						pt.Fill(rect, p.Background.Alpha(max(.48, float32(a.olio.depth)/100)), 15)
++					}
+ 				}
+ 			})
+@@ -168,6 +172,6 @@
+ 		// much again below as above the logo (composer_expand.go).
+ 		a.cmp.expand.free = max(0, 2*(logo.LayoutBounds().Y-host.LayoutBounds().Y)) + .01
+-		a.mpHeroFade(c, ui.Text(c, i18n.T("main.heroTitle", "Where shall we begin?")).Font(theme.FontSerif).FontSize(29.25).FontWeight(600).
+-			LineHeight(32.5/29.25).LetterSpacing(-0.73).TextColor(p.Foreground).Margin(19.5, 0, 0, 0))
++		a.mpHeroFade(c, ui.Text(c, i18n.T("main.heroTitle", "Where shall we begin?")).Font(theme.FontSerif).FontSize(31).FontWeight(550).
++			LineHeight(32.5/29.25).LetterSpacing(-0.2).TextColor(p.Foreground).Margin(19.5, 0, 0, 0))
+ 		a.mpHeroFade(c, ui.Text(c, i18n.T("main.heroSubtitle", "An idea, a half-thought, a paste — Alma takes it from there.")).
+ 			FontSize(textSm).LineHeight(lhSm).TextColor(p.MutedForeground).Margin(9.7, 0, 0, 0))
+@@ -175,7 +179,20 @@
+ 		// there is room, narrower with the window. A fixed Width(494) kept
+ 		// the composer at 494 in a narrow window, past the pane's edge.
+-		a.mpHeroFade(c, ui.Column(c).WidthPercent(100).MaxWidth(494).MinWidth(0).Margin(26, 0, 0, 0)).Children(func() {
++		a.mpHeroFade(c, ui.Column(c).WidthPercent(100).MaxWidth(606).MinWidth(0).Margin(26, 0, 0, 0)).Children(func() {
+ 			a.composer(c, p, true)
+ 		})
++		if !a.qwQuickChat() && a.rc.parent == nil && !webBuild && !a.ux34DockBuilding() {
++			launch := ui.ButtonBase(c.Key("atelier-home")).KeepFocus().AlignItems(ui.Center).Gap(7).Margin(14, 0, 6, 0).Padding(7, 14).Radius(18).Border(1, p.Border).Background(p.Card).Label("打开工作台")
++			if launch.Hovered() {
++				launch.Background(p.Muted)
++			}
++			launch.Children(func() {
++				ui.Icon(c, hudIconSVG).Size(16, 16).TextColor(p.Primary)
++				ui.Text(c, "打开工作台").FontSize(13).TextColor(p.Foreground)
++			})
++			if launch.Clicked() {
++				a.navigate(hudRoute)
++			}
++		}
+ 		a.a1HomeSuggestions(c, p) // a1_main.go
+ 		a.cvNoModelCTA(c, p)      // chatview_home.go: no usable model guidance
+--- a/internal/app/hud_state.go
++++ b/internal/app/hud_state.go
+@@ -110,5 +110,5 @@
+ 	st.consoleLoading = true
+ 	go func() {
+-		target := st.mgr.ConsoleURL(url.Values{"tab": {"flow"}})
++		target := st.mgr.ConsoleURL(url.Values{"tab": {"hudchat"}, "atelier": {"1"}})
+ 		w.Update(func() {
+ 			if st.closed {
+--- a/internal/app/hud_page.go
++++ b/internal/app/hud_page.go
+@@ -17,6 +17,6 @@
+ 	// its selection. The button is still reachable by keyboard.
+ 	b := ui.ButtonBase(c.Key("hud-nav-btn")).KeepFocus().
+-		FillWidth().Height(34).Margin(2, 8, 2, 8).Padding(0, 8, 0, 8).
+-		Radius(8).Gap(6).AlignItems(ui.Center).
++		FillWidth().Height(40).Margin(4, 8, 4, 8).Padding(0, 8, 0, 8).
++		Radius(12).Gap(9).AlignItems(ui.Center).
+ 		Label("HUD 工作台")
+ 	if p == olioPalette {
+@@ -34,5 +34,5 @@
+ 	b.Children(func() {
+ 		quadMark(c, 23, a.quad.sideAt, qIdle).PassThrough()
+-		ui.Text(c, "HUD 工作台").FontSize(textSm).LineHeight(lhSm).TextColor(fg)
++		ui.Text(c, "工作台").FontWeight(600).FontSize(14).LineHeight(lhSm).TextColor(fg)
+ 		ui.Spacer(c)
+ 		st := a.hudState().mgr.Status()
+@@ -41,5 +41,9 @@
+ 			dot = ui.RGB(31, 122, 82)
+ 		}
+-		ui.Box(c).Size(6, 6).Radius(3).Background(dot)
++		tip := "等待连接"
++		if st.Connected {
++			tip = "本机工作台已连接"
++		}
++		ui.Box(c).Size(7, 7).Radius(4).Background(dot).Tooltip(tip)
+ 	})
+ 	if b.Clicked() {
+@@ -56,5 +60,5 @@
+ 		}
+ 		toggle := ui.ButtonBase(c.Key("hud-chat-toggle")).KeepFocus().
+-			FillWidth().Height(28).Margin(2, 8, 2, 8).Padding(0, 8, 0, 8).
++			FillWidth().Height(33).Margin(1, 8, 6, 8).Padding(0, 8, 0, 8).
+ 			Radius(8).AlignItems(ui.Center).Label(label).Disabled(!enabled)
+ 		if enabled && (toggle.Hovered() || st.chatOpen) {
+@@ -66,4 +70,5 @@
+ 		}
+ 		toggle.Children(func() {
++			ui.Icon(c, olioEdge).Size(15, 15).TextColor(fg).MarginEnd(9)
+ 			ui.Text(c, label).FontSize(textSm).LineHeight(lhSm).TextColor(fg)
+ 		})
+@@ -86,5 +91,5 @@
+ 			a.cvPageBack(c, p)
+ 			ui.Icon(c, hudIconSVG).Size(14, 14).TextColor(p.Foreground)
+-			ui.Text(c, "Alma × HUD 统一工作台").FontSize(textSm).LineHeight(lhSm).TextColor(p.Foreground)
++			ui.Text(c, "工作台").FontSize(textSm).LineHeight(lhSm).TextColor(p.Foreground)
+ 			ui.Spacer(c)
+ 			edgeBtn := ui.ButtonBase(c.Key("hud-edge-toggle")).Padding(3, 8, 3, 8).Radius(6).
+@@ -206,7 +211,7 @@
+ 	ui.Column(c.Key("hud-offline")).Grow(1).FillWidth().MinHeight(0).Padding(12).
+ 		Justify(ui.Center).AlignItems(ui.Center).Gap(8).Children(func() {
+-		label := "HUD 实时引擎尚未连接"
++		label := "暂时连不上工作台，聊天仍可使用"
+ 		if st.consoleLoading {
+-			label = "正在连接 HUD…"
++			label = "正在连接本机工作台…"
+ 		} else if st.consoleFailed {
+ 			label = "HUD 页面无法打开"
+--- a/internal/app/olio_hud.go
++++ b/internal/app/olio_hud.go
+@@ -61,5 +61,5 @@
+ }
+ 
+-var olioReturn = lucide(`<rect x="3.25" y="3.25" width="17.5" height="17.5" rx="6.5"/><path d="m9 9 6 6m0-6-6 6"/>`)
++var olioReturn = lucide(`<path d="M20 12H4m6-6-6 6 6 6"/>`)
+ var olioPast = lucide(`<path d="M17 4h2a2 2 0 0 1 2 2v11"/><rect x="4" y="7" width="13.5" height="14" rx="4"/><path d="M8 11h5m-5 4h3"/>`)
+ var olioFuture = lucide(`<path d="M7 20H5a2 2 0 0 1-2-2V7"/><rect x="6.5" y="3" width="13.5" height="14" rx="4"/><path d="M10 10h6m-3-3v6"/>`)
+--- a/internal/app/composer.go
++++ b/internal/app/composer.go
+@@ -84,5 +84,5 @@
+ 		fb = ui.Rect{} // in the messages' column (mainpane.go): clear of the window's corner
+ 	}
+-	formR := n1ConcentricRadius(c, fb, 18.875)
++	formR := n1ConcentricRadius(c, fb, 21)
+ 	form.Radius(formR)
+ 	if !sideDock {
+@@ -118,5 +118,12 @@
+ 	// No shadow: its hairline border parts it from the chat (a grey
+ 	// smudge under it read as dirt on a light window).
+-	form.Transition(colorFade(150 * time.Millisecond))
++	if !dragOver && (p == olioPalette || p == folioLight || p == folioDark) {
++		if busy {
++			form.Border(1, p.Primary.Alpha(.7))
++		} else if len(text) > 0 {
++			form.Border(1, p.Primary.Alpha(.42))
++		}
++	}
++	form.Transition(colorFade(180 * time.Millisecond))
+ 	w3Composer(form)                   // w3_retro.go: the textarea is the retro field
+ 	z6rComposerDrag(form, p, dragOver) // z6: keep the drop tint (z6r_chrome.go)
+@@ -420,5 +427,5 @@
+ 			}
+ 		}
+-		bar := ui.Row(c.Key("cmp-toolbar")).Height(29.3).Margin(3.225, 0, 3.225, 0).Padding(0, 4.9, 0, a.cgToolbarPadL(3.3)).Gap(3.2).AlignItems(ui.Center) // cg_align.go
++		bar := ui.Row(c.Key("cmp-toolbar")).Height(33).Margin(4, 0, 5, 0).Padding(0, 4.9, 0, a.cgToolbarPadL(3.3)).Gap(3.2).AlignItems(ui.Center) // cg_align.go
+ 		// @container/toolbar: the model's label shows from @xl up, told by
+ 		// the toolbar's width in the frame before (0 on the first frame).
+@@ -675,5 +682,5 @@
+ // tip, when given, is the tooltip where it differs from the aria label.
+ func (a *App) cmpSubmitButton(c *ui.Context, p *theme.Palette, status string, disabled bool, label string, fn func(), tip ...string) {
+-	b := ui.ButtonBase(c).Size(26, 26).Radius(13).Justify(ui.Center).AlignItems(ui.Center).Label(label).Disabled(disabled)
++	b := ui.ButtonBase(c).Size(31, 31).Radius(16).Justify(ui.Center).AlignItems(ui.Center).Label(label).Disabled(disabled)
+ 	// m3: PromptInputSubmit has no disabled:opacity-50; bg-muted + /60 icon is the whole look
+ 	b.M3DisabledUndimmed()
+--- a/internal/app/msg_classic_prose.go
++++ b/internal/app/msg_classic_prose.go
+@@ -45,21 +45,21 @@
+ 		th.FontSize = 16
+ 	}
+-	th.LineHeight = 1.64
++	th.LineHeight = 1.73
+ 	if p.Dark {
+-		th.LineHeight = 1.69
++		th.LineHeight = 1.78
+ 	}
+ 	if a.msgUI.folioNarrow {
+ 		th.LineHeight = 27.0 / 16
+ 	}
+-	th.BlockSpacing = .82
++	th.BlockSpacing = .90
+ 	th.ListItemPadding = .19
+ 	th.StrongWeight = 600
+ 	th.Text = p.Foreground.Alpha(.94)
+-	th.QuoteBar = p.MutedForeground.Alpha(.48)
++	th.QuoteBar = p.Primary.Alpha(.65)
+ 	th.QuotePadding = .82
+ 	th.TableFontSize = 14. / th.FontSize
+ 	th.TableHeaderSize = 13. / th.FontSize
+ 	th.TableCellPadding = [2]float32{.65, .5}
+-	th.TableLineHeight = 1.55
++	th.TableLineHeight = 1.64
+ 	th.CodeBlockPadding = 14. / th.FontSize
+ 	th.CodeLineHeight = 1.6
+--- a/internal/app/settings_grid.go
++++ b/internal/app/settings_grid.go
+@@ -32,9 +32,9 @@
+ 	sgHeaderPadY = 13  // the section header's top and bottom (its title is swTitleLH tall)
+ 
+-	sgCardGap  = 16 // one card, section or page-level block → the next
+-	sgTitleGap = 6  // a section title → its card
++	sgCardGap  = 20 // one card, section or page-level block → the next
++	sgTitleGap = 9  // a section title → its card
+ 	sgCardPadX = 14 // a card's edge → its text and controls, both sides: Magpie's .row.pref
+-	sgCardPadY = 12 // a card's edge → its first and last line
+-	sgRadius   = 12 // a card's corners (and a row's hover fill): Magpie's .list
++	sgCardPadY = 14 // a card's edge → its first and last line
++	sgRadius   = 15 // a card's corners (and a row's hover fill): Magpie's .list
+ 	sgRule     = 1  // a card's border and the hairline between its rows
+ 
