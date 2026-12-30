@@ -1,7 +1,14 @@
 <p align="center"><img src="studio/olio/brand/main256.png" width="76" alt="Alma × HUD"></p>
-<h1 align="center">Alma × HUD　5.3.0</h1>
+<h1 align="center">Alma × HUD　6.0.1</h1>
+
+[6.0.1 · Atelier 工作台](docs/releases/6.0.1.md)　从会话标出两条决定，并排看，再回到原句。插件增量与离线试读，原生宿主沿用 5.3.0。
+
+[下载离线试读](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.1/preview.html) · [升级与回退](studio/atelier6/README.md)
+
+![决定书签](studio/atelier6/decision.png)
+
 <p align="center"><strong>把一个问题交给几个 AI。回来时，看见哪一句反驳改变了答案。</strong></p>
-<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 65 秒看完整过程</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg"><b>下载 Mac 版</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip">Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip">只拿技能与素材</a></p>
+<p align="center"><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4">▶ 65 秒看完整过程</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg"><b>5.3.0 Mac 宿主</b></a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip">5.3.0 Windows 预览版</a>　 ·　 <a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-Fieldkit-5.0.zip">只拿技能与素材</a></p>
 
 [![沿着任务的分支，回到每一份意见](studio/olio/images/tour.gif)](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4)
 

@@ -1,8 +1,8 @@
 {
   "id": "hud-suite",
   "name": "Alma × HUD 三合一工作台",
-  "version": "3.6.0-community.2.1",
-  "description": "Alma 社区工作台 · 本地任务群聊、会话历史、思维流、时间树、用量、军团与目标工作簿",
+  "version": "6.0.1",
+  "description": "Atelier 6.0 · 决定书签、阅读工作台、视图导航与原位回程",
   "author": {
     "name": "Alma HUD Trinity"
   },
@@ -77,10 +77,12 @@
     ],
     "commands": [
       {
-        "id": "edgeStatistics", "title": "桌面 HUD · 用量与会话"
+        "id": "edgeStatistics",
+        "title": "桌面 HUD · 用量与会话"
       },
       {
-        "id": "edgeSettings", "title": "桌面 HUD · 外观与位置"
+        "id": "edgeSettings",
+        "title": "桌面 HUD · 外观与位置"
       },
       {
         "id": "togglePanel",

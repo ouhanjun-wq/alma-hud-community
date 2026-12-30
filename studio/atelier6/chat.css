@@ -1,0 +1,24 @@
+body[data-at6] #body .msg .meta{font-variant-numeric:tabular-nums;align-items:center;flex-wrap:wrap}
+body[data-at6] #body .msg .meta button.at6-pin{
+ display:inline-grid!important;place-items:center;width:32px;height:32px;min-width:32px;border:0;border-radius:9px;background:var(--paper);color:var(--text);padding:0;opacity:1;cursor:pointer
+}
+body[data-at6] #body .msg .meta button.at6-pin:is(:hover,:focus-visible){outline:2px solid var(--text);outline-offset:1px}
+body[data-at6] #body .at6-pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.7;pointer-events:none}
+body[data-at6] #body .at6-pin[aria-pressed=true] svg{fill:currentColor}
+body[data-at6] #body .msg.at6-land .bubble{outline:2px solid var(--text)!important;outline-offset:3px}
+body[data-at6] #body .msg .prose{line-break:strict;overflow-wrap:anywhere;font-kerning:normal;letter-spacing:normal}
+body[data-at6] #body .msg .prose :is(pre,code){font-family:ui-monospace,Menlo,monospace;font-variant-ligatures:none}
+body[data-at6=book] #body .msg .bubble{background:var(--paper)!important;color:var(--text)!important;backdrop-filter:none!important;border-radius:13px}
+body[data-at6=book] #body .msg .bubble .prose,body[data-at6=book] #body .msg .bubble .prose :is(p,li,blockquote){
+ font:400 clamp(16px,1.45vw,18px)/1.78 Charter,Georgia,"Songti SC","Source Han Serif SC",serif!important;color:var(--text)!important;max-width:35em
+}
+body[data-at6=book] #body .msg .prose p+p{margin-block-start:.94em}
+body[data-at6=compact] #body .msg .bubble .prose,body[data-at6=compact] #body .msg .bubble .prose p{font:400 14px/1.52 -apple-system,"PingFang SC",sans-serif!important}
+body[data-at6=compact] #body .msg{margin-block:6px!important}
+body[data-at6] #threads .row:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+body[data-at6]:is(.locked,.protected,.covered,.shielded) .at6-pin{display:none!important}
+body[data-at6=book][data-olio] #body .msg .bubble{--text:#faf2e5;--paper:#292823}
+body[data-at6=book] #body .msg .prose p{margin-bottom:.65em}
+body[data-at6=book] #body .msg .prose p:last-child{margin-bottom:0}
+body[data-at6] #body .msg .meta button.at6-pin{background:transparent;color:inherit}
+body[data-at6] #body .msg .meta button.at6-pin[aria-pressed=true]{background:var(--text);color:var(--paper)}

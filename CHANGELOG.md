@@ -1,5 +1,8 @@
 # Alma × HUD 更新报告
 
+[6.0.1 · Atelier 工作台](docs/releases/6.0.1.md)　从会话标出两条决定，并排看，再回到原句。插件增量与离线试读，原生宿主沿用 5.3.0。
+
+
 [回到项目首页](README.md)　·　[下载最新版本](https://github.com/ouhanjun-wq/alma-hud-community/releases/latest)
 
 选择版本号，查看功能变化、操作路径、可复验的步骤、已知限制和对应附件。日期按 UTC 排列。1.0.0 和 2.0 依据仓库历史整理，其余各版均有独立发布页。没有发布记录的版本号不补造。

@@ -7,7 +7,7 @@ BASE='35083d67fe34d9ebcef2f5e641c583896340c670'
 URL='https://github.com/yetone/alma.git'
 def git(path,*args):
     return subprocess.check_output(['git','-c','core.hooksPath=/dev/null','-C',str(path),*args],
-        env=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_OPTIONAL_LOCKS='0'))
+        env=dict(os.environ,GIT_CEILING_DIRECTORIES=str(Path(path).resolve().parent),GIT_TERMINAL_PROMPT='0',GIT_OPTIONAL_LOCKS='0'))
 def check(ok,why):
     if not ok:raise SystemExit(why)
 def verify():
