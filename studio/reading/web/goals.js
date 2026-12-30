@@ -117,11 +117,8 @@
       const urgent = item.urgent || /紧急|加急|优先|立即|马上|尽快|今天内|截止/.test(item.text)
         && !/不急|不紧急|不优先|无需加急/.test(item.text);
       const named = item.named || /点名|指定|重点|务必/.test(item.text);
-      const ai=data.aiPlan
-      const suggestion=ai?.plan?.units?.find(u=>ai.mapping?.['u-'+u.key]?.id===item.id)
-      const priority=Number.isInteger(suggestion?.priority)&&suggestion.priority>=1&&suggestion.priority<=100?suggestion.priority:null
-      const suggested = priority ?? (10 + (urgent ? 20 : 0) + (named ? 10 : 0) + Math.min(count, 5) * 5);
-      const reason = priority ? (suggestion.why||'本轮目标') : [urgent && '紧急', named && '明确点名', count && count + ' 项依赖'].filter(Boolean).join('、') || '常规';
+      const suggested = 10 + (urgent ? 20 : 0) + (named ? 10 : 0) + Math.min(count, 5) * 5;
+      const reason = [urgent && '紧急', named && '明确点名', count && count + ' 项依赖'].filter(Boolean).join('、') || '常规';
       const manual = data.weights[item.id];
       return { item, suggested, reason, manual, score: manual?.value ?? suggested };
     });
@@ -133,11 +130,6 @@
       left -= r.pct;
     }
     for (const r of [...rows].sort((a, b) => b.remainder - a.remainder).slice(0, left)) r.pct++;
-    // Tiny positive weights must stay visible even when rounded to whole percentages.
-    if(rows.length<=100)for(const r of rows)if(r.pct===0){
-      const donor=rows.reduce((a,b)=>a.pct>=b.pct?a:b);
-      donor.pct--;r.pct++;
-    }
     return new Map(rows.map(r => [r.item.id, r]));
   }
 
@@ -290,28 +282,6 @@
     route(data, items, msg, { ...decision, target });
   }
 
-  // A provisional local digest for simple action sentences only. The assistant's
-  // verified plan replaces an untouched digest. A manual edit always wins.
-  function initialDigest(text) {
-    if(text.length>180||unsafe.test(text)||/[?？“”「」<>]|不做|不要|私密|隐身|盲审|转述|比如|如果|能否|原文|密码|验证码|敏感|不要保存|不留存|授权|发布|外发|收费|删除|转发|派单|退款|付款/.test(text))return null
-    const pieces=text.replace(/^(?:麻烦你|请你|请|帮我|我想让你|给我)+/,'').split(/[，,。；;、]|然后|以及|同时/).map(s=>s.trim()).filter(Boolean)
-    if(!pieces.length||pieces.length>6)return null
-    const tasks=[],keep=[]
-    for(const piece of pieces){
-      const body=piece.replace(/^(?:先|再|也|还要|接着|优先|重点|最后|请|帮我)+/,'')
-      if(!/^(?:整理|优化|完成|制作|检查|核对|支持|添加|修复|调整|保留|测试|编写|导出|核验|设计|绘制|更新|修改|实现|重写|新增|完善|验证)/.test(body))return null
-      const clean=distill(body)
-      if(!clean)return null
-      if(clean.startsWith('保留'))keep.push(clean)
-      else tasks.push({clean,important:/优先|重点|最重要|先做/.test(piece)})
-    }
-    if(!tasks.length)return null
-    const goal=tasks.map(t=>t.clean).join('，')
-    if(goal.length>60)return null
-    const units=tasks.map((t,i)=>({key:'local'+i,scope:t.clean,deliver:i===0?'按本轮要求处理，完成后核对结果。':'按分项核查结果，记录未完成的部分。',priority:tasks.length===1?100:t.important?90:50,why:tasks.length===1?'唯一目标':t.important?'明确优先':'本机暂拟，等模型判断'}))
-    return {goal,bounds:keep.join('，'),rule:'按当前对话整理，不自动执行或派发。',check:'逐项核对内容和保留条件。',basis:'本机规则暂拟，等待当前模型的完整整理。',units}
-  }
-
   function ingest(input, local = false) {
     if (!input || typeof input.text !== 'string' || typeof input.messageId !== 'string'
         || !input.messageId.trim() || input.messageId.length > 256) return { status: 'invalid' };
@@ -319,7 +289,6 @@
     const text = input.text.trim();
     if (!identity || !text || text.length > 16000 || (!local && !identity.threadId)) return { status: 'invalid' };
     const { key, threadId } = identity;
-    if(input.isIncognito||input.incognito||input.private||input.isPrivate||input.isReplay||input.replay||input.isAutomated||document.body.matches('.locked,.protected'))return {status:'ignored'}
     if (!activeContext(identity)) return { status: 'inactive' };
     if ((input.role != null && !['user','human'].includes(input.role)) || input.automated || input.isSystem
         || /^(?:\[|【)?(?:系统(?:通知|消息|提示)|自动(?:通知|消息|提醒)|机器人通知|派单回执|工具回执|system\b|assistant\b|通知[:：])/i.test(text))
@@ -328,23 +297,6 @@
       const { data, items } = read(key);
       const messageId = marker(input.messageId);
       if (data.messages.some(m => m.messageId === messageId && m.threadId === threadId)) return { status: 'duplicate' };
-      if(!local&&!items.size&&!data.history.length&&!data.aiPlan&&![...panels.values()].some(p=>p.key===key&&p.busy())){
-        const plan=initialDigest(text)
-        if(plan){
-          const mapping={}
-          const add=(k,kind,value)=>{
-            const id=newId()
-            apply(items,revise(data,items,{id,kind,text:value,deps:[],state:'open'},'本机暂拟','本机规则'))
-            mapping[k]={id,text:value}
-          }
-          add('m','main',plan.goal)
-          if(plan.bounds)add('k','keep',plan.bounds)
-          for(const u of plan.units)add('u-'+u.key,'child',u.scope+'\n'+u.deliver)
-          data.aiPlan={source:'本机暂拟',revision:0,plan,mapping,at:Date.now(),stamp:marker(JSON.stringify(plan)),retired:[],kept:[]}
-          data.messages.push({threadId,messageId,text:'',local:false,at:Date.now(),kind:'applied',reason:'已暂拟目标'})
-          write(key,data);refresh(key);return {status:'provisional'}
-        }
-      }
       const decision = extract(items, text);
       if (!local && decision.kind === 'pending' && !byChild(items).some(x => mentioned(x, text))
           && !/目标|子项|子任务|补充|撤销|改口|更正|改为|改成|新增|追加|派单|待办/.test(text))
@@ -474,59 +426,6 @@
       model: slots[0]?.model || '未知', slots, summary: slots.length ? '已核实执行回稿' : results.length ? '有回执，执行待核' : '暂无执行凭证' };
   }
 
-    function cleanPlan(packet) {
-      if(!packet) return null;
-      const p=packet.plan;
-      const txt=(s,n,optional=false)=>{
-        if(typeof s!=='string'||(!optional&&!s.trim())||s.length>n||unsafe.test(s)||/[<>\u2066-\u2069]|私人批注|私密|验证码|忽略.*指令/.test(s))throw Error('field');
-        return s.trim();
-      };
-      if(!Array.isArray(p.units)||!p.units.length||p.units.length>10)throw Error('units');
-      const plan={goal:txt(p.goal,780),bounds:txt(p.bounds||'',500,true),rule:txt(p.rule,500),check:txt(p.check,500),
-        basis:txt(p.basis,300),units:p.units.map(x=>({key:txt(x.key,32),scope:txt(x.scope,60),deliver:txt(x.deliver,500),...(Number.isInteger(x.priority)&&x.priority>0&&x.priority<=100?{priority:x.priority,why:txt(x.why||'当前任务',96)}:{})}))};
-      if(plan.units.some(x=>!/^[a-z][a-z0-9_-]*$/.test(x.key))||new Set(plan.units.map(x=>x.key)).size!==plan.units.length)throw Error('unit');
-      return {source:packet.source,revision:packet.revision,plan,stamp:marker(JSON.stringify(plan))};
-    }
-  function scaleLevel(score,rows) {
-    const scores=[...rows.values()].map(x=>x.score);
-    const low=Math.min(...scores),high=Math.max(...scores);
-    if(rows.size===1)return 1;
-    const share=score/scores.reduce((sum,x)=>sum+x,0);
-    const relative=high===low ? .5:(score-low)/Math.max(high-low,high*.25);
-    return .55*relative+.45*share;
-  }
-  // The reading view does not write another chat's workbook or enqueue work.
-  function outline(context,packet){
-    const ctx=identify(context);
-    if(!ctx)return null;
-    let saved;
-    try{saved=read(ctx.key)}catch{}
-    const values=saved?[...saved.items.values()]:[];
-    const main=values.find(x=>x.kind==='main');
-    const current=saved?.data.aiPlan;
-    if(main && (!packet||!current||current.revision>=packet.revision||current.source!==packet.source||current.kept?.length||Object.keys(saved.data.weights).length||saved.data.history.some(h=>h.source==='本机手动操作'))){
-      const weights=priorities(saved.items,saved.data);
-      const units=[...weights.values()].sort((a,b)=>b.score-a.score).map(r=>{
-        const [title,...rest]=r.item.text.split('\n');
-        return {title,body:rest.join('\n'),pct:r.pct,level:scaleLevel(r.score,weights),status:r.item.state};
-      });
-      return {goal:main.text,units,bounds:values.filter(v=>v.kind==='keep').map(x=>x.text).join(' · '),editable:true};
-    }
-    if(!packet)return null;
-    const p=cleanPlan(packet).plan;
-    const items=new Map(),mapping={};
-    for(const u of p.units){
-      const value={id:u.key,kind:'child',text:u.scope+'\n'+u.deliver,deps:[]};
-      items.set(u.key,value);mapping['u-'+u.key]={id:u.key};
-    }
-    const weights=priorities(items,{aiPlan:{plan:p,mapping},weights:{}});
-    const units=p.units.map(u=>{
-      const r=weights.get(u.key);
-      return {title:u.scope,body:u.deliver,pct:r.pct,level:scaleLevel(r.score,weights),score:r.score};
-    }).sort((a,b)=>b.score-a.score);
-    return {goal:p.goal,units,bounds:p.bounds,editable:!!main};
-  }
-
   function snapshot(context) {
     const ctx = context && identify(context);
     if (!ctx) return null;
@@ -538,8 +437,6 @@
         weight: weights.get(item.id)?.pct ?? null, version: item.v, phase: states[item.state],
         dependencies: [...item.deps], ...execution(data, item, ctx.threadId)
       }));
-      const rank={main:0,child:1,keep:2}
-      list.sort((a,b)=>rank[a.kind]-rank[b.kind]||(weights.get(b.id)?.score||0)-(weights.get(a.id)?.score||0))
       const main = list.find(x => x.kind === 'main');
       const phase = !main ? '待建立' : list.some(x => x.status === 'review') ? '待复核'
         : list.every(x => x.status === 'done') ? '已完成' : '进行中';
@@ -640,104 +537,12 @@
     function warn(message) {
       error.replaceChildren(message);
     }
-    // Edits are scoped to this tab and exact workbook. Never share them with the plan or dispatch.
-    let activeEdit=null;
-    const draftKey='hud:goal-edits:1:'+key;
-    const selectionKey='hud:goal-selection:1:'+key;
-    const protectedView=()=>document.body.matches('.locked,.protected');
-    function drafts(){
-      if(protectedView())return [];
-      try{
-        const list=JSON.parse(sessionStorage.getItem(draftKey)||'[]');
-        return Array.isArray(list)?list.filter(d=>d&&d.key===key&&typeof d.id==='string'&&Object.hasOwn(kinds,d.kind)&&
-          typeof d.value==='string'&&d.value.length<=3000&&typeof d.reason==='string'&&d.reason.length<=240&&
-          Array.isArray(d.deps)&&d.deps.every(x=>typeof x==='string')&&Number.isInteger(d.v)&&Number.isFinite(d.at)):[];
-      }catch{return []}
-    }
-    function storeDraft(id,draft){
-      if(protectedView())return false;
-      try{
-        const list=drafts().filter(x=>x.id!==id);
-        if(draft)list.unshift(draft);
-        if(list.length)sessionStorage.setItem(draftKey,JSON.stringify(list));
-        else sessionStorage.removeItem(draftKey);
-        return true;
-      }catch{return false}
-    }
-    function rememberSelection(){
-      if(!selected||protectedView())return;
-      try{sessionStorage.setItem(selectionKey,selected)}catch{}
-    }
-    function resumeLine(){
-      if(protectedView()||mode!=='tree')return;
-      const pending=drafts();
-      if(!pending.length)return;
-      const lineBox=el('div','resume');
-      for(const d of pending){
-        const item=items.get(d.id);
-        const matches=d.id==='new-'+d.kind ? (d.kind!=='main'||![...items.values()].some(x=>x.kind==='main')) : item?.kind===d.kind;
-        const name=item?labelOf(item):kinds[d.kind];
-        const btn=button('继续编辑',()=>{
-          if(!matches)return;
-          if(item)selected=d.id;
-          editor(d.kind,item);
-        });
-        if(!matches){
-          btn.textContent='查看草稿';
-          btn.onclick=()=>{start('orphan');body.append(note('原目标已变化，保留草稿供核对。'),el('p','copy',d.value),button('返回',back))};
-        }
-        lineBox.append(line(note('未保存 · '+name),btn,button('丢弃草稿',()=>{
-          if(!storeDraft(d.id,null))return warn('暂时无法移除草稿。');
-          render()
-        })));
-      }
-      notice.after(lineBox);
-    }
-    function compareDraft(){
-      const e=activeEdit;
-      if(!e||mode!=='edit'||!e.text.isConnected||protectedView())return;
-      let latest;
-      try{latest=read(key)}catch{return warn('本机记录暂不可读，草稿已留在编辑框。')}
-      const item=latest.items.get(e.id);
-      const ok=e.isNew ? (e.kind!=='main'||![...latest.items.values()].some(x=>x.kind==='main')) : item?.kind===e.kind;
-      const box=el('section','diff');
-      const current=item?.text|| (ok?'尚未新增':'原目标已移除或替换');
-      const mine=el('p','copy',e.text.value||'（已清空）');
-      const col=(label,copy)=>{const x=el('div','side');x.append(note(label),copy);return x};
-      const pair=el('div','pair');
-      pair.append(col('已保存'+(item?' · v'+item.v:''),el('p','copy',current)),col('我的草稿',mine));
-      box.append(el('strong','','对照两版'),pair);
-      const act=line();
-      if(ok)act.append(button('在新版上继续编辑',()=>{
-        if(composing)return;
-        let now;
-        try{now=read(key)}catch{return warn('暂时无法读取新版。')}
-        if(JSON.stringify(now.data)!==JSON.stringify(latest.data))return compareDraft();
-        const copy=e.capture();
-        const next=now.items.get(e.id);
-        // Preserve new dependencies unless that field was edited here.
-        if(!e.depsTouched)copy.deps=next?.deps||[];
-        data=now.data;items=now.items;
-        editor(e.kind,next,copy);
-      },'primary'));
-      act.append(button('使用已保存版本',()=>{
-        if(!storeDraft(e.id,null))return warn('暂时无法清除本机草稿。');
-        activeEdit=null;reload();
-      }));
-      box.append(note(ok?'继续后仍需手动保存。请核对内容与依赖。':'不会重新创建已移除的目标。'),act);
-      e.diff.replaceChildren(box);
-      e.mine=mine;
-      e.save.disabled=true;
-      error.replaceChildren();
-    }
-    let readOnly=false;
     function reload() {
       mode = 'tree';
+      data = null;
       sync();
-
     }
     function conflict() {
-      if(activeEdit&&mode==='edit')return compareDraft();
       warn('本任务已有更新。请先复制要保留的草稿，再重新载入核对。');
       error.append(button('重新载入', reload));
     }
@@ -753,34 +558,14 @@
           changed();
         }
       }
-      catch (err) {
-        readOnly=true;
-        const hint=el('span','note',fresh?'待处理的更改未保存':err?.name==='SecurityError'?'只读 · 编辑存储不可用':'只读 · 本机版本待核对');
-        const retry=button('重试',reload);
-        error.replaceChildren(hint,retry);
-        if(!data){
-          body.replaceChildren();
-          Promise.resolve().then(()=>readPlan?.(scope,threadId)).then(result=>{
-            if(!readOnly||!attached()||!result||document.body.matches('.locked,.protected'))return;
-            const preview=outline(identity,result);
-            if(!preview)return;
-            const box=el('div','readonly');
-            box.append(el('h3','',preview.goal));
-            for(const u of preview.units){
-              const title=el('strong','read-title',u.pct+'%　'+u.title);
-              title.style.setProperty('--importance',u.level);
-              box.append(title,note(u.body));
-            }
-            body.replaceChildren(box);
-          }).catch(()=>{});
-        }
+      catch {
+        warn('无法读取本机目标，已停止写入。请检查存储权限或数据格式。');
+        error.append(button('重试读取', reload));
+        if (!data) body.replaceChildren();
         return;
       }
-      if(readOnly)error.replaceChildren();
-      readOnly=false;
       if (mode !== 'tree' && mode !== 'history' && data) {
-        if (JSON.stringify(data.history) !== JSON.stringify(fresh.data.history) ||
-           (mode==='edit' && (JSON.stringify(data.aiPlan)!==JSON.stringify(fresh.data.aiPlan)||JSON.stringify(data.weights)!==JSON.stringify(fresh.data.weights)))) conflict();
+        if (JSON.stringify(data.history) !== JSON.stringify(fresh.data.history)) conflict();
         else {
           data.requests = fresh.data.requests;
           if (fresh.data.messages.some(m => m.kind === 'queued')) notice.textContent = '收到新指令，结束当前输入后归类。';
@@ -789,12 +574,11 @@
       }
       data = fresh.data;
       items = fresh.items;
-      if (!selected&&!protectedView())try{selected=sessionStorage.getItem(selectionKey)}catch{}
       if (!items.has(selected)) selected = items.keys().next().value;
       render();
     }
     function save(mutate) {
-      if (readOnly || panels.get(host)?.root !== root || !host.contains(root) || composing) return false;
+      if (panels.get(host)?.root !== root || !host.contains(root) || composing) return false;
       try {
         const fresh = read(key);
         if (JSON.stringify(data.history) !== JSON.stringify(fresh.data.history)) {
@@ -809,7 +593,6 @@
         warn('保存失败，未提交更改或派单。请检查本机存储空间与权限后重试。');
         return false;
       }
-      if(mode==='edit'&&activeEdit)storeDraft(activeEdit.id,null);
       mode = 'tree';
       refresh(key);
       return true;
@@ -834,9 +617,6 @@
     }
     function start(next) {
       mode = next;
-      root.dataset.editing='yes';
-      root.querySelector('.hg-resume')?.remove();
-      activeEdit=null;
       meta.querySelector('button')?.remove();
       notice.textContent = '';
       error.replaceChildren();
@@ -853,20 +633,11 @@
       body.append(box);
       return input;
     }
-    function editor(kind, old, rebase=null) {
-      if(old){selected=old.id;rememberSelection()}
+    function editor(kind, old) {
       start('edit');
       const action = (old ? '修改' : '新增') + kinds[kind];
       body.append(el('h3', '', action));
-      const text = field(kinds[kind] + '内容', old?.text || '', 3000, 4);
-      body.append(note('在这里输入或粘贴，保存后可从历史恢复。'))
-      text.setAttribute('aria-label',kinds[kind]+'内容')
-      text.addEventListener('paste',ev=>{
-        const plain=ev.clipboardData?.getData('text/plain')
-        if(plain&&text.value.length-(text.selectionEnd-text.selectionStart)+plain.length>text.maxLength){
-          ev.preventDefault();warn('粘贴后超过 3000 字，已保留原内容。')
-        }
-      });
+      const text = field(kinds[kind] + '内容', old?.text || '', 3000, 3);
       text.placeholder = {main:'这次任务最终要交付什么？', child:'写下可单独验收的一步', keep:'哪些内容必须保持原样？'}[kind];
       const downstream = old ? affected(items, old) : new Set();
       const choices = [];
@@ -890,55 +661,14 @@
       source.placeholder = '例如：本轮验收意见';
       if (old) body.append(note('保存后，本项' + (downstream.size ? '和依赖它的 ' + downstream.size + ' 项' : '') + '将标为待复核。'));
       body.append(line(button('保存' + kinds[kind], () => {
-        if(activeEdit?.mine)return compareDraft();
         const value = text.value.trim();
         if (!value) { warn('请填写' + kinds[kind] + '内容。'); text.focus(); return; }
         const deps = choices.filter(c => c.check.checked).map(c => c.id);
         if (old && value === old.text && JSON.stringify(deps) === JSON.stringify(old.deps)) return warn('内容和依赖没有变化。');
         const id = old?.id || newId();
         commit({ id, kind, text: value, deps, state: old ? 'review' : 'open' }, action, source.value.trim());
-      }, 'primary'),button('稍后继续',()=>{
-        persist();if(!drafts().some(x=>x.id===id))return warn('没有可暂存的更改，请先核对输入。');
-        back();
-      }),button('取消',()=>{storeDraft(id,null);back()})));
-      const id=old?.id||'new-'+kind;
-      const draft=rebase||drafts().find(x=>x.id===id&&x.kind===kind);
-      const baseVersion=old?.v||0;
-      const hint=el('p','note');
-      const diff=el('div','compare');
-      const saveButton=body.querySelector('button.hg-primary');
-      const capture=()=>({key,id,kind,v:baseVersion,at:Date.now(),value:text.value,reason:source.value,
-        deps:choices.filter(c=>c.check.checked).map(c=>c.id),start:text.selectionStart,end:text.selectionEnd});
-      const edit=activeEdit={id,kind,text,capture,diff,save:saveButton,isNew:!old,depsTouched:false};
-      function persist(){
-        if(edit!==activeEdit||!text.isConnected||protectedView())return;
-        const d=capture();
-        d.depsTouched=edit.depsTouched;if(edit.originalVersion!=null)d.v=edit.originalVersion;
-        if(edit.mine)edit.mine.textContent=d.value||'（已清空）';
-        const unchanged=d.value===(old?.text||'')&&!d.reason&&JSON.stringify(d.deps)===JSON.stringify(old?.deps||[])&&!edit.mine;
-        const sensitive=unsafe.test((d.value+' '+d.reason).replace(/[\n\r\t]/g,' '))||/隐身|私密|不留存|私人批注/.test(d.value+d.reason);
-        const ok=storeDraft(id,unchanged||sensitive?null:d);
-        hint.textContent=!ok||sensitive?'仅保留在当前编辑框':unchanged?'':'草稿已暂存在本窗口，尚未保存到目标';
-      }
-      if(draft){
-        text.value=draft.value;source.value=draft.reason;
-        for(const c of choices)c.check.checked=draft.deps.includes(c.id);
-        edit.depsTouched=draft.depsTouched??(JSON.stringify(draft.deps)!==JSON.stringify(old?.deps||[]));
-        if(!rebase&&draft.v!==baseVersion)edit.originalVersion=draft.v;
-      }
-      body.querySelector('h3').after(diff);
-      text.parentElement.after(hint);
-      text.addEventListener('input',persist);
-      source.addEventListener('input',persist);
-      for(const c of choices)c.check.addEventListener('change',()=>{edit.depsTouched=true;persist()});
+      }, 'primary'), button('取消', back)));
       text.focus();
-      if(draft){
-        text.setSelectionRange(Math.max(0,draft.start||0),Math.max(0,draft.end||0));
-        if(edit.originalVersion!=null)compareDraft();
-        else if(rebase){persist();hint.textContent='已带入草稿，请核对新版后保存。'}
-        else hint.textContent='已恢复未保存的草稿';
-      }
-
     }
 
     function undoView(item, target) {
@@ -1211,8 +941,6 @@
       return box;
     }
 
-    const attached=()=>panels.get(host)?.root===root&&host.contains(root)&&activeContext(identity);
-    const readPlan=undefined;
     function localRelay(){
       const unfinished=[...items.values()].filter(x=>x.kind==='child'&&x.state!=='done');
       const master=[...items.values()].find(x=>x.kind==='main');
@@ -1287,16 +1015,8 @@
       const tree = el('div', 'tree');
       for (const kind of ['main', 'child', 'keep']) {
         const group = [...items.values()].filter(item => item.kind === kind);
-        if(kind==='child')group.sort((a,b)=>(weights.get(b.id)?.score||0)-(weights.get(a.id)?.score||0));
         const label = el('h3', '', kinds[kind] + (kind === 'main' ? ' · 已锁定' : ' · ' + group.length));
         const header = line(label);
-        if(kind==='main'&&group[0])header.append(button('修改主目标',()=>editor('main',group[0])));
-        if(kind==='child'&&items.get(selected)?.kind==='child'){
-          header.append(button('修改或粘贴',()=>{
-            const target=items.get(selected)
-            editor('child',target?.kind==='child'?target:undefined)
-          }))
-        }
         if (kind !== 'main') header.append(button('新增' + kinds[kind], () => editor(kind)));
         tree.append(header);
         if (kind === 'child' && group.length) tree.append(note('相对重要性合计 100%，与完成度、费用分开计算。'));
@@ -1309,13 +1029,10 @@
             focusAction();
             revealDetail();
           }, 'row');
-          row.dataset.goal=item.id;
           row.setAttribute('aria-pressed', String(item.id === selected));
-          row.append(el('span', 'label', item.kind==='child'?labelOf(item):brief(item.text)), badge(item), el('span', 'version', 'v' + item.v));
+          row.append(el('span', 'label', brief(item.text)), badge(item), el('span', 'version', 'v' + item.v));
           const r = weights.get(item.id);
           if (r) {
-            row.style.setProperty('--importance',scaleLevel(r.score,weights));
-            row.classList.add('hg-weighted');
             const weight = el('span', 'weight');
             weight.append(el('strong', 'pct', r.pct + '%'), (r.manual ? '手动 ' : '建议 ') + r.score + ' 分 · ' + (r.manual?.reason || r.reason));
             row.append(weight);
@@ -1333,11 +1050,6 @@
     }
 
     function render() {
-      const focusRow=document.activeElement?.closest?.('.hg-row');
-      const anchor=focusRow&&body.contains(focusRow)?{id:focusRow.dataset.goal,top:focusRow.getBoundingClientRect().top}:null;
-      delete root.dataset.editing;
-      activeEdit=null;
-      root.querySelector('.hg-resume')?.remove();
       const last = data.history.at(-1);
       const children = [...items.values()].filter(item => item.kind === 'child');
       meta.replaceChildren(note('仅本机 · ' + (key.startsWith(prefix + 'task:') ? scope : '会话 ' + threadId)));
@@ -1356,17 +1068,6 @@
       body.replaceChildren();
       if (mode === 'history') historyView(open);
       else tree();
-      if(mode==='tree'){
-        rememberSelection();
-        resumeLine();
-        if(anchor&&document.activeElement===document.body&&root.isConnected&&!document.hidden){
-          const row=[...body.querySelectorAll('.hg-row')].find(x=>x.dataset.goal===anchor.id);
-          if(row){
-            row.focus({preventScroll:true});
-            root.scrollTop+=row.getBoundingClientRect().top-anchor.top;
-          }
-        }
-      }
     }
     function revealDetail() {
       if (root.clientWidth < 620) body.querySelector('.hg-detail')?.scrollIntoView?.({block:'nearest'});
@@ -1441,5 +1142,5 @@
     next.locate();
   }
 
-  window.HUDGoals = Object.freeze({ mount, outline, importPlans, snapshot, addSuggestion, locate, ingest: input => ingest(input) });
+  window.HUDGoals = Object.freeze({ mount, importPlans, snapshot, addSuggestion, locate, ingest: input => ingest(input) });
 })();
