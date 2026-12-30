@@ -1,6 +1,8 @@
 # 山醒之前 · Before First Light
 
-[![水面倒映着山。下载一分钟的英文短片](cover.png)](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/first-light/before-first-light.mp4)
+[下载 16∶9 宣传片封面](../atelier602/media/poster.webp) · [横幅封面](../atelier602/media/trailer.webp)
+
+[![燕子、钢笔与黑胶唱片。下载一分钟的英文短片](../atelier602/media/trailer.webp)](https://github.com/ouhanjun-wq/alma-hud-community/raw/refs/heads/main/studio/first-light/before-first-light.mp4)
 
 [下载影片](before-first-light.mp4?raw=1)　·　[中文字幕](Chinese.srt)　·　[English subtitles](English.srt)　·　[回到工作台介绍](../../README.md)
 

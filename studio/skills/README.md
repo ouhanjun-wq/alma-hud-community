@@ -1,3 +1,9 @@
+# Atelier 2.0　·　6.0.2
+
+[技能入口](atelier/SKILL.md) · [十章设计手册](atelier/guide.md) · [80 张唱片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Album.html) · [开发复盘](../atelier602/lessons.md)
+
+以下保留历史版名称与操作路径。
+
 ## 5.0 新增共享目录
 
 [按需查找](../fieldkit/) · [纸墨练习](atelier-paper/guide.md) · [原生入口](hud-library/SKILL.md)

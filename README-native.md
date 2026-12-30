@@ -1,5 +1,9 @@
 # 5.3.0 安装与升级
 
+[6.0.2 工作台更新与回退](studio/atelier602/) · [先看操作实录](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Afternoon-Light.mp4)
+
+以下为宿主版本原始说明。
+
 [观看 65 秒宣传片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.0.0/Alma-HUD-5.0.mp4) · [Mac 下载](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg) · [Windows x64 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip) · [源码增量](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-5.3.0-Source-Delta.zip)
 
 > `v6.0.0` 已撤回；本版以稳定 `5.0`/`5.2` 线为基线合入上游 `yetone/alma v0.4.3200`（`6b8cff3e`），保留动态权重目标工作簿与快捷回答。

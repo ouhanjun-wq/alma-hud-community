@@ -1,0 +1,34 @@
+/* Atelier 2.0 · 尺寸和时长是可调起点，按载体适配。 */
+:root,.atelier {
+ --paper-bg:#f8f5ed;--paper-surface:#fffefb;--paper-ink:#24211c;--paper-muted:#655f55;
+ --paper-line:#e1dbce;--paper-soft:#efeae0;--paper-accent:#a03a20;--paper-wash:#fae7dc;
+ --paper-green:#255a4d;--paper-sage:#dcebe1;--paper-blue:#375776;--paper-sky:#e1e9f1;
+ --paper-focus:#1060aa;--paper-ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ --paper-serif:Charter,Georgia,"Songti SC",serif;--paper-code:Menlo,ui-monospace,monospace;
+ --paper-size:clamp(16px,1.2vw,18px);--paper-leading:1.7;--paper-width:39em;
+ --paper-radius:16px;--paper-gap:8px;--paper-ease:cubic-bezier(.22,1,.36,1);--paper-drawer:cubic-bezier(.32,.72,0,1);
+ --paper-tap:0ms;--paper-open:0ms;--paper-page:0ms
+}
+[data-paper="mist"]{--paper-bg:#f8f9fb;--paper-surface:#fdfdfe}
+[data-paper="tide"]{--paper-bg:#f6fafb;--paper-surface:#fbfefd}
+[data-paper="silver"]{--paper-bg:#fbfcfd;--paper-surface:#fdfdfe}
+[data-paper="dusk"]{--paper-bg:#f4eee5;--paper-surface:#fffbf3}
+[data-theme="dark"]{
+ --paper-window:#171714;--paper-bg:#201f1b;--paper-surface:#292823;--paper-ink:#f4f0e6;--paper-muted:#c2bfb5;
+ --paper-line:#45453f;--paper-soft:#363530;--paper-accent:#ffb292;--paper-wash:#54352b;
+ --paper-green:#b6e9d6;--paper-sage:#24443a;--paper-blue:#c6def8;--paper-sky:#314354;--paper-focus:#88cfff
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-power="ac"]:not([data-motion="off"]){--paper-tap:120ms;--paper-open:240ms;--paper-page:360ms}
+}
+
+/* Atelier 03 — opt in */
+.atelier-prose,.atelier-chat{--ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;letter-spacing:normal;line-break:strict;overflow-wrap:anywhere}
+.atelier-prose{font:400 1.125rem/1.78 Charter,Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;max-width:35em;margin-inline:auto}
+.atelier-prose p{margin:0 0 .94em}
+.atelier-prose h3{font:600 1.13em/1.5 var(--ui);margin:1.55em 0 .74em}
+.atelier-chat{font:400 1rem/1.5625 var(--ui)}
+.atelier-chat .message{width:fit-content;max-width:min(80%,32em);box-sizing:border-box;margin-block-start:4px;padding:9px 13px}
+.atelier-chat .speaker-change{margin-block-start:16px}
+.atelier-chat time,.atelier-prose td{font-variant-numeric:tabular-nums}
+@media screen and (max-width:640px){.atelier-prose{font-size:1.0625rem;line-height:1.76}.atelier-chat{font-size:1.0625rem;line-height:1.59}}

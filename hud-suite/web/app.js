@@ -171,6 +171,18 @@
     parseConsoleInfo(state.consoleUrl);
   }
 
+  window.addEventListener('atelier-choose',e=>{
+    const value=e.detail;
+    if(window!==top||BOOT.mini||BOOT.edge)return;
+    if(['linen','mist','tide','silver','dusk'].includes(value)){
+      state.palette=value;safeSet('hud_v3_palette',value);
+      transport.send({type:'updatePref',patch:{palette:value}});
+    }
+    setTimeout(applyPrefs,0);
+  });
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('.agReplay'))window.dispatchEvent(new Event('atelier-help'));
+  });
   function applyPrefs() {
     studio?.refresh();
     document.body.dataset.palette = state.palette;
@@ -4184,7 +4196,7 @@
       </div>
       <div class="pop-section">
         <div class="pop-row"><span>阅读底色</span>
-          <div class="palette-dots">${['linen', 'mist', 'tide', 'silver','dusk'].map((p) => `<button type="button" class="pdot${state.palette === p ? ' is-active' : ''}" data-ppal="${p}" aria-label="${p==='dusk'?'暮色':p}" title="${p==='dusk'?'暮色':p}"></button>`).join('')}</div>
+          <button class="ls-btn agReplay" type="button">新手导览</button><div class="palette-dots">${['linen', 'mist', 'tide', 'silver','dusk'].map((p) => `<button type="button" class="pdot${state.palette === p ? ' is-active' : ''}" data-ppal="${p}" aria-label="${p==='dusk'?'暮色':p}" title="${p==='dusk'?'暮色':p}"></button>`).join('')}</div>
         </div>
         <div class="pop-row"><span>明暗外观</span>
           <div class="layout-switch">${[['auto', '自动'], ['light', '浅'], ['dark', '深']].map(([k, l]) => `<button type="button" class="ls-btn${state.theme === k ? ' is-active' : ''}" data-pth="${k}">${l}</button>`).join('')}</div>
@@ -5232,3 +5244,118 @@ function hudDial(button,select,enabled){
   mode(read);bind();
   for(const item of views)item.el.setAttribute('aria-current',String(item.id===view));
 })();
+
+
+/* Atelier • first visit. No focus changes in embedded, mini or private views. */
+;(()=>{
+ if(!document.body||window!==top||window.__HUD_BOOT__?.mini||window.__HUD_BOOT__?.edge||window.__HUD_BOOT__?.embedded)return
+ const key='atelier.welcome.602',q=s=>document.querySelector(s),b=document.body
+ const blocked=()=>b.matches('.locked,.protected,.covered,.shielded,.mini,.studio-mini')
+ const get=k=>{try{return localStorage.getItem(k)}catch{return null}}
+ const prior=()=>get(key)||get('hud_v3_palette')||get('olio2-mode')||get('olio2-pic')||get('hud_v3_theme')||
+  ['hudchat','workboard','goals','stats','tree'].some(id=>get('studio_seen_'+id))
+ const existing=prior()
+ const dialog=document.createElement('dialog')
+ dialog.id='atelierStart';dialog.setAttribute('aria-labelledby','startTitle')
+ const save=()=>{try{localStorage.setItem(key,'seen')}catch{}}
+ let page=0,origin,point
+ function quit(){
+  save();dialog.close()
+  if(origin?.isConnected&&origin.offsetWidth)origin.focus({preventScroll:true})
+ }
+ dialog.addEventListener('cancel',e=>{e.preventDefault();quit()})
+ function button(text,fn,cls=''){
+  const el=document.createElement('button');el.type='button';el.className=cls;el.textContent=text;el.onclick=fn;return el
+ }
+ function visible(s){
+  return [...document.querySelectorAll(s)].find(n=>{
+   const r=n.getBoundingClientRect()
+   return r.width&&r.height&&r.bottom>0&&r.right>0&&r.x<innerWidth&&r.y<innerHeight&&getComputedStyle(n).visibility!=='hidden'
+  })
+ }
+ function place(){
+  if(!dialog.open)return
+  const el=point&&visible(point)
+  dialog.style.removeProperty('top');dialog.style.removeProperty('bottom')
+  dialog.classList.toggle('aim',!!el)
+  if(!el)return
+  const r=el.getBoundingClientRect()
+  dialog.style.setProperty('--gx',r.x+'px');dialog.style.setProperty('--gy',r.y+'px')
+  dialog.style.setProperty('--gw',r.width+'px');dialog.style.setProperty('--gh',r.height+'px')
+  if(r.bottom+dialog.offsetHeight+32<innerHeight)dialog.style.top=r.bottom+16+'px'
+  else if(r.top>dialog.offsetHeight+32)dialog.style.bottom=innerHeight-r.top+16+'px'
+ }
+ const atlas=()=>!!q('#uPage')&&!q('#at6-key')
+ function draw(){
+  const steps=atlas()?[
+   ['#uPage,.oNav','先找到要读的那一页','点顶栏的圆钮展开阅读、任务和回顾。打开四视图，选星图看会话，点亮点回到正文。'],
+   ['#uMore,.oNav','去工作板看谁在忙','从工作台菜单进入工作板。点成员卡看任务，在工作板切换原版和专辑。卡片上的字会告诉你任务是否结束。'],
+   ['#uMore,[title="外观与通道"]','随时换回自己的颜色','打开更多操作，选「新手导览」可重选外观。也可以在完整工作台按 Shift + Alt + /。']
+  ]:[
+   ['#at6-key,.oNav','从这里打开工作台','点工作台，或按 Shift + Alt + K。选「目标」看任务，选「会话」回到正文。四视图可以按关系、日期或关键词找会话。'],
+   ['#at6-key','把两条意见放在一起','在会话里点两条消息旁的书签，打开工作台，依次点两个加号和「对读」。点正文回原句。书签只保留到本窗口刷新或关闭。'],
+   ['[title="外观与通道"],#at6-key','随时回来','从「外观与通道」重开新手导览，或按 Shift + Alt + /。要收起当前面板，按 Esc。']
+  ]
+  const [target,title,detail]=steps[page-1]||['','选一套工作台外观','暮景 · 雨后暮光　点一幅画或一种纸色试用。']
+  point=target
+  dialog.innerHTML='<div class="agTop"><span>Alma × HUD</span><small></small></div><h2 id="startTitle" tabindex="-1"></h2><p></p><div class="agSw"></div><footer></footer>'
+  const at=s=>dialog.querySelector(s)
+  at('small').textContent=(page+1)+' / 4';at('h2').textContent=title;at('p').textContent=detail
+  if(!page){
+   const holder=at('.agSw'),current=b.dataset.olio
+   const add=(name,color,choice,active)=>{
+    const item=button(name,()=>{
+
+
+     window.dispatchEvent(new CustomEvent('atelier-choose',{detail:choice}))
+     for(const child of holder.querySelectorAll('button'))child.setAttribute('aria-pressed',String(child===item))
+     at('p').textContent='已选「'+name+'」。可继续换色，或进入导览。'
+    })
+    item.dataset.kind=choice.startsWith('art')?'art':choice;item.setAttribute('aria-pressed',String(active))
+    item.style.setProperty('--sample',color);;(choice.startsWith('art')?artRow:holder).append(item)
+   }
+   const artRow=document.createElement('div');artRow.className='artRow';holder.append(artRow)
+   const hosted=Array.isArray(window.__olioHost)
+
+   const free=(!hosted||!!get('atelier.localLook'))
+   const arts=['雨后暮光','卡茨基尔','乔治湖','安第斯','山醒之前']
+   ;[...document.querySelectorAll('.oArt [data-pic]')].slice(0,5).forEach((e,i)=>{
+    const col=['#454959,#c38767','#588386,#e1c38a','#466689,#a9c7cf','#416759,#c4ab70','#2c4954,#d5ba91'][i]
+    add(arts[i],i===4?'var(--scene4)':getComputedStyle(e).getPropertyValue('--o-art')||'linear-gradient(130deg,'+col+')','art'+i,free&&String(i)===current)
+   })
+   ;['linen','mist','tide','silver','dusk'].forEach((id,i)=>{
+    const col=['#ceb79a,#fff5de','#8ba5c9,#ecf4ff','#5c9b91,#d7eee3','#9ca5af,#edf0f0','#697887,#eccfa7'][i]
+    add(['亚麻','雾蓝','潮汐','银灰','暮色'][i],'linear-gradient(135deg,'+col+')',id,free&&current===undefined&&b.dataset.palette===id)
+   })
+   if(current!=='0'||!artRow.children.length)at('p').textContent='点色样即时预览，随时可以重选。'
+   if(hosted)add('跟随 Alma 外观','#e7dccb','host',!get('atelier.localLook'))
+  }
+  const foot=at('footer')
+  foot.append(button(page?'上一步':'跳过导览',()=>{if(page){page--;draw()}else quit()}))
+  if(page&&page<3)foot.append(button('跳过',quit))
+  foot.append(button(page===3?'开始使用':page?'下一步':'看看怎么用',()=>{if(page===3)return quit();page++;draw()},'agNext'))
+  dialog.scrollTop=0
+  if(dialog.open){at('h2').focus({preventScroll:true});place()}
+ }
+ function open(first=false){
+  if(blocked()||dialog.open||document.querySelector('dialog[open]'))return
+  // The first swatch and the actual reader must start on the same painting.
+  // A manual replay is read-only until the visitor chooses another swatch.
+  if(first&&!existing&&!prior()&&q('.oArt [data-pic="0"]')){
+   window.dispatchEvent(new CustomEvent('atelier-choose',{detail:'art0'}))
+  }
+  if(!dialog.isConnected)b.append(dialog)
+  page=0;origin=document.activeElement;draw();dialog.showModal();place()
+ }
+ window.addEventListener('atelier-help',()=>setTimeout(()=>open(false),100))
+ window.addEventListener('resize',place)
+ window.addEventListener('keydown',e=>{
+  if(e.shiftKey&&e.altKey&&e.code==='Slash'&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input,textarea,[contenteditable]')){e.preventDefault();open()}
+  if(dialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();quit()}
+ },true)
+ new MutationObserver(()=>{if(dialog.open&&blocked())dialog.close()}).observe(b,{attributes:true,attributeFilter:['class']})
+ if(!existing&&!document.body.matches('.locked,.protected,.covered,.shielded')){
+  const show=()=>{if(!document.hidden&&!blocked()&&!prior()&&!document.activeElement?.matches('input,textarea,[contenteditable]'))open(true)}
+  if(document.hidden)document.addEventListener('visibilitychange',show,{once:true});else setTimeout(show,900)
+ }
+})()

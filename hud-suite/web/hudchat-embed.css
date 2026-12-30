@@ -726,3 +726,41 @@ body[data-at6=book] #body .msg .prose p{margin-bottom:.65em}
 body[data-at6=book] #body .msg .prose p:last-child{margin-bottom:0}
 body[data-at6] #body .msg .meta button.at6-pin{background:transparent;color:inherit}
 body[data-at6] #body .msg .meta button.at6-pin[aria-pressed=true]{background:var(--text);color:var(--paper)}
+
+/* One source for surfaces. Artwork keeps its own light and material. */
+html body[data-palette]:not([data-olio]) {
+ --ag-base:var(--at-paper,var(--bg));--ag-card:var(--at-raised,var(--paper));--ag-text:var(--at-text,var(--text));
+ --ag-edge:color-mix(in srgb,var(--ag-text) 14%,transparent);
+ --ag-quiet:color-mix(in srgb,var(--ag-text) 77%,var(--ag-base));
+ --ag-tint:color-mix(in srgb,var(--ag-card) 92%,var(--ag-text))
+}
+html body[data-palette][data-folio-host]:not([data-olio]):not([data-own-paper]){
+ --ag-base:var(--folio-paper);--ag-card:var(--folio-card);--ag-text:var(--folio-ink);
+ --at-paper:var(--folio-paper)!important;--at-raised:var(--folio-card)!important;--at-text:var(--folio-ink)!important;
+ --bg:var(--folio-paper)!important;--text:var(--folio-ink)!important;--paper:var(--folio-card)!important;
+ --second:var(--ag-quiet)!important;--shade:var(--ag-tint)!important;--edge:var(--ag-edge)!important;
+}
+html body[data-palette][data-own-paper]:not([data-olio]){--at-base:var(--ag-base)!important;--at-ink:var(--ag-text)!important;--at-card:var(--ag-card)!important}
+html body[data-palette]:not([data-olio]):is(.unified,.folio,.studio,.a7reader,[data-at6]) :is(#pane-workboard,#pane-flow,#pane-goals,.app-shell,#pane-hudchat,.at6-desk,.st2-panel.atlas,#scroll){
+ background-color:var(--ag-base)!important;color:var(--ag-text)!important;border-color:var(--ag-edge)!important
+}
+html body[data-palette]:not([data-olio]) #app #pane-workboard,html body.folio[data-palette]:not([data-olio]) .app-shell:before{
+ background:radial-gradient(ellipse at 84% 24%,color-mix(in srgb,var(--ag-card) 55%,transparent),transparent 75%),var(--ag-base)!important
+}
+html body[data-palette]:not([data-olio]) :is(.odMember,.odMember[data-valley],.flowBoardCard,.hg-panel,.workboard-card,.at6-line,.st2-panel.atlas .st2-top,.at6-desk .at6-head,.wb-conversation){
+ background-color:color-mix(in srgb,var(--ag-card) 91%,var(--ag-base))!important;color:var(--ag-text)!important;border-color:var(--ag-edge)!important
+}
+html body[data-palette]:not([data-olio]) #app #pane-workboard .odMember[data-valley]{
+ background-image:linear-gradient(138deg,color-mix(in srgb,var(--v-ink,var(--ag-text)) 5%,transparent),transparent 72%)!important;
+ box-shadow:inset 0 0 0 1px var(--ag-edge),0 3px 12px #1518200b!important
+}
+html body[data-palette]:not([data-olio]) #app #pane-workboard .odMember :is(.odName,.odTask,.odDetail,.odCall,.odCaption,b,strong,small),
+html body[data-palette]:not([data-olio]) #scroll .msg .prose,
+html body[data-palette]:not([data-olio]) .at6-desk :is(h2,.at6-pages button span){color:var(--ag-text)!important}
+html body[data-palette]:not([data-olio]) :is(#uMore,#uPage,.lpSwitch,.oNav,.at6-key,.at6-grid button,.at6-pages button,.topbar,.uFloat,#quickViews,#quickLens,.st2-panel.atlas .qh-choice:not([aria-pressed=true])){
+ background-color:var(--ag-card)!important;color:var(--ag-text)!important;border-color:var(--ag-edge)!important
+}
+html body[data-palette]:not([data-olio]) #scroll .msg.user .prose{background-color:var(--ag-tint)!important}
+html body[data-palette]:not([data-olio]) :is(.at6-desk,.hg-panel,.wb-conversation) :is(small,.wb-duty,.at6-muted){color:var(--ag-quiet)!important}
+html body[data-palette]:not([data-olio]) #scroll .msg.user .bubble{background:var(--ag-tint)!important;color:var(--ag-text)!important;border-color:var(--ag-edge)!important}
+html body[data-palette]:not([data-olio]) #scroll .msg.user .bubble .prose{background:transparent!important}

@@ -760,5 +760,53 @@
   "title": "测试策略",
   "guide": "覆盖正常、边界、中断、重试和恢复，区分模拟与实机。",
   "kind": "recipe"
+ },
+ {
+  "id": "studio/atelier",
+  "title": "Atelier 2.0",
+  "guide": "先确定一个可反向验证的动作，再处理材质。参考 studio/skills/atelier/SKILL.md 和 Album.html。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/atelier-first-use",
+  "title": "首次体验和暮景外观",
+  "guide": "先选主题，保留原选项。高亮真实控件，缩至 330 像素后跳过、重开、退出。不在阅读中弹引导。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/atelier-contrast",
+  "title": "正文与玻璃",
+  "guide": "让外壳、会话和弹层从同一底色取值。在最亮和最暗处检查正文、按钮、悬停、失焦与禁用。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/atelier-motion",
+  "title": "唱片与动作",
+  "guide": "从封面找一个方向。工作循环，传输有去有回，停止后回到可读静帧。按减少动态偏好降级。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/atelier-film",
+  "title": "拍产品实录",
+  "guide": "先拍一次完整的原位返回。保留输入与结果，字幕分开标出公开版和预览，重看导出文件。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/hud-goal-refresh",
+  "title": "目标同步",
+  "guide": "绑定会话读回正式目标，展示临时目标时说明来源。模拟旧回包、离线、手改和禁止留存。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/hud-atlas-cost",
+  "title": "四视图耗时",
+  "guide": "用相同数据复测打开、切换和回到原句，记录重复打开的中位数。布局耗时不代替完整呈现时间。",
+  "kind": "recipe"
+ },
+ {
+  "id": "studio/hud-safe-update",
+  "title": "升级回退",
+  "guide": "从已发布附件解包，验证输入和输出摘要。拒绝未知改动。回退使用保留的原目录。",
+  "kind": "recipe"
  }
 ]
