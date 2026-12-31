@@ -1,6 +1,6 @@
-# Alma × HUD 6.2.1 · Mac 构建
+# Alma × HUD 6.2.2 · Mac 构建
 
-[下载与使用说明](../../docs/releases/6.2.1.md)
+[下载与使用说明](../../docs/releases/6.2.2.md)
 
 本目录提供桌面补丁、工作台资源、历史检索源码及打包脚本。构建基准为社区 6.1.2 桌面源码和 5.3.0 完整 Mac 宿主。保留宿主内置的服务版本、社区配置目录和启动隔离。使用 Apple 芯片 Mac、Xcode 命令行工具、与 go.mod 匹配的 Go、Python 3.9+、Node.js 22 和 esbuild。
 
@@ -28,7 +28,7 @@ bash stage.sh "$BASE" "$app" "$root/Alma"
 bash verify-install.sh --dry-run "$app"
 bash verify-install.sh --drill "$app"
 ln -s /Applications image/Applications
-hdiutil create -fs APFS -volname "Alma HUD 6.2.1" -srcfolder image -format UDZO community.dmg
+hdiutil create -fs APFS -volname "Alma HUD 6.2.2" -srcfolder image -format UDZO community.dmg
 hdiutil verify community.dmg
 ~~~
 

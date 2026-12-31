@@ -18,9 +18,9 @@ func main() {
 	rs, e := winres.LoadFromEXE(in)
 	check(e)
 	var v version.Info
-	v.SetFileVersion("6.2.1.6210")
-	v.SetProductVersion("6.2.1.6210")
-	for k, val := range map[string]string{version.ProductName: "Alma HUD Community", version.FileDescription: "Alma HUD Community", version.OriginalFilename: "Alma.exe", version.ProductVersion: "6.2.1", version.FileVersion: "6.2.1.6210"} {
+	v.SetFileVersion("6.2.2.6220")
+	v.SetProductVersion("6.2.2.6220")
+	for k, val := range map[string]string{version.ProductName: "Alma HUD Community", version.FileDescription: "Alma HUD Community", version.OriginalFilename: "Alma.exe", version.ProductVersion: "6.2.2", version.FileVersion: "6.2.2.6220"} {
 		check(v.Set(version.LangDefault, k, val))
 	}
 	rs.SetVersionInfo(v)

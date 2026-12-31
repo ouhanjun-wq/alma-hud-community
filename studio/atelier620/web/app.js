@@ -9092,7 +9092,7 @@ function parkOverview(){
 }
 function choose(row){
  if(privacyClosed()||!directory?.[scopeKind]?.includes(row))return
- const chosen=row.record,group=scopeKind==='task:list',serial=++selection
+ lastSource=scopeKind;const chosen=row.record,group=scopeKind==='task:list',serial=++selection
  closePop(true);saved=null
  if(!parkOverview())return
  go('hudchat')
@@ -9144,10 +9144,22 @@ const shortcuts=el('div','uQuick')
 for(const [i,[k,t]] of [['orbit','星图'],['cards','网格'],['date','日历'],['list','索引']].entries()){const item=btn(t,k,()=>four(i));item.dataset.mode=i;shortcuts.append(item)}
 const sheet=el('div','uSheet');sheet.append(tools,grid,notice);home.append(sheet)
 let limit=24
-query.oninput=()=>{limit=24;renderHome()}
+query.oninput=()=>{grid.scrollTop=0;limit=24;renderHome()}
+query.addEventListener('keydown',e=>{
+ if(e.isComposing||e.key!=='ArrowDown'&&e.key!=='Enter')return
+ const first=grid.querySelector('.uRow')
+ if(first){e.preventDefault();first.focus()}
+})
+grid.addEventListener('keydown',e=>{
+ if(!['ArrowDown','ArrowUp'].includes(e.key))return
+ const row=e.target.closest('button');if(!row)return
+ e.preventDefault()
+ if(e.key==='ArrowDown')row.nextElementSibling?.focus()
+ else (row.previousElementSibling||query).focus()
+})
 // Read the same two local indexes as the sidebar. Never depend on its visible rows.
 const sources=el('div','roomSources')
-let inArchive=false,scopeKind='list',directory=null,menuRead=null,selection=0
+let lastSource=null,inArchive=false,scopeKind='list',directory=null,menuRead=null,selection=0
 function privacyClosed(){
  const doc=frame.contentDocument
  return d.hidden||b.matches('.locked,.protected,.covered,.shielded,[inert]')||
@@ -9164,22 +9176,25 @@ function mayShow(v){
 for(const [key,text] of [['list','聊天'],['task:list','群聊']]){
  const button=btn(text,null,()=>{
   if(privacyClosed()||menuId!=='recent')return
-  scopeKind=key;limit=24;query.value='';renderHome();query.focus({preventScroll:true})
+  scopeKind=key;inArchive=false;limit=24;grid.scrollTop=0;query.value='';renderHome();query.focus({preventScroll:true})
  })
  button.dataset.source=key;sources.append(button)
 }
 const archiveTab=btn('归档',null,()=>{
  if(privacyClosed()||menuId!=='recent')return
- inArchive=!inArchive;limit=24;query.value='';renderHome()
+ inArchive=!inArchive;grid.scrollTop=0;limit=24;query.value='';renderHome()
 })
 archiveTab.title='切换最近与归档 · 七天无活动自动收起，新消息自动回到最近'
 sources.append(archiveTab)
 sheet.prepend(sources)
+ const doneSwitch=btn('关闭切换',null,()=>closePop(true))
+ doneSwitch.classList.add('closeSwitch');doneSwitch.textContent='×';doneSwitch.setAttribute('aria-label','关闭切换');tools.append(doneSwitch)
 function readDirectory(){
  discardDirectory()
  if(privacyClosed())return
  const c=menuRead=new AbortController()
  const result=directory={};inArchive=false;limit=24
+ if(innerWidth<=560&&['list','task:list'].includes(lastSource))scopeKind=lastSource
  for(const key of ['list','task:list']){
   const url=new URL('/api/hudchat',location.origin)
   url.searchParams.set('token',boot.token)
@@ -9225,18 +9240,19 @@ function renderHome(){
  const past=ts>0&&ts<=cutoff
  return (term&&!inArchive||past===inArchive)&&(x.title+' '+x.by).toLowerCase().includes(term)
  })
- grid.replaceChildren();counter.textContent=list?String(hits.length):''
+ const previousScroll=grid.scrollTop;grid.replaceChildren();counter.textContent=list?String(hits.length):''
  notice.hidden=!!hits.length
  notice.textContent=list===undefined?'正在读取本机目录…':list===null?'目录暂时不可用。':term?'没有匹配项，试试缩短关键词。':'当前没有可显示的记录。'
  if(list===null)notice.append(btn('重试',null,()=>{readDirectory();renderHome()}))
  for(const row of hits.slice(0,limit)){
   const now=row.id===currentId
-  const n=btn(row.title,null,()=>choose(row));n.className='uRow';n.replaceChildren()
+  const n=btn(row.title,null,()=>choose(row));n.className='uRow';n.title=row.title;n.replaceChildren()
   if(now)n.setAttribute('aria-current','true')
   const copy=el('span','uCopy');copy.append(el('strong','',row.title),el('small','',(now?'正在阅读 · ':'')+(row.record.ts>0&&row.record.ts<=cutoff?'已归档 · ':'')+row.by))
   n.append(copy,el('time','',row.time));grid.append(n)
  }
  if(hits.length>limit)grid.append(btn('再显示 24 条','down',()=>{limit+=24;renderHome()}))
+ grid.scrollTop=previousScroll
 }
 function jump(e){
  const r=get();if(!r||!r.articles().includes(e))return tell('原句已移出，请先加载')
@@ -9525,7 +9541,11 @@ function compact(){
  $('span',talk).textContent=label;talk.title=label;talk.setAttribute('aria-label',label)
  b.classList.toggle('uPocket',innerWidth<580)
  
- closePop();pageTools()
+ if(menuId==='recent'&&!popup.hidden){
+   popup.style.left=Math.max(8,Math.min(innerWidth-popup.offsetWidth-8,parseFloat(popup.style.left)||8))+'px'
+   popup.style.top=Math.max(8,Math.min(innerHeight-popup.offsetHeight-8,parseFloat(popup.style.top)||8))+'px'
+ }else closePop()
+ pageTools()
 }
 function tracedGo(k){if(page!==k)go(k)}
 origin.onclick=()=>{let dest=history.pop();if(dest){flowWas=true;go(dest,true);flowWas=false}origin.disabled=!history.length}
@@ -9742,6 +9762,7 @@ window.addEventListener('atelier-nav',e=>{
  if(!b.matches('.nativeHeader')||b.matches('.locked,.protected,.covered,.shielded')||d.hidden)return
  const key=e.detail
  if(typeof key!=='string')return
+ if(key==='switch'||key.startsWith('drop:switch:')){touch.play('open','switch');openSwitcher(Number(key.split(':')[2])||.32);return}
  if(key==='fan'||key==='fold'){dismissTray(false,true);touch.play(key);return}
  if(key.startsWith('drop:')){
   const [,name,v]=key.split(':'),x=Number(v)

@@ -5005,3 +5005,72 @@ html body.folio .olioMenu.hgReturning[hidden]{display:grid!important;position:fi
 /* Equal lanes keep all three chat sources visible even in the compact host. */
 html body.unified #uPopup .roomSources:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%!important;box-sizing:border-box;min-width:0}
 html body.unified #uPopup .roomSources button.uBtn{min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box;justify-content:center!important;padding-inline:4px!important;white-space:nowrap}
+
+/* The native window owns the painting. Independent pages retain their own art. */
+html.olioHost[data-alma-scene]:has(>body.folio[data-olio]:not([data-own-paper])),
+html.olioHost[data-alma-scene] body.folio[data-olio]:not([data-own-paper]),
+html.olioHost[data-alma-scene] body.folio[data-olio]:not([data-own-paper]) #app,
+html.olioHost[data-alma-scene] body.folio[data-olio]:not([data-own-paper]) #app .app-shell{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+html.olioHost[data-alma-scene] body.folio[data-olio]:not([data-own-paper])::before,
+html.olioHost[data-alma-scene] body.folio[data-olio]:not([data-own-paper]) .app-shell::before{
+ content:none!important;display:none!important;background:none!important
+}
+
+/* Floating controls borrow the paper, edge light and ink of the selected painting. */
+html body.folio[data-olio]{
+ --sheet-face:color-mix(in srgb,var(--day-rim) 54%,var(--day-paper));
+ --sheet-ink:var(--opal-ink);--sheet-sub:color-mix(in srgb,var(--opal-ink) 84%,var(--day-rim));
+ --sheet-wash:color-mix(in srgb,var(--opal-ink) 10%,transparent);--sheet-opacity:95%;
+ --sheet-filter:blur(21px) saturate(112%)
+}
+html body.folio[data-olio][data-crystal]{--sheet-opacity:90%;--sheet-filter:blur(5px) saturate(105%)}
+@media(prefers-reduced-transparency:reduce){html body.folio[data-olio][data-olio]{--sheet-opacity:100%;--sheet-filter:none}}
+html body.folio[data-olio] :is(#uPopup,#pageChoices,#uPanel,#settingsPopover,#taskPopover,#flowSubbar:is(body.uFlowOpen *),.floating-popover,.group-pop,.folioExtra,.qh-preview,.frActions,[role=menu],[popover]):not([hidden]){
+ --at-ink:var(--sheet-ink)!important;--u-ink:var(--sheet-ink)!important;--u-quiet:var(--sheet-sub)!important;--at-muted:var(--sheet-sub)!important;--text:var(--sheet-ink)!important;--mute:var(--sheet-sub)!important;--second:var(--sheet-sub)!important;--u-wash:var(--sheet-wash)!important;--u-raised:var(--day-paper)!important;--u-accent:var(--sheet-ink)!important;--u-line:var(--sheet-wash)!important;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--day-paper) 43%,transparent),transparent 58%),color-mix(in srgb,var(--sheet-face) var(--sheet-opacity),transparent)!important;
+ box-shadow:inset 0 1px #ffffff94,0 9px 32px color-mix(in srgb,var(--day-shadow) 24%,transparent)!important;
+ color:var(--sheet-ink)!important;border:1px solid color-mix(in srgb,var(--day-paper) 76%,transparent)!important;border-radius:18px!important;
+ -webkit-backdrop-filter:var(--sheet-filter)!important;backdrop-filter:var(--sheet-filter)!important;color-scheme:light
+}
+html body.folio[data-olio] :is(#uPopup,#pageChoices,#uPanel,#settingsPopover,#taskPopover,.floating-popover,.group-pop,[role=menu],[popover]) :is(.uBtn,.uRow,.uCopy,h2,strong,.uGroup,.uEmpty,.uCount,label,input,select,[role=menuitem]){color:var(--sheet-ink)!important}
+html body.folio[data-olio] #uPopup :is(.uCopy small,time,.uCount,input::placeholder){color:var(--sheet-sub)!important}
+html body.folio[data-olio] #uPopup .uFind{background:color-mix(in srgb,var(--day-paper) 70%,transparent)!important;border:1px solid var(--sheet-wash)!important}
+html body.folio[data-olio] #uPopup .uFind input{background:transparent!important;color:var(--sheet-ink)!important}
+html body.folio[data-olio] #uPopup .uFind input::placeholder{color:var(--sheet-sub)!important;opacity:1}
+html body.folio[data-olio] #uPopup .roomSources button.uBtn{background:var(--sheet-wash)!important;color:var(--sheet-ink)!important}
+html body.folio[data-olio] #uPopup .roomSources button.uBtn[aria-pressed=true],
+html body.folio[data-olio] #uPopup .uRow[aria-current=true]{background:var(--day-glass)!important;color:var(--sheet-ink)!important;box-shadow:inset 0 1px #ffffff99}
+html body.folio[data-olio] :is(#uPopup,#pageChoices) :is(.uBtn,.uRow):is(:hover,:focus-visible){color:var(--sheet-ink)!important;background:var(--sheet-wash)!important}
+html body.unified #uPopup .uTools .closeSwitch{display:none}
+@media(max-width:560px){
+ html body.unified #uPopup[data-kind=recent]:not([hidden]){
+  position:fixed!important;inset:7px 7px auto!important;width:calc(100vw - 14px)!important;
+  height:min(680px,calc(100dvh - 14px))!important;max-height:calc(100dvh - 14px)!important;
+  padding:7px!important;box-sizing:border-box;overflow:hidden!important;transform-origin:30% 0!important
+ }
+ html body.unified #uPopup[data-kind=recent] .uSheet{display:flex;flex-direction:column;min-height:0;height:100%;padding:0 1px;box-sizing:border-box;overflow:hidden}
+ html body.unified #uPopup .roomSources:not([hidden]){padding:2px;flex:none;gap:4px}
+ html body.unified #uPopup .roomSources button.uBtn{min-height:34px;font-size:13px}
+ html body.unified #uPopup .uTools{display:flex;flex:none;gap:6px;padding:8px 2px}
+ html body.unified #uPopup .uTools :is(h2,.uFlex,.uCount,button:not(.closeSwitch)){display:none}
+ html body.unified #uPopup .uTools button.closeSwitch{display:flex;justify-content:center;width:32px;height:32px;font-size:19px;border-radius:50%}
+ html body.unified #uPopup .uTools .uFind{flex:1;min-width:0;padding:6px 10px;border-radius:18px}
+ html body.unified #uPopup .uFind input{flex:1;width:100%;min-width:0;font-size:13px}
+ html body.unified #uPopup .uRows{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scroll-padding-block:6px}
+ html body.unified #uPopup .uRows .uRow{display:flex;flex:none;box-sizing:border-box;align-items:center;text-align:left;min-height:54px;padding:9px 8px;gap:6px;border-radius:11px}
+ html body.unified #uPopup .uRow .uCopy{display:block;min-width:0}
+ html body.unified #uPopup .uRow .uCopy strong{display:block;font-size:13.5px;line-height:1.42;white-space:normal;overflow-wrap:anywhere}
+ html body.unified #uPopup .uRow .uCopy small{display:block;margin-top:3px;font-size:11.5px}
+ html body.unified #uPopup .uRow time{flex:none;font-size:11px}
+ html body.unified #uPopup .uRows:empty{display:none!important}
+}
+html body.folio[data-olio] #uPopup .uFind:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--day-shadow) 55%,transparent)!important}
+html body.folio[data-olio] #uPopup .uFind input:focus{outline:none!important;box-shadow:none!important}
+html body.folio[data-olio] :is(.group-pop,.floating-popover,#settingsPopover,#uPanel,#taskPopover,[role=menu],[popover]){
+ --paper:var(--sheet-face)!important;--shade:var(--sheet-wash)!important;--line:var(--sheet-wash)!important;--accent:var(--day-shadow)!important;--at-base:var(--sheet-face)!important;--at-pane:var(--sheet-face)!important;--at-active:var(--day-glass)!important;--at-accent:var(--day-shadow)!important
+}
+html body.folio[data-olio] :is(.group-pop,.floating-popover,#settingsPopover,#uPanel,#taskPopover,[role=menu],[popover]) :is(select,input:not([type=checkbox],[type=radio],[type=range]),textarea){
+ background:color-mix(in srgb,var(--day-paper) 82%,transparent)!important;color:var(--sheet-ink)!important;border-color:var(--sheet-wash)!important
+}
