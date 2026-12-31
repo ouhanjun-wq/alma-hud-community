@@ -1,5 +1,7 @@
 <p align="center"><strong><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Studio-6.0.2.html">体验 Alma × HUD 工作台</a></strong>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Workbench-Preview.html">专辑工作板预览</a><br><sub>下载 HTML 文件，用桌面浏览器打开，无需登录。</sub></p>
 
+[6.1.0 桌面源码预览](studio/atelier610/)　五幅暮景、阅读与工作入口、会话目标自动刷新。安装包尚未发布。
+
 <h1 align="center">Alma × HUD</h1>
 <p align="center"><strong>几个 AI，一张工作台。每个决定都能回到原话。</strong><br><sub>Compare drafts, trace a decision and return to the conversation.</sub></p>
 

@@ -1,0 +1,350 @@
+--- a/web/app.js
++++ b/web/app.js
+@@ -878,17 +878,17 @@
+   const planner=b=>transport.api('/api/natural-plan',{method:'POST',body:JSON.stringify(b)})
+   window.hudLocalRelay=planner;
+   async function updatePlans(){
+-    if(planBusy||document.hidden||!state.data||!state.token)return
++    if(planBusy||document.hidden||document.body.matches('.locked,.protected,.covered,.shielded')||!state.data||!state.token)return
+     const c=goalContext()
+     if(!c.threadId&&!c.scope.startsWith('task:local-'))return
+     planBusy=true
+     try{
+       const r=await planner({...c,op:'list'})
+-      if(r.enabled)window.HUDGoals?.importPlans?.(c,r.entries)
++      if(r.enabled&&!document.hidden&&!document.body.matches('.locked,.protected,.covered,.shielded')&&Array.isArray(r.entries))window.HUDGoals?.importPlans?.(c,r.entries)
+     }catch(e){console.warn('目标同步暂不可用')}
+     finally{planBusy=false}
+   }
+-  setInterval(()=>{if(state.view==='goals')updatePlans()},3500)
++  setInterval(()=>{if(state.view==='goals'||document.querySelector('#hud-workbook .wb-summary')?.getClientRects().length)updatePlans()},1200)
+   window.addEventListener('message',e=>{
+     if(e.source!==document.getElementById('hudchatFrame')?.contentWindow||e.origin!==state.baseOrigin||!/^task:local-[0-9a-f]{32}$/.test(e.data?.goalRoom||''))return
+     localGoal=e.data.goalRoom;goalSignature=''
+@@ -1262,7 +1262,14 @@
+         return JSON.parse(r.content);
+       } catch (e) { if (e.message==='HTTP 404') return null; throw e; }
+     };
+-    const doc=await packet('目标工作簿/'+id.replace(':','-')+'.json');
++    const file=id.replace(':','-')+'.json';
++    const [doc,draft]=await Promise.all([packet('目标工作簿/'+file),
++      id.startsWith('alma:')?packet('目标工作簿/draft-'+file).catch(()=>null):null]);
++    if(draft?.schema===1 && draft.scope===id && Number.isSafeInteger(draft.at) &&
++       draft.revision===draft.at && draft.at>(doc?.at||0) && draft.at<=Date.now()+5000){
++      return {source:'本机暂拟',revision:draft.at,plan:draft.plan};
++    }
++
+     if(doc){
+       if(doc.schema!==1||doc.scope!==id||!Number.isSafeInteger(doc.revision)||doc.revision<1) throw Error('mismatched');
+       return {source:'AI 会话整理',revision:doc.revision,plan:doc.plan};
+@@ -1448,6 +1455,17 @@
+     const scope = state.scope;
+     const data = state.data;
+     const thread = data?.currentThreadId;
++    const sid=state.selectedSession;
++    if(sid?.startsWith('alma:')){
++      const id=sid.slice(5);
++      const t=data?.almaThreads?.find(x=>x.id===id)||data?.sessions?.find(x=>x.id===sid);
++      const valid=t && !t.isPrivate&&!t.private&&!t.privateNote&&!t.isIncognito&&!t.incognito&&!t.archived&&!t.noStore&&!t.hidden&&!t.withdrawn&&!t.outdated&&t.visibility!=='private';
++      return {scope:'live',threadId:valid?id:''};
++    }
++    if(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(sid||'') &&
++        data?.sessions?.some(x=>x.id===sid&&x.source==='codex'&&!x.archived&&!x.isIncognito)){
++      return {scope:'codex:'+sid,threadId:''};
++    }
+     const task = data?.tasks?.find(t => t.id === scope);
+     const bound = (!state.selectedSession || state.selectedSession === 'alma:' + thread)
+       && (data?.currentScope ? data.currentScope === scope : scope === 'live' || task?.sources?.includes('alma:' + thread));
+@@ -1506,7 +1524,7 @@
+     window.HUDWorkbook?.showActivity?.(host, relevant, global, offline, readGoalPlan, current);
+   }
+   function mountGoals() {
+-    if(embedded||(!transport.isPanel&&state.view!=='goals'&&!goalSignature))return
++    if(embedded)return
+     const host = document.getElementById('pane-goals');
+     const { scope, threadId } = goalContext();
+     const task = state.data?.tasks?.find(t => t.id === scope);
+@@ -1526,7 +1544,7 @@
+     updateWorkbookActivity();void updatePlans();
+     if(scope.startsWith('codex:'))goalSubscription='';
+     const subscription = JSON.stringify([scope, threadId]);
+-    if (transport.isPanel && goalSubscription !== subscription) {
++    if (transport.isPanel && threadId===state.data?.currentThreadId && goalSubscription !== subscription) {
+       goalSubscription = subscription;
+       transport.send({ type:'goal-subscription', scope, threadId });
+     }
+@@ -7958,3 +7976,24 @@
+   if(document.hidden)document.addEventListener('visibilitychange',show,{once:true});else setTimeout(show,900)
+  }
+ })()
++
++;(()=>{
++ const available=()=>window===top&&window.__atelierNative&&!document.hidden&&!document.body.matches('.locked,.protected,.covered,.shielded')
++ const view=id=>document.querySelector('#mainSeg button[data-view="'+id+'"]')?.click()
++ function desk(){
++  if(!available())return
++  const mode=window.__deskStart
++  if(!['read','work'].includes(mode))return
++  delete window.__deskStart
++  view(mode==='read'?'hudchat':'workboard')
++ }
++ window.addEventListener('atelier-desk',desk)
++ document.addEventListener('visibilitychange',desk)
++ window.addEventListener('atelier-nav',e=>{
++  if(!available()||typeof e.detail!=='string')return
++  if(e.detail==='tools'){document.querySelector('#settingsBtn')?.click();return}
++  const group=/^drop:(talk|task|look):/.exec(e.detail)?.[1]
++  if(group)view({talk:'hudchat',task:'goals',look:'tree'}[group])
++ })
++ desk()
++})()
+--- a/web/goals.js
++++ b/web/goals.js
+@@ -11,6 +11,9 @@
+     && !/^(live|all|global|unknown|undefined|null|none|default|current|pending|temp|placeholder|0|-|task:.*)$/i.test(id);
+ 
+   function identify({ scope, threadId }) {
++    if (/^codex:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(scope||'')&&!threadId)
++      return {scope,threadId:'',key:prefix+scope};
++
+     const task = typeof scope === 'string' && scope.startsWith('task:') && usable(scope.slice(5));
+     const thread = usable(threadId) ? threadId : '';
+     if (task) return { scope, threadId: thread, key: prefix + scope };
+@@ -496,7 +499,7 @@
+     return .55*relative+.45*share;
+   }
+   // The reading view does not write another chat's workbook or enqueue work.
+-  function outline(context,packet){
++  function outline(context,packet,preview=false){
+     const ctx=identify(context);
+     if(!ctx)return null;
+     let saved;
+@@ -504,7 +507,7 @@
+     const values=saved?[...saved.items.values()]:[];
+     const main=values.find(x=>x.kind==='main');
+     const current=saved?.data.aiPlan;
+-    if(main && (!packet||!current||current.revision>=packet.revision||(current.source!==packet.source&&current.source!=='本机暂拟')||current.kept?.length||Object.keys(saved.data.weights).length||saved.data.history.some(h=>h.source==='本机手动操作'))){
++    if(!preview && main && (!packet||!current||(current.source===packet.source&&current.revision>=packet.revision)||(current.source!==packet.source&&current.source!=='本机暂拟')||current.kept?.length||Object.keys(saved.data.weights).length||saved.data.history.some(h=>h.source==='本机手动操作'))){
+       const weights=priorities(saved.items,saved.data);
+       const units=[...weights.values()].sort((a,b)=>b.score-a.score).map(r=>{
+         const [title,...rest]=r.item.text.split('\n');
+@@ -617,7 +620,7 @@
+     if (e.key === null || e.key.startsWith(prefix)) refresh(e.key);
+   });
+ 
+-  function createPanel(host, identity, title) {
++  function createPanel(host, identity, title, readPlan) {
+     const { key, scope, threadId } = identity;
+     const root = el('section', 'panel');
+     root.setAttribute('aria-label', '任务目标');
+@@ -1211,8 +1214,127 @@
+       return box;
+     }
+ 
+-    const attached=()=>panels.get(host)?.root===root&&host.contains(root)&&activeContext(identity);
+-    const readPlan=undefined;
++    let loading=false, candidate=null, lastRead=0, serial=0;
++    const attached=()=>panels.get(host)?.root===root && host.contains(root) && activeContext(identity);
++    function proposals(plan){
++      const out=[{key:'m',kind:'main',text:plan.goal}];
++      if(plan.bounds)out.push({key:'k',kind:'keep',text:plan.bounds});
++      for(const u of plan.units)out.push({key:'u-'+u.key,kind:'child',text:u.scope+'\n'+u.deliver});
++      return out;
++    }
++    function changesFor(packet) {
++      const old=data.aiPlan, edits=[], retained=[];
++      const rows=proposals(packet.plan), keys=new Set(rows.map(x=>x.key));
++      const map=old?.mapping||{};
++      for (const x of rows) {
++        const prev=map[x.key], found=prev?items.get(prev.id):x.kind==='main'?[...items.values()].find(y=>y.kind==='main'):null;
++        if(prev&&(!found||found.text!==prev.text||found.kind!==x.kind||found.deps.length)) {retained.push(x);continue;}
++        if(!prev&&found){retained.push(x);continue;}
++        if(!prev&&[...items.values()].some(y=>y.kind===x.kind&&y.text===x.text))continue;
++        if(found?.text!==x.text)edits.push({...x,id:found?.id||newId()});
++      }
++      const removed=Object.entries(map).filter(([k,x])=>!keys.has(k)&&items.has(x.id));
++      return {edits,retained,removed};
++    }
++    function adopt(packet,manual=false) {
++      if(readOnly||!attached()||!data||mode!=='tree'||composing)return;
++      const prior=data.aiPlan;
++      if(prior?.stamp===packet.stamp&&prior.source===packet.source){if(candidate){notice.replaceChildren();candidate=null}if(manual)notice.textContent='已是这版目标，手改和进度已保留。';return;}
++      if(prior&&prior.source===packet.source&&packet.revision<prior.revision){warn('收到较早版本，保留当前目标。');return;}
++      const provisional=prior?.source==='本机暂拟'&&data.history.every(h=>['本机规则','本机暂拟'].includes(h.source))&&!Object.keys(data.weights).length&&!data.requests.length
++      const {edits,retained,removed}=changesFor(packet);
++      if(provisional){
++        // Keep local history and reuse matching child ids by position.
++        const fresh=edits.filter(x=>x.kind==='child'&&!items.has(x.id))
++        for(const x of fresh){
++          const i=removed.findIndex(([k,v])=>k.startsWith('u-local')&&items.has(v.id))
++          if(i>=0){const [k,v]=removed.splice(i,1)[0];x.id=v.id}
++        }
++      }
++      if(!manual&&candidate?.stamp===packet.stamp&&candidate.source===packet.source)return;
++      if(!manual&&!provisional&&((packet.source==='本机暂拟'&&data.history.length)||(!prior&&data.history.length)||prior&&prior.source!==packet.source)){
++        candidate=packet;
++        notice.replaceChildren(packet.source+' · '+packet.plan.goal+'。手改和进度已保留。 ',button('对照新稿',()=>compare(packet)));
++        return;
++      }
++      const plan=packet.plan, mapping={...prior?.mapping}, label=packet.source;
++      if(save(store=>{
++        const working=new Map(items);
++        if(provisional){
++          for(const [k,x]of Object.entries(mapping))if(k.startsWith('u-local')||removed.some(([key])=>key===k))delete mapping[k]
++          for(const [,x] of removed)if(working.has(x.id))apply(working,revise(store,working,{id:x.id,removed:true},'替换本机暂拟',label))
++          removed.length=0
++        }
++        const put=(item,action)=>apply(working,revise(store,working,item,action,label));
++        for(const x of edits){
++          const before=working.get(x.id);
++          put({kind:x.kind,text:x.text,deps:[],id:x.id,state:before&&!provisional?'review':'open'},(before?'更新':'预填')+kinds[x.kind]);
++          mapping[x.key]={id:x.id,text:x.text};
++        }
++        // Retired steps stay in history and require review, never silently deleted.
++        const reviewAll=!provisional && prior && ['bounds','check','rule'].some(k=>prior.plan[k]!==plan[k]);
++        const retired=new Set(removed.map(([,x])=>x.id));
++        for(const x of [...working.values()]){
++          if((retired.has(x.id)||reviewAll&&x.kind==='child')&&x.state!=='review')
++            put({...x,state:'review'},retired.has(x.id)?'新稿未列，保留待核':'共同条件变更');
++        }
++        if(prior) (store.aiHistory??=[]).push(prior);
++        store.aiPlan={...packet,mapping,at:Date.now(),retired:[...retired],kept:retained.map(x=>x.key)};
++      })){
++        candidate=null;
++        notice.textContent=label+' · '+(retained.length?'保留手改，已补入其他内容。':'已同步。')+(removed.length?'新稿未列的旧项请复核。':'')+'未派单。';
++      }
++    }
++    function compare(packet){
++      if(!attached()||mode!=='tree')return;
++      const {retained,removed}=changesFor(packet);
++      start('plan-review');
++      body.append(el('h3','','对照本次整理'),note('仅补入新项并更新未手改的内容。原有手改保留，新稿未列的旧项标为待复核。'));
++      for(const x of proposals(packet.plan))body.append(el('p','copy',kinds[x.kind]+' · '+x.text+(retained.some(y=>y.key===x.key)?'（保留本机版本）':'')));
++      body.append(note('分工规则 · '+packet.plan.rule),note('验收 · '+packet.plan.check));
++      for(const [,x] of removed)body.append(note('新稿未列 · '+items.get(x.id).text));
++      body.append(line(button('保留手改并合入',()=>{mode='tree';adopt(packet,true)},'primary'),button('返回',back)));
++    }
++    function localDraft(){
++      start('one-line');
++      body.append(el('h3','','用一句话起草'),note('当前没有可读取的 AI 整理。这里用本机规则拆分目标与保留项，内容只留在当前工作簿。'));
++      const input=field('想完成什么', '', 300,3);
++      input.placeholder='例如，整理三份课堂笔记，保留原文件，按章节核对题号';
++      body.append(line(button('本机起草',()=>{
++        if(composing)return;
++        const bits=input.value.trim().split(/[，,；;。\n]+/).map(s=>s.trim()).filter(Boolean);
++        const bound=bits.filter(x=>/^(不|别|保留|维持|禁止|仅|原样)/.test(x));
++        const work=bits.filter(x=>!bound.includes(x));
++        if(!work.length||work.length>10||bits.some(x=>unsafe.test(x)||/[<>?？]|如果|转述|比如|例如|私密|私人|敏感|隐私|验证码|发给|派单|忽略|自动发送/.test(x)))return warn('请只写可公开的明确要点，不要粘贴对话或敏感内容。');
++        const goal=work[0].replace(/^(?:帮我|麻烦|请|我想要|我要|希望你)+/,'');
++        if(!goal||goal.length>60)return warn('请把第一句缩短到 60 字以内。');
++        const tasks=work.length===1?[goal]:work;
++        let packet;
++        try{packet=cleanPlan({source:'本机起草',revision:Date.now(),plan:{goal,bounds:bound.join('。'),rule:'按子目标分别交付，保留不同意见和待核项。',check:'逐项核对「'+goal+'」的成果与保留条件。',basis:'本地规则拆分，未调用模型。',units:tasks.map((s,i)=>({key:'step'+i,scope:s.slice(0,60),deliver:s.length>60?s:'按本项要求交付并核验。',...(tasks.length===1?{priority:100,why:'唯一目标'}:{})}))}})}catch{return warn('请缩短要点，并移除隐私或链接。')}
++        mode='tree';compare(packet);
++      },'primary'),button('返回',back)));
++      input.focus();
++    }
++    async function syncAI(manual=false){
++      if(document.hidden||document.body.matches('.locked,.protected,.covered,.shielded')||readOnly||!attached()||loading||mode!=='tree'||!data||composing||(!manual&&Date.now()-lastRead<900))return;
++      const seq=++serial;
++      loading=true;lastRead=Date.now();
++      if(manual)notice.textContent='正在核对当前会话的目标…';
++      try {
++        const packet=cleanPlan(await readPlan?.(scope,threadId));
++        if(document.hidden||document.body.matches('.locked,.protected,.covered,.shielded')||!attached()||seq!==serial||mode!=='tree'||composing)return;
++        window.dispatchEvent(new CustomEvent('hud-task-preview',{detail:{scope,threadId,
++          title:packet?.source==='本机暂拟'?packet.plan.goal:''}}));
++        if(error.textContent.startsWith('暂时无法核对 AI 整理'))error.replaceChildren();
++        if(!packet){
++          if(manual)notice.replaceChildren('当前会话没有新的 AI 整理。 ',button('用一句话起草',localDraft));
++          return;
++        }
++        if(manual&&data.history.length&&packet.stamp!==data.aiPlan?.stamp){candidate=packet;compare(packet);return}
++        adopt(packet,manual);
++      }catch{if(attached()&&mode==='tree'){if(manual)notice.textContent='';warn('暂时无法核对 AI 整理，已保留本机内容。可稍后重试。')}}
++      finally{loading=false}
++    }
+     function localRelay(){
+       const unfinished=[...items.values()].filter(x=>x.kind==='child'&&x.state!=='done');
+       const master=[...items.values()].find(x=>x.kind==='main');
+@@ -1260,7 +1382,7 @@
+       const weights = priorities(items, data);
+       const pending = data.messages.filter(m => m.kind === 'pending').length;
+       const inbox = data.messages.filter(m => m.kind === 'inbox').length;
+-      const controls = line(button('追加指令', appendView), button('待核 ' + pending + ' · 收件区 ' + inbox, inboxView));
++      const controls = line(button('AI 预填',()=>syncAI(true),'primary'),button('追加指令', appendView), button('待核 ' + pending + ' · 收件区 ' + inbox, inboxView));
+       if (weights.size) controls.append(button('汇总分工草案', () => batchView(weights)));
+       body.append(controls);
+       if(data.lastPlan){
+@@ -1383,7 +1505,7 @@
+         focusQueue.delete(focusKey(identity));
+       }
+     }
+-    return { root, key, scope, threadId, sync, heading, locate: showLocated, busy: () => !['tree','history'].includes(mode) };
++    return { root, key, scope, threadId, sync, syncAI, heading, locate: showLocated, busy: () => !['tree','history'].includes(mode) };
+   }
+ 
+   // Only import immutable extracts; never turn a plan into execution evidence.
+@@ -1435,11 +1557,15 @@
+       panel.locate();
+       return;
+     }
+-    const next = createPanel(host, identity, title);
++    const next = createPanel(host, identity, title,context.readPlan);
+     panels.set(host, next);
+     next.sync();
+-    next.locate();
++    next.locate();next.syncAI();
+   }
+ 
+-  window.HUDGoals = Object.freeze({ mount, outline, importPlans, snapshot, addSuggestion, locate, ingest: input => ingest(input) });
++  function syncAI() { for(const panel of panels.values()) panel.syncAI(); }
++  window.addEventListener('focus',syncAI);
++  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAI()});
++  setInterval(()=>{if(!document.hidden && (!document.body.matches('.locked,.protected,.covered,.shielded')&&(document.body.dataset.view==='goals'||document.querySelector('#hud-workbook .wb-summary')?.getClientRects().length))){document.querySelector('.hg-takeover')?.refreshMeter?.();syncAI()}},1200);
++  window.HUDGoals = Object.freeze({ mount, syncAI, outline, importPlans, snapshot, addSuggestion, locate, ingest: input => ingest(input) });
+ })();
+--- a/web/workbook.js
++++ b/web/workbook.js
+@@ -181,7 +181,7 @@
+       if(failed)area.append(node('small','wb-goal-note','同步暂时中断'),button('再读一次','retry',()=>enqueue(row,true)));
+       return;
+     }
+-    const header=node('div','wb-goal-caption','主目标');
++    const header=node('div','wb-goal-caption',plan.provisional?'本机暂拟 · 主目标':'主目标');
+     area.append(header,node('h3','wb-main-text',plan.goal));
+     if(plan.units.length){
+       area.append(node('div','wb-goal-caption','子目标 · '+plan.units.length));
+@@ -229,7 +229,7 @@
+   function enqueue(row, force=false) {
+     if(!row.ctx||!row.reader||!readable(row))return;
+     if(row.busy){if(force)row.again=true;return}
+-    if(!force&&row.at&&Date.now()-row.at<(row.current||row.open?1500:4000))return;
++    if(!force&&row.at&&Date.now()-row.at<(row.current||row.open||row.live?900:4000))return;
+     pending.add(row);
+     drain();
+   }
+@@ -252,7 +252,14 @@
+       try{p=window.HUDGoals.outline(row.ctx,row.packet)}
+       catch{failed=true;try{p=window.HUDGoals.outline(row.ctx,null)}catch{}}
+     }
++    if(p&&row.packet?.source==='本机暂拟'){
++      try{
++        const fresh=window.HUDGoals.outline(row.ctx,row.packet,true);
++        if(fresh)p={...fresh,provisional:true,editable:p.editable};
++      }catch{failed=true}
++    }
+     renderOutline(row,p||row.draft,failed);
++
+   }
+   async function loadOutline(row){
+     row.busy=true;row.at=Date.now();
+@@ -334,7 +341,7 @@
+       if(team.children[index]!==row)team.insertBefore(row,team.children[index]||null);
+       const draft=inferredGoal(entry);
+       const changed=!row.draft||row.draft.goal!==draft.goal||row.offline!==offline||row.reader!==reader;
+-      row.reader=reader;row.offline=offline;row.draft=draft;
++      row.reader=reader;row.offline=offline;row.live=!!entry.active;row.draft=draft;
+       if(changed){
+         row.generation=(row.generation||0)+1;
+         paintGoal(row,offline);
