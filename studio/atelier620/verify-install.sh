@@ -4,7 +4,7 @@ set -eu
 mode="${1:-}"; source="${2:-}"
 case "$mode" in --dry-run|--drill) ;; *) echo 'Use --dry-run or --drill with a mounted app path';exit 2;; esac
 codesign --verify --deep --strict "$source"
-test "$(plutil -extract CFBundleShortVersionString raw "$source/Contents/Info.plist")" = 6.2.0
+test "$(plutil -extract CFBundleShortVersionString raw "$source/Contents/Info.plist")" = 6.2.1
 [ "$mode" = --drill ] || exit 0
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

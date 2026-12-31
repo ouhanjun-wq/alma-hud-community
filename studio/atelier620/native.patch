@@ -1,3 +1,16 @@
+diff --git a/desktop-native/community_release.go b/desktop-native/community_release.go
+index 8dc8630..3b8f6af 100644
+--- a/desktop-native/community_release.go
++++ b/desktop-native/community_release.go
+@@ -12,7 +12,7 @@ import (
+ func communityRelease() {
+ 	if runtime.GOOS == "windows" {
+ 		// Preserve the portable client's URL scheme behavior and profile name.
+-		mygo.App.SetVersion("5.3.0")
++		mygo.App.SetVersion("6.2.1")
+ 		return
+ 	}
+ 	if runtime.GOOS != "darwin" {
 diff --git a/desktop-native/internal/app/atelier_contact.go b/desktop-native/internal/app/atelier_contact.go
 new file mode 100644
 index 0000000..323b83c
@@ -6984,7 +6997,7 @@ index bd77026..009add9 100644
  		if dark {
  			p, th = folioDark, folioNightUI
 diff --git a/desktop-native/main.go b/desktop-native/main.go
-index 6c354dd..7787f30 100644
+index 6c354dd..9ecffa3 100644
 --- a/desktop-native/main.go
 +++ b/desktop-native/main.go
 @@ -28,7 +28,7 @@ func main() {
@@ -6992,7 +7005,7 @@ index 6c354dd..7787f30 100644
  	}
  	communityRelease()
 -	mygo.App.SetVersion("6.1.0")
-+	mygo.App.SetVersion("6.2.0")
++	mygo.App.SetVersion("6.2.1")
  	if len(os.Args) == 5 && os.Args[1] == "--f521-fixture" && os.Getenv("ALMA_F521_FIXTURE") == "1" {
  		w := 324
  		if os.Args[3] == "wide" {

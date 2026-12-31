@@ -983,13 +983,13 @@ function workbench(rootNode){
    c.amount.setAttribute('aria-valuenow',done.length)
    c.amount.setAttribute('aria-valuemax',p.steps.length)
    c.amount.setAttribute('aria-label',p.name+' 已收步骤')
-   c.box.title=p.name+' · '+(next?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
-   const pct=100*done.length/p.steps.length
-   c.orbit.set(c.box.dataset.error==='1'?'issue':!next?'done':p.active?'run':'hold',pct/100)
+   c.box.title=p.name+' · '+(next||!p.steps.length?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
+   const pct=p.steps.length?100*done.length/p.steps.length:0
+   c.orbit.set(c.box.dataset.error==='1'?'issue':p.finished&&!p.active&&!/空闲|停止|待核|取消|idle|stopped/.test(p.state)?'done':p.active?'run':'hold',pct/100)
 
    c.box.toggleAttribute("data-constrained",/受阻|限流|配额/.test(p.state))
-   c.box.dataset.track=/失败|受阻|限流|配额|异常|错误|中断|出错/.test(p.state)?'issue':/取消|停止/.test(p.state)?'stop':p.finished||/已完成|已结束|^完成$|^completed$|^done$/.test(p.state)?'done':/等待|暂停|待命|待批|待你|waiting|paused/i.test(p.state)?'hold':!next||/待核|已收/.test(p.state)?'review':p.active?'live':'hold'
-   c.state.textContent=next?(p.state||'等待中'):'已收齐 · 待核验'
+   c.box.dataset.track=/失败|受阻|限流|配额|异常|错误|中断|出错/.test(p.state)?'issue':/取消|停止/.test(p.state)?'stop':!p.active&&!/空闲|停止|待核|取消|idle|stopped/.test(p.state)&&(p.finished||/^(已完成|已结束|完成|completed|done)$/.test(p.state))?'done':/等待|暂停|待命|待批|待你|waiting|paused/i.test(p.state)?'hold':!next||/待核|已收/.test(p.state)?'review':p.active?'live':'hold'
+   c.state.textContent=next||!p.steps.length?(p.state||'等待中'):'已收齐 · 待核验'
    const pending=new Set(p.steps.filter(x=>!x.done).map(x=>x.key))
    for(const [id,el] of c.tasks)if(!pending.has(id)){
     c.tasks.delete(id)

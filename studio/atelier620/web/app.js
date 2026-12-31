@@ -1012,13 +1012,13 @@ function workbench(rootNode){
    c.amount.setAttribute('aria-valuenow',done.length)
    c.amount.setAttribute('aria-valuemax',p.steps.length)
    c.amount.setAttribute('aria-label',p.name+' 已收步骤')
-   c.box.title=p.name+' · '+(next?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
-   const pct=100*done.length/p.steps.length
-   c.orbit.set(c.box.dataset.error==='1'?'issue':!next||p.finished?'done':p.active?'run':'hold',p.finished?1:pct/100)
+   c.box.title=p.name+' · '+(next||!p.steps.length?p.state:'已收齐，待核验')+' · '+done.length+'/'+p.steps.length
+   const pct=p.steps.length?100*done.length/p.steps.length:0
+   c.orbit.set(c.box.dataset.error==='1'?'issue':p.finished&&!p.active&&!/空闲|停止|待核|取消|idle|stopped/.test(p.state)?'done':p.active?'run':'hold',p.finished?1:pct/100)
 
    c.box.toggleAttribute("data-constrained",/受阻|限流|配额/.test(p.state))
-   c.box.dataset.track=/失败|受阻|限流|配额|异常|错误|中断|出错/.test(p.state)?'issue':/取消|停止/.test(p.state)?'stop':p.finished||/已完成|已结束|^完成$|^completed$|^done$/.test(p.state)?'done':/等待|暂停|待命|待批|待你|waiting|paused/i.test(p.state)?'hold':!next||/待核|已收/.test(p.state)?'review':p.active?'live':'hold'
-   c.state.textContent=next?(p.state||'等待中'):'已收齐 · 待核验'
+   c.box.dataset.track=/失败|受阻|限流|配额|异常|错误|中断|出错/.test(p.state)?'issue':/取消|停止/.test(p.state)?'stop':!p.active&&!/空闲|停止|待核|取消|idle|stopped/.test(p.state)&&(p.finished||/^(已完成|已结束|完成|completed|done)$/.test(p.state))?'done':/等待|暂停|待命|待批|待你|waiting|paused/i.test(p.state)?'hold':!next||/待核|已收/.test(p.state)?'review':p.active?'live':'hold'
+   c.state.textContent=next||!p.steps.length?(p.state||'等待中'):'已收齐 · 待核验'
    const pending=new Set(p.steps.filter(x=>!x.done).map(x=>x.key))
    for(const [id,el] of c.tasks)if(!pending.has(id)){
     c.tasks.delete(id)
@@ -1307,6 +1307,10 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     return el;
   }
   function isDoneStatus(st) {
+    if(st && typeof st==='object'){
+      if(/空闲|待命|待核|待审|停止|中断|取消|出错|失败|未完成|^记录$|idle|stopped|pending/i.test(st.statusLabel||''))return false
+      st=st.status
+    }
     return ['done', 'completed', 'verified', 'approved_result'].includes(String(st || ''));
   }
   function isRunningStatus(st) {
@@ -3078,7 +3082,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
   function matchNode(n) {
     if (state.filterModelKey && n.host !== state.filterModelKey && n.modelKey !== state.filterModelKey) return false;
     if (state.statusFilter === 'running') return isRunningStatus(n.status);
-    if (state.statusFilter === 'done') return isDoneStatus(n.status);
+    if (state.statusFilter === 'done') return isDoneStatus(n);
     if (state.statusFilter === 'attention') return n.status === 'blocked' || n.status === 'waiting';
     return true;
   }
@@ -3308,7 +3312,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     for (const n of g.nodes) if (!seenModels.has(n.host)) seenModels.set(n.host, n);
     const counts = {
       all: g.nodes.length,
-      done: g.nodes.filter((n) => isDoneStatus(n.status)).length,
+      done: g.nodes.filter((n) => isDoneStatus(n)).length,
       running: g.nodes.filter((n) => isRunningStatus(n.status)).length,
       attention: g.nodes.filter((n) => n.status === 'blocked' || n.status === 'waiting').length,
     };
@@ -4098,7 +4102,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
   function mountFlowFace(card,n,ring){
     const name=identity(n).label,voice=hudBoardVoices.findIndex(v=>v[0].test(name+' '+n.host))
     const mode=/failed|error|blocked|失败|异常|中断/i.test(n.status+' '+n.statusLabel)?'issue':
-      isDoneStatus(n.status)?'done':isRunningStatus(n.status)?'run':'hold'
+      isDoneStatus(n)?'done':isRunningStatus(n.status)?'run':'hold'
     card.dataset.faceState=mode
     ring.className='odRing flowPortrait'
     if(!ring._flowOrbit){
@@ -4119,7 +4123,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     return voice?'--day:'+voice[2]+';--night:'+voice[1]:'--day:'+hostColor(n.host)+';--night:'+hostColor(n.host)
   }
   function vnodeHtml(n, nodeById) {
-    const c = isDoneStatus(n.status) ? (isDark() ? '#5ce0bd' : '#0e7a65') : nodeColor(n);
+    const c = isDoneStatus(n) ? (isDark() ? '#5ce0bd' : '#0e7a65') : nodeColor(n);
     const hc = hostColor(n.host);
     const exp = state.expandedVflowIds.has(n.id);
     const tokText = Number.isFinite(n.tokens?.total) ? `${fmtCompact(n.tokens.total)} tok` : '—';
@@ -4127,7 +4131,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     const spdText = spdEmpty ? '暂无速率' : `${n.speed.live?'':'均 '}${n.speed.value} tok/s`;
     const future = state.replaying && n.order > state.replayStep;
     const up = (n.parentIds || []).map((id) => nodeById.get(id)).filter(Boolean);
-    const statusText = isDoneStatus(n.status) ? `${n.statusLabel||'完成'} ✓` : (n.statusLabel||n.status||'记录');
+    const statusText = isDoneStatus(n) ? `${n.statusLabel||'完成'} ✓` : (n.statusLabel||n.status||'记录');
 
     return `
       <article class="vnode odMember flowBoardCard is-${n.status}${exp ? ' is-expanded' : ''}${state.selectedId === n.id ? ' is-selected' : ''}${future ? ' is-future-replay' : ''}"
@@ -4224,7 +4228,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       }
 
       const gid = `vg-${idx}`;
-      const isDone = isDoneStatus(cNode.status);
+      const isDone = isDoneStatus(cNode);
       const isRun = isRunningStatus(cNode.status);
       const isBlocked = cNode.status === 'blocked' || cNode.status === 'waiting';
       const c1 = isDone ? (isDark() ? '#5ce0bd' : '#0e7a65') : nodeColor(pNode);
@@ -4290,7 +4294,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       if(kind!=='reply'||byId.get(to).parentIds?.includes(from)){parents.get(to).add(from);children.get(from).add(to)}
     }
     const focus='alma:'+(state.data?.currentThreadId||state.data?.focusedId);
-    const rank=n=>isRunningStatus(n.status)?0:isDoneStatus(n.status)?2:1;
+    const rank=n=>isRunningStatus(n.status)?0:isDoneStatus(n)?2:1;
     const sort=(a,b)=>rank(a)-rank(b)||(a.leadNo??a.order??0)-(b.leadNo??b.order??0)||a.id.localeCompare(b.id);
     const seen=new Set(), components=[], loose=[];
     const liveOnly=state.foldDone && !state.replaying && state.statusFilter!=='done';
@@ -4423,7 +4427,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     const fold=document.getElementById('foldDone');
     fold.textContent=atlas.hidden?'展开 '+atlas.hidden:'收起结束项';
     fold.setAttribute('aria-expanded',String(!atlas.hidden));
-    fold.disabled=state.replaying||state.statusFilter==='done'||!g.nodes.some(n=>isDoneStatus(n.status));
+    fold.disabled=state.replaying||state.statusFilter==='done'||!g.nodes.some(n=>isDoneStatus(n));
     layer.querySelector('.empty-state')?.remove()
     layer.classList.add('orbitDesk')
     layer.toggleAttribute('data-sleeves',hudPrefRead(recordKey)==='on')
@@ -4433,7 +4437,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
     for(const {n} of atlas.pos.values()){
       const total=n.tokens?.total
       const active=isRunningStatus(n.status)&&!offlineBoard&&(!state.replaying||!!movie)
-      const finished=isDoneStatus(n.status)
+      const finished=isDoneStatus(n)
       const session=n.sessionId||n.id
       if(active&&!sinceBoard.has(session))sinceBoard.set(session,observedAt)
       const start=active?(n.durationLabel==='活跃回合'?sinceBoard.get(session):n.tsMs||sinceBoard.get(session)):n.tsMs
@@ -4653,7 +4657,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
         </div>
         <button type="button" class="icon-btn" id="inspCloseBtn">✕</button>
       </div>
-      <div><span class="status-badge st-${n.status}">${esc(isDoneStatus(n.status) ? `${n.statusLabel||'完成'} ✓` : (n.statusLabel||n.status||'记录'))}</span> <span class="tc-kind">${esc(roleOf(n))}</span></div>
+      <div><span class="status-badge st-${n.status}">${esc(isDoneStatus(n) ? `${n.statusLabel||'完成'} ✓` : (n.statusLabel||n.status||'记录'))}</span> <span class="tc-kind">${esc(roleOf(n))}</span></div>
       <h3 class="insp-title">${esc(n.actionTitle)}</h3>
       <p class="insp-summary">${esc(n.summary)}</p>
       <div class="usage-basis num" data-live-node="${esc(n.id)}" data-fallback-text=""></div>
@@ -5674,7 +5678,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
       });
     }
     for (const n of g.nodes) {
-      const stCls = isDoneStatus(n.status) ? 'done' : n.status==='running' ? 'running' : 'attention';
+      const stCls = isDoneStatus(n) ? 'done' : n.status==='running' ? 'running' : 'attention';
       unified.push({
         kind: 'node', id: n.id, tsMs: n.tsMs || 0, time: (n.time||'').slice(0, 5),
         stateGroup: stCls,
@@ -7100,7 +7104,7 @@ function hudPrefRead(key){try{return localStorage.getItem(key)}catch{return null
           for(let j=0;j<6;j++){
             const dot=make('i','hq-seed',target);dot.setAttribute('aria-hidden','true');
             dot.style.setProperty('--x',Math.cos(j*Math.PI/3)*65+'px');dot.style.setProperty('--y',Math.sin(j*Math.PI/3)*34+'px');
-            dot.style.animationDirection=isDoneStatus(n.status)?'normal':'reverse';
+            dot.style.animationDirection=isDoneStatus(n)?'normal':'reverse';
             dot.onanimationend=dot.onanimationcancel=()=>dot.remove();
           }
         }

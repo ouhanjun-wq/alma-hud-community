@@ -1,6 +1,6 @@
-# Alma × HUD 6.2.0 · Mac 构建
+# Alma × HUD 6.2.1 · Mac 构建
 
-[下载与使用说明](../../docs/releases/6.2.0.md)
+[下载与使用说明](../../docs/releases/6.2.1.md)
 
 本目录提供桌面补丁、工作台资源、历史检索源码及打包脚本。构建基准为社区 6.1.2 桌面源码和 5.3.0 完整 Mac 宿主。保留宿主内置的服务版本、社区配置目录和启动隔离。使用 Apple 芯片 Mac、Xcode 命令行工具、与 go.mod 匹配的 Go、Python 3.9+、Node.js 22 和 esbuild。
 
@@ -28,7 +28,7 @@ bash stage.sh "$BASE" "$app" "$root/Alma"
 bash verify-install.sh --dry-run "$app"
 bash verify-install.sh --drill "$app"
 ln -s /Applications image/Applications
-hdiutil create -fs APFS -volname "Alma HUD 6.2.0" -srcfolder image -format UDZO community.dmg
+hdiutil create -fs APFS -volname "Alma HUD 6.2.1" -srcfolder image -format UDZO community.dmg
 hdiutil verify community.dmg
 ~~~
 
@@ -41,3 +41,17 @@ hdiutil verify community.dmg
 ~~~
 
 启用后，本机资料不足时任务主题和符合条件的相关消息全文可能自动发送至 DeepSeek 并扣费。删除该文件可关闭此项。安装包不含该配置。只在自己有权提供原文时开启。语义相似不代表旧内容仍然有效，发送草稿前请核对。
+
+## Windows x64
+
+从 GitHub 的 v5.3.0 下载 Windows ZIP，核对 SHA-256 为 5b17dbf505789f6c49bd55ac9aaf82f519f54ecf9b166ba7c59a6d0498365b25，解压至 old，复制 AlmaHUD 到 staged/AlmaHUD。使用上面准备并打过本版补丁的桌面源码，在本目录定义同样的 root 与 tree，然后执行下列命令。
+
+~~~sh
+(cd "$tree/desktop-native" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w -H=windowsgui' -o "$root/desktop.exe" .)
+(cd "$tree/desktop-native" && go run "$root/version.go" "$root/desktop.exe" "$root/staged/AlmaHUD/Alma.exe")
+python3 windows.py old/AlmaHUD staged/AlmaHUD
+node test-status.cjs staged/AlmaHUD/plugins/hud-suite/main.mjs
+(cd staged && zip -qr ../windows-x64.zip AlmaHUD)
+~~~
+
+Windows 的历史索引使用 SQLite FTS5 和同义词匹配，无需 Apple 框架。社区配置位于 %LOCALAPPDATA%\AlmaHUDCommunity\profile。
