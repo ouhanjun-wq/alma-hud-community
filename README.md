@@ -1,3 +1,15 @@
+# Alma × HUD 6.2.0 · 接着上次聊
+
+**[下载 Mac 完整安装包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.0/Alma-HUD-Community-6.2.0-macOS-arm64.dmg)**　·　[安装与使用](docs/releases/6.2.0.md)　·　[源码与构建](studio/atelier620/)　·　[校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.0/SHA256SUMS.txt)
+
+Apple 芯片 · macOS 15 起 · 临时签名，未公证。打开 DMG，将应用拖入「应用程序」。聊天模型需自行配置。
+
+随时切换聊天和群聊，七天未活动的记录自动收进归档。星轨缩到 46% 也能看全成员名。聊天和工作台共用九幅画与玻璃设置，AI 预填能从本机历史里找到相关内容。
+
+![九幅画与两种玻璃，原生测试窗口](studio/atelier620/appearance.png)
+
+## 历史体验与演示
+
 **[6.1.2 · 九幅暮景，下载聊天试听](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.1.2/Alma-HUD-6.1.2.html)**　·　[桌面与工作台源码](studio/atelier612/)　·　[更新报告](docs/releases/6.1.2.md)
 
 <p align="center"><strong><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Studio-6.0.2.html">体验 Alma × HUD 工作台</a></strong>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Workbench-Preview.html">专辑工作板预览</a><br><sub>下载 HTML 文件，用桌面浏览器打开，无需登录。</sub></p>
@@ -61,11 +73,11 @@ Alma × HUD 是一张为多模型协作做的桌面工作台。把一个问题�
 | 需要什么 | 选择 |
 | --- | --- |
 | 直接试用 | [6.0.2 单文件体验](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Studio-6.0.2.html) · [操作说明](studio/atelier602/) |
-| 首次安装桌面宿主 | [Mac · Apple 芯片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-macOS-arm64.dmg) · [Windows · x64 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip) |
-| 更新桌面工作板源码 | [6.0.2 前端增量](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Alma-HUD-Atelier-6.0.2.zip) · [试装与回退](studio/atelier602/) |
+| 安装桌面应用 | [Mac 6.2.0](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.0/Alma-HUD-Community-6.2.0-macOS-arm64.dmg) · [Windows 5.3.0 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v5.3.0/Alma-HUD-Community-5.3.0-Windows-x64.zip) |
+| 更新桌面工作板源码 | [6.2.0 源码增量](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.0/Alma-HUD-6.2.0-Source-Delta.zip) · [构建步骤](studio/atelier620/) |
 | 带走方法和案例 | [Atelier 与协作工具箱](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Atelier-Fieldkit-6.0.2.zip) · [踩坑与复验](studio/atelier602/lessons.md) · [507 份上游复盘索引](studio/library/index.md) |
 
-桌面宿主沿用 5.3.0。Mac 需要 macOS 15 或以上，临时签名、未公证。Windows 版未签名，需要 WebView2。6.0.2 是插件前端源码更新，安装宿主不会自动获得这份增量。接入真实模型需自行配置账户与通道。
+Mac 安装包已包含本版工作台。Windows 预览仍需 WebView2。接入真实模型需自行配置账户。
 
 <details>
 <summary>给开发者和协作团队</summary>

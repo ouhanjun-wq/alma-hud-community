@@ -1,3 +1,13 @@
+# Alma × HUD 6.2.0 · 接着上次聊
+
+**[下载 Mac 完整安装包](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.0/Alma-HUD-Community-6.2.0-macOS-arm64.dmg)**　·　[安装与使用](docs/releases/6.2.0.md)　·　[源码与构建](studio/atelier620/)　·　[校验文件](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.0/SHA256SUMS.txt)
+
+Apple 芯片 · macOS 15 起 · 临时签名，未公证。打开 DMG，将应用拖入「应用程序」。聊天模型需自行配置。
+
+随时切换聊天和群聊，七天未活动的记录自动收进归档。星轨缩到 46% 也能看全成员名。聊天和工作台共用九幅画与玻璃设置，AI 预填能从本机历史里找到相关内容。
+
+![九幅画与两种玻璃，原生测试窗口](studio/atelier620/appearance.png)
+
 [6.1.2 桌面源码与九幅暮景](studio/atelier612/)　·　[更新说明](docs/releases/6.1.2.md)
 
 # 5.3.0 安装与升级
