@@ -1,5 +1,7 @@
 # Alma × HUD 更新报告
 
+[Windows 6.2.3](docs/releases/6.2.3.md)　补齐机器人与房间服务，Mac 沿用 6.2.2。
+
 [6.2.2 · 一幅画，三栏玻璃](docs/releases/6.2.2.md)　Mac 和 Windows 同步更新原生背景、侧栏常驻切换、窄屏任务列表和同色弹层。
 
 [6.2.1 · 空闲与完成](docs/releases/6.2.1.md)　修复星图、时间树、工作板与统计卡片误判，更新 Windows x64 与 Mac 安装包。

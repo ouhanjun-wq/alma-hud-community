@@ -1,8 +1,8 @@
-# Alma × HUD 6.2.2 · 一幅画，三栏玻璃
+# Alma × HUD · Windows 6.2.3 与 Mac 6.2.2
 
-**[Mac · Apple 芯片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.2/Alma-HUD-Community-6.2.2-macOS-arm64.dmg)　｜　[Windows · x64](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.2/Alma-HUD-Community-6.2.2-Windows-x64.zip)**　·　[安装与使用](docs/releases/6.2.2.md)　·　[SHA-256](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.2/SHA256SUMS.txt)
+**[Windows x64 预览](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.3/Alma-HUD-Community-6.2.3-Windows-x64.zip)　｜　[Mac Apple 芯片](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.2.2/Alma-HUD-Community-6.2.2-macOS-arm64.dmg)**　·　[安装、版本与校验](docs/releases/6.2.3.md)
 
-Windows 完整解压后运行 Alma.exe，需要 WebView2，未签名预览。Mac 需 Apple 芯片和 macOS 15 或以上，临时签名、未公证。展开工作台，侧栏、对话与工作台透出同一幅画。空闲成员不再显示完成对勾。
+Windows 6.2.3 补齐机器人和房间服务。Windows 完整解压后运行 Alma.exe，需要 WebView2，未签名预览。Mac 需 Apple 芯片和 macOS 15 或以上，临时签名、未公证。展开工作台，侧栏、对话与工作台透出同一幅画。空闲成员不再显示完成对勾。
 
 打开右侧协作面板，直接点顶栏「切换」。聊天、群聊、归档三个入口等宽，窄窗中可以读完整的长标题。
 

@@ -42,13 +42,17 @@ hdiutil verify community.dmg
 
 启用后，本机资料不足时任务主题和符合条件的相关消息全文可能自动发送至 DeepSeek 并扣费。删除该文件可关闭此项。安装包不含该配置。只在自己有权提供原文时开启。语义相似不代表旧内容仍然有效，发送草稿前请核对。
 
-## Windows x64
+## Windows x64 · 6.2.3
+
+按上文准备一个全新的 6.1.2 源码树。在 Windows 构建中将两条 git apply 命令里的 native.patch 都替换为 windows-native.patch。桌面补丁只应用一次。server-go 沿用 prepare.py 固定的上游提交 6cfdd3ed5e8d4f9bdc3d8f66b63d8a2ac68d1265。
 
 从 GitHub 的 v5.3.0 下载 Windows ZIP，核对 SHA-256 为 5b17dbf505789f6c49bd55ac9aaf82f519f54ecf9b166ba7c59a6d0498365b25，解压至 old，复制 AlmaHUD 到 staged/AlmaHUD。使用上面准备并打过本版补丁的桌面源码，在本目录定义同样的 root 与 tree，然后执行下列命令。
 
 ~~~sh
 (cd "$tree/desktop-native" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w -H=windowsgui' -o "$root/desktop.exe" .)
 (cd "$tree/desktop-native" && go run "$root/version.go" "$root/desktop.exe" "$root/staged/AlmaHUD/Alma.exe")
+mkdir -p "$root/staged/AlmaHUD/alma-server/go"
+(cd "$tree/server-go" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o "$root/staged/AlmaHUD/alma-server/go/alma-server.exe" ./cmd/alma-server)
 python3 windows.py old/AlmaHUD staged/AlmaHUD
 node test-status.cjs staged/AlmaHUD/plugins/hud-suite/main.mjs
 (cd staged && zip -qr ../windows-x64.zip AlmaHUD)
