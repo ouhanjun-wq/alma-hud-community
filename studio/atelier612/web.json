@@ -1,0 +1,26 @@
+{
+  "6.0.2": {
+    "app.js": "bfa3ef751f50a5977ed5d1fa6bfa6e6baab15310a3fd27e4f6fcb41835d8925f",
+    "hudchat-shim.js": "be141202c2360920401daf24493289519c0842782ca9578e548573eac4a979d3",
+    "styles.css": "fdbae872806bf7bfcdd1cdd61e64739efd29a18d97bfb261e236a7e27bd4b188",
+    "hudchat-embed.css": "bd21b6f1c692591e2e0de338143c5df45c3309ffcd6565eb7a463b1efa5eca60",
+    "goals.js": "85107bf26abd5e94925cab07f3865e559c1f80da5792cb4846f5d30f4b7d42a6",
+    "workbook.js": "dcaa258b63565d61323f6ab394c3860a7257796f90e00a071c75626d0c1fad35"
+  },
+  "6.1.0-beta.21": {
+    "app.js": "b515e64acc983ebeafa74405442e246dbbad70b67b2ca2962d43b8b4c0934aa3",
+    "hudchat-shim.js": "be141202c2360920401daf24493289519c0842782ca9578e548573eac4a979d3",
+    "styles.css": "fdbae872806bf7bfcdd1cdd61e64739efd29a18d97bfb261e236a7e27bd4b188",
+    "hudchat-embed.css": "bd21b6f1c692591e2e0de338143c5df45c3309ffcd6565eb7a463b1efa5eca60",
+    "goals.js": "faf46d3c24a87b30da47d09f7218138180494a7414990f79104f3691740e1895",
+    "workbook.js": "e9fd6e8fc62385833e86d3b4493bcc7eb51afec5a9d2fffda59d1af304d6e439"
+  },
+  "6.1.2": {
+    "app.js": "5cf334fbe74cabd2d189415ec70305823a874e0fd817d1e42f7f8d7f6b6bbb79",
+    "hudchat-shim.js": "1a61ba9bd1555ff2587280dfb4f78e3ac56eb4515637100809a6e6421cea2436",
+    "styles.css": "39e7265c7ce73c9a85412e3c84e9b4614d96ddc1c9da77056334a53cdaae274e",
+    "hudchat-embed.css": "42c7f60dfb29fd891b3e0a100632903911b1fe0802d53849d8aa021292f7988c",
+    "goals.js": "faf46d3c24a87b30da47d09f7218138180494a7414990f79104f3691740e1895",
+    "workbook.js": "e9fd6e8fc62385833e86d3b4493bcc7eb51afec5a9d2fffda59d1af304d6e439"
+  }
+}

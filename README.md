@@ -1,6 +1,8 @@
+**[6.1.2 · 九幅暮景，下载聊天试听](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.1.2/Alma-HUD-6.1.2.html)**　·　[桌面与工作台源码](studio/atelier612/)　·　[更新报告](docs/releases/6.1.2.md)
+
 <p align="center"><strong><a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Studio-6.0.2.html">体验 Alma × HUD 工作台</a></strong>　·　<a href="https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Workbench-Preview.html">专辑工作板预览</a><br><sub>下载 HTML 文件，用桌面浏览器打开，无需登录。</sub></p>
 
-[6.1.0 桌面源码预览](studio/atelier610/)　五幅暮景、阅读与工作入口、会话目标自动刷新。安装包尚未发布。
+先试发一句，再换画听声音。保留前五幅和会话目标同步，新增麦浪与柏、水城晨光、林间观月和莫奈的日落。下方原工作台演示仍可使用。
 
 <h1 align="center">Alma × HUD</h1>
 <p align="center"><strong>几个 AI，一张工作台。每个决定都能回到原话。</strong><br><sub>Compare drafts, trace a decision and return to the conversation.</sub></p>

@@ -1,3 +1,5 @@
+[6.1.2 桌面源码与九幅暮景](studio/atelier612/)　·　[更新说明](docs/releases/6.1.2.md)
+
 # 5.3.0 安装与升级
 
 [6.0.2 工作台更新与回退](studio/atelier602/) · [先看操作实录](https://github.com/ouhanjun-wq/alma-hud-community/releases/download/v6.0.2/Afternoon-Light.mp4)
